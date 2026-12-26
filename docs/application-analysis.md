@@ -55,6 +55,16 @@
 
 未知路径回退返回 `index.html`（SPA fallback），例如 `/main.js.map`、`/i18n/en-XA.json` 均返回 200 + HTML。
 
+#### 1.3.1 内嵌包打包格式（为何不直接改 `language_server.exe`）
+
+`language_server.exe` 内嵌的 UI 资源并非可被标准工具直接解包/重写的独立 ZIP：
+
+- 文件总长约 256,059,616 字节；扫描到的 ZIP 中央目录结束记录（EOCD）位于约偏移 229,089,437，**其后仍残留约 26,970,157 字节（约 27 MB）数据**，属「二进制本体 + 内嵌资源」拼接结构。
+- EOCD 解析出的中央目录条目数 579、中央目录偏移约 13,784,450、大小约 46,635；该偏移远早于内嵌 `main.js`（原始约 222 MB）的位置，条目记录与大文件偏移关系矛盾。
+- 实测 .NET `ZipArchive` 以读取模式打开该 exe 报「找不到中央目录（central directory not found）」，无法直接枚举/替换内嵌条目。
+
+结论：直接解包、替换内嵌 `main.js` / `zh-CN.json` 再重打包回 256 MB 二进制，解包重写链路不可靠，且存在完整性校验与被杀软拦截的风险；故本项目补丁面仅取 `app.asar`，不改 `language_server.exe`（与 `docs/architecture.md` §3.1 一致）。
+
 ### 1.4 自动更新
 
 - 更新源配置：`resources/app-update.yml`（`provider: generic`，`url: https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/`，缓存目录 `antigravity-updater`）。
@@ -110,6 +120,13 @@ i18n: { feature: { enabled: false },
 - 自定义 flag 覆盖存于 `app_storage.json` 键 `jetski.developer.customFlagOverrides`（JSON 字符串），由主进程同步到语言服务器（`setMendelFlagOverrides`），并影响 `mendelFlagSync`、`utils.js` 等开关判定。
 - `developerMode` 特性本身也由 `customFlag: "enable-developer-mode"` 门控；渲染层存在「自定义标志（Custom Flags）」开发者设置页（`kNc`，受 `featureFlagOverrides` 开关控制）。
 - 当前安装实例（2.43.1）未发现 `agy.locale` / `jetski.developer.customFlagOverrides` 配置，界面为英文；即默认门控对普通用户未开启。官方应用内已有 `https://antigravity.google/i18n` 链接（自动语言横幅中）。
+
+**门控自举死结（代码级实证，解释为何必须走帧注入而非本地覆盖）**：
+
+- 实验状态读取：`getExperimentEnabled(k)` 等价于 `experiments[k] ? !experiments[k].disabled : false`；`experiments` 映射只由 `GetMendelFlags` 帧的 `experimentConfig.experiments` 填充。**本地 `customFlagOverrides` 不注入该 `experiments` 映射**，因此无法靠写本地覆盖把 `enable-developer-mode` 或 `enable-i18n` 自举为真。
+- `devMode` 判定：`Xj()` 读 `window.__APP_CONFIG__.devMode`，`Pra()` 读实验 `enable-developer-mode`；`__APP_CONFIG__` 由入口 HTML 预置，主进程 `app.asar` 不注入 `devMode`。本地 `Preferences`、`Local State`、`Local Storage\leveldb`、环境变量均无 i18n / devMode 开关可置真。
+- 本地覆盖采信条件：`jetski.developer.customFlagOverrides` 仅在 `devMode`（`__APP_CONFIG__.devMode` 或 `enable-developer-mode` 实验为真）时才被纳入决议；非 dev 状态下被忽略。而 devMode 本身又由服务端实验/HTML 预置决定，本地无法自举。
+- 进程与存储复核：本机运行进程版本确为 2.43.1（非旧版本残留）；`app_storage.json` 现存键不含 `agy.locale`、`jetski.developer.customFlagOverrides`，亦无 i18n 相关键。
 
 ### 2.4 官方 zh-CN 词条质量评估（实测）
 
