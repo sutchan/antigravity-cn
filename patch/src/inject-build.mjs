@@ -1,11 +1,12 @@
-// patch/src/inject-build.mjs v1.0.2
+// patch/src/inject-build.mjs v1.2.0
 // 词库与运行时注入脚本构建：把分段子脚本内联为单段 RENDERER_SCRIPT，并生成补丁 asar 变更集。
-// 仅读取仓库本地词库与脚本，不加载任何远程资源。
+// full 模式额外注入主进程壳层模块、锚点调用与定点字面量本地化；仅读取仓库本地词库与脚本，不加载任何远程资源。
 
 import fs from "node:fs";
 import path from "node:path";
 import { patchAsarBuffer, readEntry } from "./asar.mjs";
 import { incompatible } from "./errors.mjs";
+import { applyMainLiterals } from "./main-literals.mjs";
 
 function readJson(file) {
   try {
@@ -96,7 +97,39 @@ export function buildPreloadSnippet(rendererScript = "") {
   ].join("\n");
 }
 
-export function buildPatchedAsar({ asarBuffer, parsed, runtimeDir, localesDir }) {
+export function buildMainShellScript({ runtimeDir, localesDir }) {
+  const template = readText(path.join(runtimeDir, "agy-i18n-main.js"));
+  const mainPairs = JSON.stringify(buildMainPairs(localesDir));
+  return replaceOnce(template, "/*__AGCN_MAIN_PAIRS__*/[]", mainPairs, "main 壳层主进程词条");
+}
+
+function replaceUnique(text, anchor, replacement, label) {
+  const parts = text.split(anchor);
+  if (parts.length !== 2) throw incompatible(`主进程锚点缺失或重复：${label}`);
+  return parts[0] + replacement + parts[1];
+}
+
+export function injectMainShell(mainText, anchors) {
+  const early = anchors?.mainJsEarlyHook;
+  const setup = anchors?.mainJsSetupCall;
+  if (typeof early !== "string" || !early || typeof setup !== "string" || !setup) {
+    throw incompatible("应用适配基线缺少主进程壳层注入锚点");
+  }
+  if (mainText.includes("agcn: L2 主进程壳层装载") || mainText.includes("agcn: L2 菜单本地化应用")) {
+    throw incompatible("app.asar 主进程已包含壳层注入，拒绝重复补丁");
+  }
+  const earlyHook = `${early}\n// agcn: L2 主进程壳层装载（可逆补丁锚点，失败静默降级）\ntry { require("./agy-i18n-main.js").install(); } catch (_) {}`;
+  const withEarly = replaceUnique(mainText, early, earlyHook, "主进程早期装载锚点");
+  const setupIndex = withEarly.indexOf(setup);
+  const lineStart = withEarly.lastIndexOf("\n", setupIndex) + 1;
+  const indentMatch = /^[ \t]*/.exec(withEarly.slice(lineStart));
+  const indent = indentMatch ? indentMatch[0] : "";
+  const setupHook = `${setup}\n${indent}// agcn: L2 菜单本地化应用（幂等，失败静默降级）\n${indent}try { require("./agy-i18n-main.js").applyMenu(); } catch (_) {}`;
+  return replaceUnique(withEarly, setup, setupHook, "主进程菜单调用锚点");
+}
+
+export function buildPatchedAsar({ asarBuffer, parsed, runtimeDir, localesDir, mode = "minimal", anchors }) {
+  if (mode !== "minimal" && mode !== "full") throw incompatible(`不支持的安装模式：${mode}`);
   const preload = readEntry(asarBuffer, parsed, "dist/preload.js");
   const preloadText = preload.toString("utf8");
   if (preloadText.includes("agcn: L1/L3 注入装载")) {
@@ -105,13 +138,20 @@ export function buildPatchedAsar({ asarBuffer, parsed, runtimeDir, localesDir })
   const rendererScript = buildRendererScript({ runtimeDir, localesDir });
   const coreScript = buildCoreScript({ runtimeDir, localesDir, rendererScript });
   const translatorScript = readText(path.join(runtimeDir, "translator.js"));
-  return patchAsarBuffer(asarBuffer, parsed, {
-    replace: {
-      "dist/preload.js": Buffer.from(preloadText + buildPreloadSnippet(rendererScript), "utf8"),
-    },
-    add: {
-      "dist/agy-i18n-translator.js": Buffer.from(translatorScript, "utf8"),
-      "dist/agy-i18n-core.js": Buffer.from(coreScript, "utf8"),
-    },
-  });
+  const replace = {
+    "dist/preload.js": Buffer.from(preloadText + buildPreloadSnippet(rendererScript), "utf8"),
+  };
+  const add = {
+    "dist/agy-i18n-translator.js": Buffer.from(translatorScript, "utf8"),
+    "dist/agy-i18n-core.js": Buffer.from(coreScript, "utf8"),
+  };
+  if (mode === "full") {
+    const mainText = readEntry(asarBuffer, parsed, "dist/main.js").toString("utf8");
+    replace["dist/main.js"] = Buffer.from(injectMainShell(mainText, anchors), "utf8");
+    add["dist/agy-i18n-main.js"] = Buffer.from(buildMainShellScript({ runtimeDir, localesDir }), "utf8");
+    add["dist/agy-i18n-main-menu.js"] = Buffer.from(readText(path.join(runtimeDir, "main-menu.js")), "utf8");
+    add["dist/agy-i18n-main-shell.js"] = Buffer.from(readText(path.join(runtimeDir, "main-shell.js")), "utf8");
+    applyMainLiterals({ asarBuffer, parsed, localesDir, replace });
+  }
+  return patchAsarBuffer(asarBuffer, parsed, { replace, add });
 }

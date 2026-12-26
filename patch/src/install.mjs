@@ -1,18 +1,27 @@
-// patch/src/install.mjs v1.0.1
-// 安装/重打编排：版本与哈希校验、备份、原子写入、失败回滚与清单更新。
+// patch/src/install.mjs v1.2.0
+// 安装/重打编排：版本与哈希校验、备份、原子写入、失败回滚与清单更新（支持 minimal/full）。
 // 任何校验失败都必须零写入，不触碰真实安装目录外的用户数据。
 
 import fs from "node:fs";
 import { parseAsar, readEntry } from "./asar.mjs";
 import { atomicWriteFile, readFileIfExists, removeFileIfExists } from "./atomic.mjs";
 import { assertVersionSupported, matchesBaselineAsar } from "./baseline.mjs";
-import { incompatible, verifyFailed } from "./errors.mjs";
+import { incompatible, usageError, verifyFailed } from "./errors.mjs";
 import { sha256Buffer, sha256File } from "./hash.mjs";
 import { buildPatchedAsar } from "./inject-build.mjs";
 import { buildManifest, readManifest, writeManifestAtomic } from "./manifest.mjs";
 import { assertAppNotRunning } from "./process-check.mjs";
 
-const MODIFIED_FILES = ["dist/preload.js", "dist/agy-i18n-translator.js", "dist/agy-i18n-core.js"];
+const MINIMAL_FILES = ["dist/preload.js", "dist/agy-i18n-translator.js", "dist/agy-i18n-core.js"];
+const FULL_FILES = [
+  ...MINIMAL_FILES,
+  "dist/main.js",
+  "dist/agy-i18n-main.js",
+  "dist/agy-i18n-main-menu.js",
+  "dist/agy-i18n-main-shell.js",
+  "dist/computer/computerTray.js",
+  "dist/computer/desktopTrayController.js",
+];
 
 function readAppVersion(asarBuffer, parsed) {
   try {
@@ -24,12 +33,27 @@ function readAppVersion(asarBuffer, parsed) {
   throw incompatible("app.asar 中缺少可识别的 package.json 版本，未做任何写入");
 }
 
-function assertAnchor(asarBuffer, parsed, baseline) {
-  const anchor = baseline.anchors.mainJsSetupCall;
-  if (baseline.mode === "minimal") return;
+function countOccurrences(text, needle) {
+  if (!needle) return 0;
+  return text.split(needle).length - 1;
+}
+
+function assertAnchor(asarBuffer, parsed, baseline, mode) {
+  const anchors = baseline.anchors || {};
   try {
     const main = readEntry(asarBuffer, parsed, "dist/main.js").toString("utf8");
-    if (!main.includes(anchor)) throw incompatible("主进程锚点缺失，未做任何写入");
+    const setupAnchor = anchors.mainJsSetupCall;
+    if (mode === "full") {
+      if (!setupAnchor || countOccurrences(main, setupAnchor) !== 1) {
+        throw incompatible("主进程菜单锚点缺失或重复，未做任何写入");
+      }
+      const earlyAnchor = anchors.mainJsEarlyHook;
+      if (typeof earlyAnchor !== "string" || !earlyAnchor || countOccurrences(main, earlyAnchor) !== 1) {
+        throw incompatible("主进程壳层锚点缺失或重复，未做任何写入");
+      }
+      return;
+    }
+    if (!setupAnchor || !main.includes(setupAnchor)) throw incompatible("主进程锚点缺失，未做任何写入");
   } catch (err) {
     if (err && err.exitCode) throw err;
     throw incompatible("主进程锚点缺失，未做任何写入");
@@ -66,9 +90,13 @@ function writeWithRollback({ installPaths, dataPaths }, asarBuffer, patchedBuffe
 
 export function runInstall({ installPaths, dataPaths, baseline, options, toolVersion, logger, deps = {} }) {
   const checkRunning = deps.assertAppNotRunning || assertAppNotRunning;
+  const mode = options.mode || "minimal";
   const currentHash = sha256File(installPaths.asarPath);
   const oldManifest = readManifest(dataPaths.manifestFile);
   if (oldManifest && oldManifest.patchedSha256 === currentHash) {
+    if (oldManifest.mode !== mode) {
+      throw usageError(`当前已安装 ${oldManifest.mode} 模式补丁，请先卸载后再以 --mode ${mode} 安装，未做任何写入`);
+    }
     logger.info("install", "already-patched：零写入", { sha256: currentHash });
     return { status: "already-patched", sha256: currentHash, manifest: oldManifest };
   }
@@ -85,7 +113,7 @@ export function runInstall({ installPaths, dataPaths, baseline, options, toolVer
     throw verifyFailed(`无法解析 app.asar：${err.message}`);
   }
   assertVersionSupported(baseline, appVersion);
-  assertAnchor(asarBuffer, parsed, baseline);
+  assertAnchor(asarBuffer, parsed, baseline, mode);
 
   const repatch = Boolean(oldManifest);
   if (!repatch && !matchesBaselineAsar(baseline, currentHash)) {
@@ -98,15 +126,17 @@ export function runInstall({ installPaths, dataPaths, baseline, options, toolVer
     parsed,
     runtimeDir: options.runtimeDir,
     localesDir: options.localesDir,
+    mode,
+    anchors: baseline.anchors,
   });
   const manifest = buildManifest({
     toolVersion,
-    mode: options.mode || "minimal",
+    mode,
     appVersion,
     originalSha256: currentHash,
     patchedSha256: sha256Buffer(patchedBuffer),
     backupSha256: currentHash,
-    modifiedFiles: MODIFIED_FILES,
+    modifiedFiles: mode === "full" ? FULL_FILES : MINIMAL_FILES,
     baselineId: baseline.baselineId,
     fromVersion: repatch ? oldManifest.appVersion : null,
   });

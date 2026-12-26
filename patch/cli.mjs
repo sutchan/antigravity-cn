@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// patch/cli.mjs v1.0.1
-// antigravity-cn 补丁器命令行入口：install / uninstall / status / diagnose。
+// patch/cli.mjs v1.1.0
+// antigravity-cn 补丁器命令行入口：install / uninstall / status / diagnose（支持 minimal/full）。
 // 默认指向本机真实安装目录；验证时须通过 --install-dir 与 --data-dir 指向沙箱副本。
 
 import fs from "node:fs";
@@ -40,7 +40,7 @@ const HELP = `agcn v${TOOL_VERSION} — Antigravity 简体中文补丁工具（�
   --install-dir <path>  覆盖 Antigravity 安装目录（默认 ${getDefaultInstallDir()}）
   --data-dir <path>     覆盖补丁工具数据目录（默认 ${getDefaultDataDir()}）
   --baseline <path>     覆盖应用适配基线文件（默认 ${getDefaultBaselineFile()}）
-  --mode <minimal|full> 安装模式（默认 minimal；full 尚未实现）
+  --mode <minimal|full> 安装模式（默认 minimal；full 含主进程壳层中文汉化）
   --json                以 JSON 输出命令结果
   -h, --help            显示帮助
   -v, --version         显示版本
@@ -86,8 +86,8 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
   if (!["install", "uninstall", "status", "diagnose"].includes(command)) {
     throw usageError(`未知命令：${command}`);
   }
-  if (options.mode !== "minimal") {
-    throw usageError("当前仅支持 minimal 模式（官方中文启用 + 渲染层缺口翻译）；full 模式尚未实现");
+  if (!["minimal", "full"].includes(options.mode)) {
+    throw usageError("--mode 仅支持 minimal 或 full");
   }
 
   const installPaths = getInstallPaths(resolveUserPath(options.installDir, getDefaultInstallDir()));

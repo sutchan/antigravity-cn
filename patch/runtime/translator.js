@@ -1,7 +1,7 @@
 "use strict";
-// patch/runtime/translator.js v1.0.0
+// patch/runtime/translator.js v1.1.0
 // 纯函数翻译核心：精确匹配 + 占位符模板匹配（主进程字符串）与 HTML/data URL 文本翻译。
-// 注入到应用：dist/agy-i18n-translator.js；不依赖 Electron 或 Node 专有模块（Buffer 可选）。
+// HTML 翻译支持含内联标签（如 <b>）的整句词条与属性；注入到应用：dist/agy-i18n-translator.js。
 
 var PLACEHOLDER_RE = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
 var ASCII_RE = /[A-Za-z]/;
@@ -146,6 +146,12 @@ function translateHtml(html, translator) {
       var translated = translator.translateText(decoded);
       if (translated === decoded) return all;
       return attr + "=" + quote + encodeAttrEntities(translated) + quote;
+    });
+    // 含内联标签的整句词条（如向导说明段落的 <b>Antigravity IDE</b>）按完整 innerHTML 匹配
+    seg = seg.replace(/(<(p|h1|h2|h3|h4|title|button|label|span|div|li|a)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi, function (all, open, tag, inner, close) {
+      if (!ASCII_RE.test(inner)) return all;
+      var translatedInner = translator.translateText(inner);
+      return translatedInner === inner ? all : open + translatedInner + close;
     });
     parts[i] = seg;
   }

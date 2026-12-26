@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/install-deploy.md` |
-| 版本 | v1.1 |
+| 版本 | v1.3 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（`minimal` 模式 CLI 可用；`full` 模式待实现；项目处于 0.9.0 预发布） |
+| 状态 | 现行（`minimal` 与 `full` 模式 CLI 可用；`full` 经合成测试与真实 asar 副本沙箱验证，真实应用验收待 T-M4-01；项目处于 0.9.0 预发布） |
 | 关联文档 | `docs/requirements.md`（FR-09/FR-10）、`docs/architecture.md`、`docs/usage.md`、`docs/faq.md`、`docs/testing.md` |
 
-> **当前状态**：项目版本 `0.9.0`（预发布，尚未对外发布 GitHub Release）。仓库以 Node.js ESM 源码形式提供命令行工具 `patch/cli.mjs`，需本机 Node.js ≥20，当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）已可用并通过真实应用 CDP 沙箱回归；`full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）尚未实现。
+> **当前状态**：项目版本 `0.9.0`（预发布，尚未对外发布 GitHub Release）。仓库以 Node.js ESM 源码形式提供命令行工具 `patch/cli.mjs`，需本机 Node.js ≥20，当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）已可用并通过真实应用 CDP 沙箱回归；`full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）已实现并通过合成测试与真实 asar 副本沙箱验证，真实应用界面验收待 T-M4-01。
 
 ## 1. 适用范围与部署模型
 
@@ -57,7 +57,7 @@ node patch/cli.mjs uninstall       # 校验备份并还原（或清理过期清�
 | `--install-dir <path>` | 覆盖 Antigravity 安装目录（默认 `%LOCALAPPDATA%\Programs\antigravity`） |
 | `--data-dir <path>` | 覆盖补丁工具数据目录（默认 `%LOCALAPPDATA%\antigravity-cn`） |
 | `--baseline <path>` | 覆盖适配基线文件（默认仓库 `manifests/baseline-2.43.1.json`） |
-| `--mode <minimal\|full>` | 安装模式（默认 `minimal`；当前仅支持 `minimal`，`full` 尚未实现） |
+| `--mode <minimal\|full>` | 安装模式（默认 `minimal`；`full` 在 `minimal` 基础上增加主进程菜单/对话框/托盘/辅助页面汉化） |
 | `--json` | 以 JSON 输出命令结果 |
 | `-h, --help` / `-v, --version` | 显示帮助 / 版本 |
 
@@ -102,7 +102,7 @@ $ node patch/cli.mjs install --install-dir <沙箱> --data-dir <沙箱数据目�
 | 模式 | 内容 | 状态 |
 | --- | --- | --- |
 | `minimal`（默认且当前唯一支持） | 启用官方 zh-CN 语言包（L1）+ 主世界 DOM 翻译层（L3，词库 `renderer-extra.json` 197 条） | 可用；已完成真实应用 CDP 沙箱回归 |
-| `full` | 在 `minimal` 基础上增加主进程菜单/对话框/托盘/辅助页面（L2）与主进程词条（`main.json` 270 条） | 尚未实现（规划）；`--mode full` 当前返回用法错误 |
+| `full` | 在 `minimal` 基础上增加主进程菜单/对话框/托盘/辅助页面（L2）、主进程词条（`main.json` 270 条）与通知/托盘状态字面量替换 | 已实现（合成测试 + 真实 asar 副本沙箱验证；真实应用界面验收待 T-M4-01） |
 
 ### 3.5 安装后验证
 
@@ -110,7 +110,7 @@ $ node patch/cli.mjs install --install-dir <沙箱> --data-dir <沙箱数据目�
 2. 确认页面为简体中文（如引导页「欢迎使用 Antigravity / 使用 Google 账号继续 / 使用企业 SSO」或主界面、侧边栏、设置页中文）；`document.documentElement.lang` 为 `zh-CN`。
 3. 打开「设置 → 外观 → 语言」应显示「简体中文」且可切换。
 4. 确认登录、会话、项目、终端、文件操作、更新检查等核心功能正常；`status` 显示 `patched` 且 `backupIntact: true`。
-5. `minimal` 模式下主进程菜单/对话框/托盘仍为英文，属已知范围限制（待 `full` 模式）。
+5. `minimal` 模式下主进程菜单/对话框/托盘仍为英文，属模式差异（使用 `--mode full` 可覆盖）；`full` 模式的真实应用显示验收待 T-M4-01。
 
 ### 3.6 最近一次操作被中断时
 
@@ -160,7 +160,7 @@ $ node patch/cli.mjs install --install-dir <沙箱> --data-dir <沙箱数据目�
 
 ```bash
 npm run validate   # 校验 locales/zh-CN/ 四份词库（结构、占位符、术语、白名单）
-npm test           # 运行 tests/*.test.mjs（7 套件 / 27 用例）
+npm test           # 运行 tests/*.test.mjs（13 套件 / 44 用例）
 npm run check      # validate + test（全量门禁）
 node patch/cli.mjs --help
 ```
@@ -184,16 +184,16 @@ node patch/cli.mjs --help
 ### 6.3 已落地工具链
 
 - 补丁工具：Node.js ESM（`patch/cli.mjs` + `patch/src/` 模块），无 GUI；词库校验脚本 `scripts/validate-locales.mjs` + 拆分模块；
-- 测试：`tests/` 下 7 个测试文件（词库、翻译核心、运行时契约、补丁生命周期、注入合成沙箱）；CI 尚未建立（规划见 `docs/testing.md` §10）；
+- 测试：`tests/` 下 9 个测试文件、13 个套件（词库、翻译核心、运行时契约、补丁生命周期、注入合成沙箱与 `full` 模式主进程壳层/字面量）；CI 尚未建立（规划见 `docs/testing.md` §10）；
 - 词库与基线：`locales/zh-CN/`、`manifests/baseline-2.43.1.json`；
-- 运行时注入：`patch/runtime/`（`renderer.js` 入口、`renderer-flags.js`、`renderer-dom.js`、`agy-i18n-core.js`、`translator.js`）。
+- 运行时注入：`patch/runtime/`（`renderer.js` 入口、`renderer-flags.js`、`renderer-dom.js`、`agy-i18n-core.js`、`translator.js`，以及 `full` 模式主进程壳层 `agy-i18n-main.js`/`main-menu.js`/`main-shell.js`；`patch/src/main-literals.mjs` 负责主进程定点字面量替换）。
 
 ## 7. 发布流程（0.9.0 预发布口径）
 
-1. **版本号**：`VERSION` 与 `package.json` 为 `0.9.0`（预发布）；`full` 模式与人工验收完成后再升 `1.0.0`。
+1. **版本号**：`VERSION` 与 `package.json` 为 `0.9.0`（预发布）；人工验收完成后再升 `1.0.0`。
 2. **变更记录**：发布前在 `CHANGELOG.md` 将 `[Unreleased]` 内容归档为对应版本小节。
 3. **发布前门禁**：
-   - `npm run check` 全绿（当前 7 套件 / 27 用例）；
+   - `npm run check` 全绿（当前 13 套件 / 44 用例）；
    - 补丁生命周期全量回归通过（安装/幂等/更新重打/不兼容拒绝/逐字节还原/进程占用中止/cleanup-only）；
    - 真实应用 CDP 沙箱回归通过并记录证据（当前 `minimal` 已通过，见 `docs/testing.md` §2.1）；
    - 文档同步更新（本文、`docs/usage.md`、`docs/faq.md` 等）。

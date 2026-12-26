@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/development.md` |
-| 版本 | v1.0 |
+| 版本 | v1.1 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行（随 M2/M3 代码落地补充语言与工具链细则） |
 | 关联文档 | `docs/architecture.md`、`docs/testing.md`、`docs/glossary.md`、`docs/README.md` |
@@ -20,33 +20,33 @@
 
 ### 2.1 目录约定
 
-当前仓库仅包含文档与配置；M2/M3 落地的规划目录如下（实际路径以对应阶段提交与文档更新为准）：
+当前仓库已落地 `patch/`、`locales/`、`manifests/`、`scripts/`、`tests/` 与 `docs/`：
 
 ```text
 patch/       # 补丁工具源码（CLI、检测、备份、安装、还原、重打、诊断）
-locales/     # 补充词库、术语表与校验配置
-manifests/   # 应用版本适配清单
-tests/       # 词条校验、补丁生命周期与回归测试
+locales/     # 补充词库、术语表与校验配置（zh-CN/）
+manifests/   # 应用版本适配基线
+tests/       # 词条校验、翻译核心、运行时契约、生命周期与回归测试
 docs/        # 项目文档（唯一文档目录，索引 docs/README.md）
 .tmp/        # 会话级临时文件（已 gitignore，不入库，任务结束清理）
 ```
 
-- 仓库根目录只保留：文档（`README.md`、`CHANGELOG.md`）、必需配置（`.gitignore`、`antigravity-cn.code-workspace`）及未来必要的构建/依赖清单。
+- 仓库根目录只保留：文档（`README.md`、`CHANGELOG.md`、`PROMPT.md`）、清单（`VERSION`、`package.json`、`LICENSE`）与必需配置（`.gitignore`、`antigravity-cn.code-workspace`）。
 - 禁止在仓库根目录创建临时脚本、输出文件、截图或审计 JSON。
 
 ### 2.2 命名规范
 
 | 类型 | 规范 | 示例 |
 | --- | --- | --- |
-| 源码文件 | 小写 kebab-case（模块/脚本） | `menu-rebuild.ts`、`locale-validate.mjs` |
-| 组件/类 | PascalCase | `PatchManifest.ts` |
+| 源码文件 | Node.js ESM，模块名 kebab-case 或 camelCase，扩展 `.mjs` / `.js` | `inject-build.mjs`、`process-check.mjs`、`renderer-dom.js` |
+| 组件/类 | PascalCase | `PatchManifest`（如有） |
 | 函数/变量 | camelCase | `rebuildLocalizedMenu` |
 | 常量/配置键 | SCREAMING_SNAKE_CASE | `DEFAULT_INSTALL_DIR`、`BACKUP_ROOT` |
-| 测试文件 | `.test.ts` / `.spec.ts` / `.test.mjs` | `lifecycle.test.ts` |
+| 测试文件 | `*.test.mjs` | `cli-lifecycle.test.mjs` |
 | CSS/选择器 id | kebab-case，语义化 | `appearance-language`；禁止 `div1`/`box` |
 | 词库键 | 模块.语义路径，camelCase 段 | `menu.newWindow`、`dialog.quit.title`、`tray.agent.running` |
 
-- 被改动的源码/脚本文件头部标注路径与版本号（如 `// patch/src/x.ts v0.1.0`），**仅更新本次实际改动的文件**，禁止全仓库批量刷写。
+- 被改动的源码/脚本文件头部标注路径与版本号（如 `// patch/src/inject-build.mjs v1.1.0`），**仅更新本次实际改动的文件**，禁止全仓库批量刷写。
 - 关键逻辑必须添加中文注释（说明目的、约束与降级行为）。
 
 ## 3. 分支与提交规范
@@ -99,7 +99,7 @@ Refs: FR-01
 
 ## 4. 版本管理与变更记录
 
-- 项目当前处于 `0.x` 开发阶段，阶段基线版本 `0.1.0`（文档阶段，未发布）。
+- 项目当前处于 `0.x` 开发阶段，当前版本 `0.9.0`（预发布，未发布 Release、未打 tag；`0.1.0` 为早期文档基线）。
 - **文档改动**：每次实质性修改递增对应文档头部版本号，并在 `CHANGELOG.md [Unreleased]` 的 `Added/Changed/Fixed` 等小节登记；纯文档变更不单独发布版本。
 - **代码/交付物改动**（M3 建立版本源后）：每次修改至少递增一次最小版本号（patch）；新增向后兼容功能升 minor；破坏性变更升 major。版本号须同步全部单一来源位置（如 `package.json` 的 `version`、`VERSION`、README/发布说明中的版本标注、页脚展示位、`CHANGELOG.md` 新版本小节；未涉及展示位不更新）。
 - 组件/应用若含版本展示，按项目约定格式 `V<语义版本>· build <10位 yymmddhhmm>` 置于页脚唯一展示位，版本取自单一来源，不得硬编码。
@@ -107,7 +107,7 @@ Refs: FR-01
 
 ## 5. 编码规范
 
-- **语言与工具链**：若采用 TypeScript，启用 `strict`，避免 `any`；正确捕获异步/Promise 异常；遵循项目 ESLint/Prettier（M3 建立门禁后以其配置为准）。
+- **语言与工具链**：Node.js ESM 纯 JavaScript（`.mjs`/`.js`），无 TypeScript、无第三方运行时依赖；正确捕获异步/Promise 异常；门禁为 `npm run check`（`validate` 词库校验 + `node --test` 测试套件）。
 - **文件规模**：源代码单文件超过 200 行必须按职责拆分（UI/逻辑/工具/类型/常量分离），拆分不改变公开 API；单个函数超过 20 行考虑拆分。
 - **禁止**：`console.log`、`debugger` 留存于提交代码；生产日志统一走日志模块并脱敏。
 - **错误处理**：注入与补丁逻辑必须全量捕获异常并定义降级路径（见 `docs/architecture.md` §6）；不吞掉补丁器关键错误——写操作失败必须回滚并以明确退出码返回。
@@ -151,7 +151,7 @@ Refs: FR-01
 ## 9. 临时文件与产物卫生
 
 1. 会话级临时脚本、取证输出、截图、中间 JSON 一律放 `.tmp/`，禁止写入仓库根目录。
-2. `.gitignore` 保持包含 `.tmp/`；lint/构建/校验配置须忽略 `.tmp/**`（M3 建立门禁时落实）。
+2. `.gitignore` 保持包含 `.tmp/`；词库与测试产物忽略 `.tmp/**`（门禁 `npm run check` 已落地）。
 3. 临时文件不入库；任务完成后清理本轮创建的临时文件；若需长期保留证据，摘要写入 `docs/` 或转化为测试断言。
 4. 长期产物（报告、覆盖度、构建输出）写入约定产物目录并预先 gitignore，不散落根目录。
 5. 不删除或清理 `.code-workspace` 等必需配置文件；不创建 `.github/readme.md`。

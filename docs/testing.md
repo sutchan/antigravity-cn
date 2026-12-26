@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v1.1 |
+| 版本 | v1.2 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（自动化测试套件 7 套件 / 27 用例；`minimal` 模式已完成真实应用 CDP 沙箱回归；`full` 模式与交互式验收待后续） |
+| 状态 | 现行（自动化测试套件 13 套件 / 44 用例；`minimal` 模式已完成真实应用 CDP 沙箱回归；`full` 模式已完成合成测试与真实 asar 副本沙箱验证；真实应用界面验收待 T-M4-01） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -18,17 +18,18 @@
 
 ## 2. 当前测试状态
 
-截至 2026-12-26（项目版本 0.9.0 预发布；M1/M2 完成，M3 `minimal` 模式与 M4 真实 CDP 沙箱回归完成）：
+截至 2026-12-26（项目版本 0.9.0 预发布；M1/M2 完成，M3 `minimal` 与 `full` 模式均已落地，M4 `minimal` 真实 CDP 沙箱回归与 `full` 真实 asar 副本沙箱验证完成）：
 
 | 项 | 状态 |
 | --- | --- |
-| 自动化测试套件（`tests/`） | 已建立：7 套件 / 27 用例（`npm run check` 全绿），覆盖词库校验、翻译核心、运行时契约、补丁生命周期与注入合成沙箱 |
+| 自动化测试套件（`tests/`） | 已建立：13 套件 / 44 用例（`npm run check` 全绿），覆盖词库校验、翻译核心、运行时契约、补丁生命周期、注入合成沙箱与 `full` 模式主进程壳层（菜单/托盘/对话框/辅助页面/字面量） |
 | CI 配置 | 未建立（规划，见 §10） |
 | 词库校验脚本 | 已落地：`scripts/validate-locales.mjs` + 拆分模块，`npm run validate` 通过 |
 | M1 沙箱 PoC 实测 | 已完成，覆盖官方中文启用、主进程菜单重建、补丁生命周期与 DOM 翻译层（证据见 `docs/m1-feasibility.md`） |
 | M4 真实应用 CDP 沙箱回归（`minimal`） | 已完成（2026-12-26）：真实 2.43.1 安装目录复制到 `.tmp/` 沙箱，隔离 profile 启动沙箱 `Antigravity.exe`，CDP 断言 lang=zh-CN、`chrome.i18n.getMessage=语言`、页面中文、DOM 翻译与跳过规则全部通过，真实目录哈希前后一致（详见 §2.1） |
+| `full` 模式真实 asar 副本沙箱验证（M3） | 已完成（2026-12-26）：真实 2.43.1 `app.asar` 复制到 `.tmp/` 副本执行 `install --mode full` / 重复安装 / `diagnose` / `uninstall`，9 项 `modifiedFiles`、两处锚点注入与 3 个模块无占位残留、字面量替换生效、卸载逐字节还原，真实安装目录哈希前后一致（详见 §2.2） |
 | 真实安装目录复核 | M4 前后复核一致：`app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ECAAE62E…C5BCA2CF`、`language_server.exe` `4983D9BD…A58152674` 未变化 |
-| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；`full` 模式主进程壳层（尚未实现，T-MENU/T-SHELL 待验）；已登录真实 profile 的交互验收（设置页切换/横幅/菜单点击）；首屏英文闪烁的性能增量对照；网络抓包 |
+| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；`full` 模式真实应用界面验收（T-MENU/T-SHELL 真实应用待执行，合成测试与 asar 副本沙箱已完成）；已登录真实 profile 的交互验收（设置页切换/横幅/菜单点击）；首屏英文闪烁的性能增量对照；网络抓包 |
 
 ### 2.1 M4 真实应用 CDP 沙箱回归记录（2026-12-26）
 
@@ -53,9 +54,31 @@
 
 - **沙箱 profile 隔离教训**：仅重定向 `APPDATA`/`LOCALAPPDATA` 与 `--user-data-dir` 不足以隔离应用：其语言服务器以 `--app_data_dir antigravity` 读写了真实 `%USERPROFILE%\.gemini\antigravity`（首次沙箱尝试在真实 `.gemini` 产生 `daemon\hub_41520.json` 等文件；后续运行已同时重定向 `USERPROFILE`/`HOME`）。该残留文件清理待用户确认；沙箱验证规范已补充到 §4.1 与 `docs/install-deploy.md` §6.2。
 - 隔离全新 profile 下界面停留在引导/登录页（`/onboarding`），因此设置页语言切换、自动横幅交互（T-I18N-02/03/04）、已登录主界面与真实 `agy.locale` 持久化未在本次回归覆盖。
-- `full` 模式未实现，主进程菜单/对话框/托盘/辅助页面（T-MENU/T-SHELL）无法验收；`minimal` 模式下这些区域仍为英文，属于已知范围限制。
+- 本次回归时 `full` 模式尚未实现，主进程菜单/对话框/托盘/辅助页面（T-MENU/T-SHELL）未验收；M3 后续已实现 `full` 模式并通过合成测试与真实 asar 副本沙箱验证（见 §2.2），真实应用界面验收仍待 T-M4-01。
 - 首屏英文闪烁：仅测得隔离新 profile 下从启动到稳定中文的 8.5～12.3 秒，未做原版启动耗时对照，T-PERF-02 的性能增量未验证。
 - 运行中应用探测 `wsl.exe` 被本机安全策略阻止（应用日志报 `spawn EPERM`），属于测试环境限制，与本补丁无关。
+
+### 2.2 M3 full 模式主进程壳层测试记录（2026-12-26）
+
+**自动化测试**（`npm run check`，13 套件 / 44 用例全绿）中 `full` 模式相关新增：
+
+- `tests/full-build.test.mjs`：主进程模板标记与语法、`injectMainShell` 锚点唯一性与重复/缺失拒绝、`minimal` 不改 `main.js`、`full` 写入两处钩子与 3 个模块、通知标题/托盘状态字面量替换、`full`/`minimal` 沙箱安装/幂等/诊断/卸载与不兼容/缺锚点/模式切换拒绝；
+- `tests/full-menu.test.mjs`：应用菜单重建（顶层 `文件/编辑/帮助`、role 项、accelerator 保留、点击回传英文 label）、异步追加 WSL 菜单项、`buildFromTemplate` 托盘模板与失败回退、托盘提示与上下文菜单原地翻译；
+- `tests/full-shell.test.mjs`：退出确认/更新/错误/WSL/文件对话框选项翻译且不修改原对象、`data:text/html` 向导/断连页/加载遮罩翻译与 `lang="zh-CN"`、普通 URL 不改、`executeJavaScript` 动态状态翻译；
+- `tests/main-literals.test.mjs`：目标字面量缺失/重复/目标文件缺失拒绝构建。
+
+**真实 2.43.1 asar 副本沙箱**（仅复制 `app.asar` 到 `.tmp/` 副本，注入空进程检测，不启动应用、不改真实安装目录）：
+
+| 步骤 | 实测输出 |
+| --- | --- |
+| `install --mode full` | 退出码 0，370 ms，`status: patched`，`mode: full`，`modifiedFiles` 9 项：`dist/agy-i18n-core.js`、`dist/agy-i18n-main-menu.js`、`dist/agy-i18n-main-shell.js`、`dist/agy-i18n-main.js`、`dist/agy-i18n-translator.js`、`dist/computer/computerTray.js`、`dist/computer/desktopTrayController.js`、`dist/main.js`、`dist/preload.js` |
+| 产物校验 | 8,811,033 字节；`dist/main.js` 两处注入标记各 1 次；3 个主进程模块无 `/*__AGCN_` 残留且 `vm.Script` 语法合法；`computerTray.js` 通知标题与 `desktopTrayController.js` 状态文案已替换 |
+| 重复 `install --mode full` | 退出码 0，`already-patched`，`app.asar` 哈希不变 |
+| `diagnose` | 退出码 0，`anchorsOk: true`，`detectedVersion: 2.43.1`，`mode: full` |
+| `uninstall` | 退出码 0，`restored`，SHA-256 还原 `8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2` |
+| 真实目录核对 | 真实 `%LOCALAPPDATA%\Programs\antigravity\resources\app.asar` SHA-256 前后一致 `8f9bc53c…7703d2`；`.tmp/tm3/` 临时产物已清理 |
+
+**边界说明**：本次未启动真实 Antigravity 应用，T-MENU/T-SHELL 的真实界面显示、系统通知弹出与交互验收仍归 T-M4-01；合成测试通过假 Electron 对象覆盖钩子行为，asar 副本验证覆盖构建产物与生命周期。
 
 **已由 M1 PoC 实证的用例**（后续须转为可重复自动化或纳入手工验收记录）：
 
@@ -155,10 +178,10 @@
 
 | 用例 | 场景与期望 | 状态 |
 | --- | --- | --- |
-| T-MENU-01 | 菜单树回读：`File/Edit/View/Window` → `文件/编辑/视图/窗口`，所有可见子项中文 | PoC 已验证；正式 `full` 模式尚未实现（待验） |
-| T-MENU-02 | role 型菜单项（quit/minimize/zoom/close/togglefullscreen 等）行为保留，accelerator 不变 | 待实现（`full` 模式） |
-| T-MENU-03 | 异步追加项（如 WSL 菜单）完成后同样被翻译，无中英混杂残留 | 待实现（`full` 模式） |
-| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 待实现（`full` 模式） |
+| T-MENU-01 | 菜单树回读：`File/Edit/View/Window` → `文件/编辑/视图/窗口`，所有可见子项中文 | 合成测试已验证（`tests/full-menu.test.mjs`）；真实应用待验（T-M4-01） |
+| T-MENU-02 | role 型菜单项（quit/minimize/zoom/close/togglefullscreen 等）行为保留，accelerator 不变 | 合成测试已验证（role/accelerator 保留与菜单重建）；真实应用待验 |
+| T-MENU-03 | 异步追加项（如 WSL 菜单）完成后同样被翻译，无中英混杂残留 | 合成测试已验证（异步追加 WSL 菜单项重译）；真实应用待验 |
+| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 合成测试已验证（重建异常回退原菜单）；真实应用待验 |
 
 ### 6.5 渲染层 DOM 翻译层（L3/L4）
 
@@ -171,17 +194,17 @@
 | T-DOM-05 | 动态渲染：React 后续渲染与提示条被 `MutationObserver` 覆盖；聊天区/输入区/代码块用户内容不被误译 | 部分：合成沙箱已验证 `MutationObserver`；真实页面动态内容与聊天区未专项验证 |
 | T-DOM-06 | 模板/插值句规则准确匹配，不出现误替换或残留占位符 | 待实现 |
 
-### 6.6 主进程壳与辅助页面（L5，M4；依赖 `full` 模式，尚未实现）
+### 6.6 主进程壳与辅助页面（L5，M4；`full` 模式已实现）
 
-`minimal` 模式不改主进程壳，以下用例当前均为**未实现/待执行**；`full` 模式实现后逐项执行。
+`minimal` 模式不改主进程壳；`full` 模式已由合成测试与真实 asar 副本沙箱验证，以下用例的真实应用交互验收待 T-M4-01 执行：
 
 | 用例 | 覆盖范围 | 状态 |
 | --- | --- | --- |
-| T-SHELL-01 | 退出确认对话框（标题/正文/按钮/默认按钮/取消语义） | 待执行 |
-| T-SHELL-02 | 更新相关菜单与对话框（检查更新/下载/重启更新/无更新/失败提示） | 待执行 |
-| T-SHELL-03 | 启动错误框（Binary not found / Startup failed / WSL setup failed）与 WSL 提示 | 待执行 |
-| T-SHELL-04 | 托盘菜单与提示（数量单复数处理、确认/权限提示、停止/审核操作、状态不变） | 待执行 |
-| T-SHELL-05 | 辅助页面：IDE 安装向导、启动预配/加载遮罩、远程断连页、`<html lang="zh-CN">` 与布局拖拽行为 | 待执行 |
+| T-SHELL-01 | 退出确认对话框（标题/正文/按钮/默认按钮/取消语义） | 合成测试已验证（`tests/full-shell.test.mjs`）；真实应用待执行 |
+| T-SHELL-02 | 更新相关菜单与对话框（检查更新/下载/重启更新/无更新/失败提示） | 合成测试已验证（更新相关对话框与按钮）；真实应用待执行 |
+| T-SHELL-03 | 启动错误框（Binary not found / Startup failed / WSL setup failed）与 WSL 提示 | 合成测试已验证（三类错误框与 WSL 提示）；真实应用待执行 |
+| T-SHELL-04 | 托盘菜单与提示（数量单复数处理、确认/权限提示、停止/审核操作、状态不变） | 部分：合成测试验证托盘提示/菜单（`tests/full-menu.test.mjs`）与通知标题字面量替换（`tests/full-build.test.mjs`）；真实应用通知/菜单待执行 |
+| T-SHELL-05 | 辅助页面：IDE 安装向导、启动预配/加载遮罩、远程断连页、`<html lang="zh-CN">` 与布局拖拽行为 | 合成测试已验证（向导/加载遮罩/断连页 HTML、`lang="zh-CN"` 与预配动态状态）；真实应用待执行 |
 | T-SHELL-06 | SSH/远程主机问答、设备连接授权、guest 对话框：标题/标签/按钮/错误中文，字段类型与提交逻辑不变 | 待执行 |
 | T-SHELL-07 | 计算机使用权限引导与浮层：流程不变，产品名/设备名/路径原样保留 | 待执行 |
 

@@ -1,4 +1,4 @@
-// patch/src/inspect.mjs v1.0.1
+// patch/src/inspect.mjs v1.1.0
 // 只读状态查询与诊断：不修改安装目录、备份与清单，输出经脱敏的路径/哈希/版本信息。
 
 import fs from "node:fs";
@@ -65,6 +65,10 @@ export function runDiagnose({ installPaths, dataPaths, baselineFile, toolVersion
       detectedVersion = JSON.parse(readEntry(buffer, parsed, "package.json").toString("utf8")).version ?? null;
       const preload = readEntry(buffer, parsed, "dist/preload.js").toString("utf8");
       anchorsOk = preload.includes("webFrame");
+      if (anchorsOk && status.mode === "full") {
+        const main = readEntry(buffer, parsed, "dist/main.js").toString("utf8");
+        anchorsOk = main.includes("agcn: L2 主进程壳层装载") && main.includes("agcn: L2 菜单本地化应用");
+      }
     } catch {
       anchorsOk = false;
     }

@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/requirements.md` |
-| 版本 | v1.1（需求基线 + 2026-12-26 发布决策回填） |
+| 版本 | v1.3（需求基线 + 2026-12-26 发布决策回填 + full 模式落地同步） |
 | 日期 | 2026-12-26 |
-| 状态 | 需求已定稿；M1/M2 已完成；M3 `minimal` 模式已落地并通过真实应用 CDP 沙箱回归（`full` 模式待实现）；M4 发布材料与许可/渠道/支持政策已定稿（0.9.0 预发布） |
+| 状态 | 需求已定稿；M1/M2 已完成；M3 `minimal` 与 `full` 模式均已落地（`minimal` 通过真实应用 CDP 沙箱回归，`full` 通过合成测试与真实 asar 副本沙箱验证，真实应用验收待 T-M4-01）；M4 发布材料与许可/渠道/支持政策已定稿（0.9.0 预发布） |
 | 关联文档 | `docs/application-analysis.md`（应用分析报告，含证据与实测数据）；`docs/m1-feasibility.md`（M1 PoC 记录与最终技术选型）；`docs/m2-dictionary.md`（M2 词库建设报告与校验结果） |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
@@ -19,7 +19,7 @@
 | 词库策略 | **官方词条为主 + 增量自译** | 复用官方 zh-CN 7,577 条词条；仅对未汉化部分增量翻译并统一术语表与审校 |
 | 许可与分发（2026-12-26） | **MIT + 仅 GitHub 仓库/Release** | 代码与自译补充词库采用 MIT 许可；仅经 GitHub 仓库/Release 分发（不含官方文件与官方词条），不发布 npm 公共包 |
 | 支持政策（2026-12-26） | **仅 Windows 10/11 x64 + Antigravity 2.43.1** | 其他版本由工具返回 `incompatible` 并零写入拒绝，适配后另行发布 |
-| 版本编号（2026-12-26） | **0.9.0 预发布** | `VERSION` 与 `package.json` 为 0.9.0；待完成 `full` 模式与人工验收后再升 `1.0.0` |
+| 版本编号（2026-12-26） | **0.9.0 预发布** | `VERSION` 与 `package.json` 为 0.9.0；待人工验收后再升 `1.0.0` |
 
 ## 1. 背景与目标
 
@@ -214,13 +214,14 @@ Google Antigravity（2.43.1）为 Electron + 本地 Go 语言服务器架构的�
 ```
 antigravity-cn/
 ├─ docs/                      需求与分析文档
-├─ patch/                     补丁工具源码（Node.js/PowerShell/TypeScript，见设计阶段）
+├─ patch/                     补丁工具源码（Node.js ESM 纯 JavaScript，无第三方依赖）
 ├─ locales/                   补充词库（zh-CN）与术语表/校验配置
-├─ manifests/                 应用版本适配清单（版本、文件哈希、注入点）
-└─ tests/                     词条与补丁校验（含备份还原测试）
+├─ manifests/                 应用版本适配基线（版本、文件哈希、注入锚点）
+├─ scripts/                   词库校验脚本与拆分模块
+└─ tests/                     词条、翻译核心、运行时契约与补丁生命周期测试
 ```
 
-> 上述目录仅表示逻辑组成，实际路径在设计阶段确定。
+> 上述目录已按 0.9.0 预发布现状落地；`full` 模式主进程壳层模块（`agy-i18n-main.js`/`main-menu.js`/`main-shell.js` 与 `patch/src/main-literals.mjs`）已接入编排。
 
 ### 6.2 关键技术点与备选路径
 
@@ -308,7 +309,7 @@ antigravity-cn/
 
 ## 10. 待确认事项（设计阶段细化）
 
-1. 补丁工具的最终技术栈与形态：Node.js/TypeScript 脚本包 + `.cmd/.ps1` 包装，还是原生 PowerShell/Go 单文件？是否需要图形界面？
+1. ~~补丁工具的最终技术栈与形态：Node.js/TypeScript 脚本包 + `.cmd/.ps1` 包装，还是原生 PowerShell/Go 单文件？是否需要图形界面？~~ **已确认（2026-12-26）**：Node.js ESM 纯 JavaScript CLI（`patch/cli.mjs`，无第三方依赖、无 GUI；是否提供 GUI 未定）。
 2. 是否接受将主进程改动落在 `app.asar`（需要用户目录写入/可能触发 UAC）？在策略允许的前提下，是否进一步探索“不改 `app.asar` 的运行时替换主进程菜单/弹窗”方案作为轻量模式？
 3. 是否计划提供常驻/启动前自动检查更新的守护模式（P1）？默认关闭还是安装时可选？
 4. 词库审校流程与责任人：是否接受 AI 辅助初译 + 人工按术语表审校？是否需要保留术语表外的高频英文（如 `Skill`、`Sidecar`）。

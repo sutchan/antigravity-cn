@@ -9,8 +9,9 @@
   },
   "anchors": {
     "mainJsSetupCall": "setupApplicationMenu)(url);",
+    "mainJsEarlyHook": "const electron_1 = require(\"electron\");",
     "preloadWebFrame": "webFrame"
   },
   "measuredAt": "2026-12-26",
-  "note": "由本机 2.43.1 原版 app.asar 只读实测提取；mainJsSetupCall 为 dist/main.js 中唯一出现的 (0, menu_1.setupApplicationMenu)(url); 调用片段，preload.js 含 webFrame 可末尾追加注入。"
+  "note": "由本机 2.43.1 原版 app.asar 只读实测提取；mainJsSetupCall 为 dist/main.js 中唯一出现的 (0, menu_1.setupApplicationMenu)(url); 调用片段，mainJsEarlyHook 为唯一出现的 const electron_1 = require(\"electron\");（full 模式早期装载钩子），preload.js 含 webFrame 可末尾追加注入。"
 }

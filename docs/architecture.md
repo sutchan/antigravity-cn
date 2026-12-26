@@ -3,13 +3,13 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/architecture.md` |
-| 版本 | v1.1 |
+| 版本 | v1.3 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（基于 M1 已验证选型；`minimal` 模式已按本文实现并通过真实应用 CDP 回归；`full` 模式待实现；实现现状见下方说明） |
+| 状态 | 现行（基于 M1 已验证选型；`minimal` 与 `full` 模式均已按本文实现；`full` 经合成测试与真实 asar 副本沙箱验证，真实应用验收待 T-M4-01；实现现状见下方说明） |
 | 关联文档 | `docs/requirements.md`、`docs/m1-feasibility.md`、`docs/application-analysis.md`、`docs/glossary.md` |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
-> **实现现状（0.9.0 预发布，2026-12-26）**：本文部分早期章节仍以「规划/M3 定稿」表述，实际已落地情况如下——① 技术形态：Node.js ESM 命令行工具 `patch/cli.mjs`（无 GUI、无第三方依赖），命令 `install/uninstall/status/diagnose`；② L1/L3（`minimal` 模式）：改写 `dist/preload.js` 追加自包含注入装载（`webFrame.executeJavaScript` 主世界脚本**以 JSON 字面量内联**，因 Electron 默认 sandbox preload 不能 `require` 相对模块），并新增 `dist/agy-i18n-core.js`、`dist/agy-i18n-translator.js`；`minimal` 不改写 `dist/main.js` 与 `app_storage.json`；③ L2（`full` 模式：主进程菜单/对话框/托盘/辅助页面）尚未实现，本文 §3.3 相关菜单模块/字面量替换属规划；④ 数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14 已由 `patch/src/errors.mjs` 与 `patch/cli.mjs` 定稿；⑤ 词库位于 `locales/zh-CN/`（`renderer-extra.json`、`main.json`、`glossary.json`、`whitelist.json`），渲染层词库由构建脚本内联进注入脚本，不运行时读取外部/远程文件；⑥ 发布决策已定稿：MIT 许可、仅 GitHub 仓库/Release 分发、仅支持 Windows 10/11 x64 + 2.43.1、版本 0.9.0 预发布。详细测试证据见 `docs/testing.md` §2.1。
+> **实现现状（0.9.0 预发布，2026-12-26）**：本文部分早期章节仍以「规划/M3 定稿」表述，实际已落地情况如下——① 技术形态：Node.js ESM 命令行工具 `patch/cli.mjs`（无 GUI、无第三方依赖），命令 `install/uninstall/status/diagnose`；② L1/L3（`minimal` 模式）：改写 `dist/preload.js` 追加自包含注入装载（`webFrame.executeJavaScript` 主世界脚本**以 JSON 字面量内联**，因 Electron 默认 sandbox preload 不能 `require` 相对模块），并新增 `dist/agy-i18n-core.js`、`dist/agy-i18n-translator.js`；`minimal` 不改写 `dist/main.js` 与 `app_storage.json`；③ L2（`full` 模式：主进程菜单/对话框/托盘/辅助页面）已在 `dist/main.js` 两处唯一锚点后注入 `dist/agy-i18n-main.js` 的 `install()`/`applyMenu()`，新增 `dist/agy-i18n-main.js`、`agy-i18n-main-menu.js`、`agy-i18n-main-shell.js`，并由 `patch/src/main-literals.mjs` 按 `main.json` 定点替换通知标题与托盘状态字面量（`main.json` 270 条已接入）；未改动 `app_storage.json`；④ 数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14 已由 `patch/src/errors.mjs` 与 `patch/cli.mjs` 定稿；⑤ 词库位于 `locales/zh-CN/`（`renderer-extra.json`、`main.json`、`glossary.json`、`whitelist.json`），渲染层词库由构建脚本内联进注入脚本，不运行时读取外部/远程文件；⑥ 发布决策已定稿：MIT 许可、仅 GitHub 仓库/Release 分发、仅支持 Windows 10/11 x64 + 2.43.1、版本 0.9.0 预发布。详细测试证据见 `docs/testing.md` §2.1～§2.2。
 
 ## 1. 设计目标与约束
 
@@ -30,10 +30,10 @@
 | 层 | 职责 | 载体 | 状态 |
 | --- | --- | --- | --- |
 | L1 官方 i18n 启用层 | 让官方 `enable-i18n` 生效，启用官方 zh-CN 语言包与语言设置项 | `dist/preload.js` 追加注入 + 主世界 `WebSocket` hook | M1 已验证 |
-| L2 主进程中文壳层 | 翻译菜单、对话框、托盘、更新提示、辅助 HTML 页面 | `dist/main.js` 锚点调用 + 新增 `dist/agy-i18n-menu.js`；后续 `menu.js`/`tray.js`/`updater.js`/模板 | 菜单已 PoC 验证；其余 M3 |
+| L2 主进程中文壳层 | 翻译菜单、对话框、托盘、辅助 HTML 页面 | `dist/main.js` 锚点调用 + 新增 `dist/agy-i18n-main.js`/`agy-i18n-main-menu.js`/`agy-i18n-main-shell.js` + 主进程定点字面量替换 | M3 已实现（合成测试 + 真实 asar 副本沙箱；真实应用验收待 T-M4-01） |
 | L3 渲染层缺口层 | 替换官方词条未覆盖的硬编码 UI 文案与属性 | 主世界 DOM 翻译层（`MutationObserver` + 词典 + 跳过规则） | M1 已验证机制；词库 M2 |
-| L4 词库数据层 | 保存增量中文词库、术语与校验配置 | `locales/`（规划） | M2 |
-| L5 生命周期管理层 | 检测、备份、安装、还原、重打、诊断与日志 | `patch/` 补丁工具（规划） | M3 |
+| L4 词库数据层 | 保存增量中文词库、术语与校验配置 | `locales/zh-CN/`（四份词库 + `scripts/` 校验脚本） | M2 已落地 |
+| L5 生命周期管理层 | 检测、备份、安装、还原、重打、诊断与日志 | `patch/` 补丁工具（`cli.mjs` + `src/` 编排模块） | M3 `minimal` 与 `full` 均已落地 |
 
 ```text
                         ┌──────────────────────────────┐
@@ -47,15 +47,19 @@
 │ Antigravity 安装目录 %LOCALAPPDATA%\Programs\antigravity            │
 │  Antigravity.exe（不改）    resources\bin\language_server.exe（不改）│
 │  resources\app.asar（唯一补丁面）                                   │
-│    ├─ dist/preload.js         → 追加主世界注入装载                   │
-│    ├─ dist/main.js            → setupApplicationMenu 后调用重建菜单  │
-│    └─ dist/agy-i18n-menu.js   → 新增主进程本地化模块（名称 M3 定稿）  │
+│    ├─ dist/preload.js             → 追加主世界注入装载                  │
+│    ├─ dist/main.js                → 早锚点 install() / 菜单锚点 applyMenu() │
+│    ├─ dist/agy-i18n-main.js       → 新增主进程壳层入口（内联 main.json） │
+│    ├─ dist/agy-i18n-main-menu.js  → 菜单/托盘钩子                       │
+│    ├─ dist/agy-i18n-main-shell.js → 对话框/辅助页面/预配状态钩子        │
+│    └─ dist/computer/*.js          → 通知标题/托盘状态字面量替换         │
 └────────────────────────────────────────────────────────────────────┘
                                        │ 启动时执行
                                        ▼
   Electron 主进程（main.js）
-    └─ setupApplicationMenu(url) → rebuildLocalizedApplicationMenu()
-         └─ 读取 Menu.getApplicationMenu() → 字典翻译 label → 重建并 setApplicationMenu
+    ├─ install()（早期锚点）：包装 Menu/Tray/dialog/BrowserWindow/contents
+    └─ setupApplicationMenu(url) 后 → applyMenu()
+         └─ 读取当前菜单 → 翻译 label/sublabel → Menu.buildFromTemplate + setApplicationMenu 重建
 
   Hub 渲染进程（preload.js → 主世界）
     ├─ L1 WebSocket hook：仅向本地 GetMendelFlags 的 data 帧补入
@@ -94,11 +98,14 @@
 
 ### 3.3 主进程中文壳层（L2）
 
-- **菜单**：在 `dist/main.js` 的 `setupApplicationMenu(url)` 调用之后，由新增模块读取当前 `Menu.getApplicationMenu()` 并递归转为模板，翻译 `label`/`sublabel` 后 `Menu.buildFromTemplate` + `Menu.setApplicationMenu` 重建。
-  - 保留 `role/type/id/accelerator/icon/enabled/visible/checked/click/submenu`；
-  - 必须在官方菜单构建**全部完成后**重建，以避开 `menu.js` 中 `configureEditMenu`/`configureViewZoomMenu` 按英文 label 查找的依赖；
-  - Electron 返回的 role 名为小写，需大小写不敏感处理；`addWslConnectMenu` 为异步追加，需在异步完成后再翻译或统一重译。
-- **对话框/托盘/更新/模板（M3）**：按词库对 `dist/main.js`、`dist/menu.js`、`dist/tray.js`、`dist/updater.js`、`dist/remote/*`、`dist/computer/*`、`dist/deviceChooser.js` 等文件中的硬编码文案做**锚点式定点替换**（改为读取词库的 `t(key)` 或由词库生成的模块）；HTML 模板（IDE 向导、遮罩、断连页等）按语言选择中文模板并设置 `<html lang="zh-CN">`。任何锚点不匹配即整体拒绝写入。
+- **菜单与托盘（M3 已实现）**：`patch/runtime/main-menu.js` 包装 `Menu.buildFromTemplate`、`Menu.setApplicationMenu`、`Tray.prototype.setToolTip`、`Tray.prototype.setContextMenu`。
+  - `applyMenu()` 读取当前应用菜单并递归转为模板，翻译 `label`/`sublabel` 后 `Menu.buildFromTemplate` + `Menu.setApplicationMenu` 重建；仅 role 无 label 项按 `ROLE_LABELS` 翻译并保留 `role/enabled`；
+  - 保留 `type/id/accelerator/icon/enabled/visible/checked/click/submenu`；已翻译项点击时经 `Proxy` 向原 `click` 传入英文 `label`，避免依赖英文 label 查找的逻辑失效；
+  - `setApplicationMenu` 重入保护与异常回退（失败保留官方原菜单）；`buildFromTemplate` 对异步追加项（如 WSL 菜单）同样生效；
+  - 托盘提示按 `tray.tooltip.format` 括号模板翻译，上下文菜单原地翻译 `label`/`sublabel`。
+- **对话框与辅助页面（M3 已实现）**：`patch/runtime/main-shell.js` 包装 `dialog.showErrorBox/showMessageBox/showMessageBoxSync/showOpenDialog/showSaveDialog`，翻译 `title/message/detail/buttonLabel/buttons` 并保留 `defaultId/cancelId/properties` 等语义（不修改调用方原对象）；对 `BrowserWindow.prototype.loadURL`、`web-contents-created` 与 `webContents.getAllWebContents()` 的 `data:text/html` 页面按词库翻译 HTML 文本/属性并写入 `<html lang="zh-CN">`（保留 `<style>`/`<script>`）；包装 `webContents.executeJavaScript` 翻译预配浮层写入 `#status` 的动态状态文本。
+- **主进程定点字面量（M3 已实现）**：`patch/src/main-literals.mjs` 在构建期按 `main.json` 替换 `dist/computer/computerTray.js` 通知标题（确认/授权）与 `dist/computer/desktopTrayController.js` 的托盘状态显示常量，目标文件/字面量缺失或重复即 `incompatible` 拒绝写入。
+- **注入锚点与降级**：`dist/main.js` 早锚点 `const electron_1 = require("electron");` 后追加 `install()`，`setupApplicationMenu(url)` 调用锚点后追加 `applyMenu()`；两锚点必须各唯一出现，已含注入标记时拒绝重复补丁；所有钩子 `try/catch` 包裹，异常时回退原调用，不阻断应用启动。
 
 ### 3.4 渲染层缺口层（L3）
 
@@ -112,27 +119,32 @@
 
 ### 3.5 词库加载（L4）
 
-- 规划：补充词库文件由补丁工具安装到工具目录，preload 读取/内嵌；渲染层与主进程共享同一份词库。**运行时禁止远程加载**。
-- 词库文件命名、打包与加载细节在 M2/M3 确定；当前规划路径 `locales/zh-CN.override.json` 仅作占位。
+- 词库位于仓库 `locales/zh-CN/`（`renderer-extra.json`、`main.json`、`glossary.json`、`whitelist.json`），由补丁构建脚本在**构建期**内联进注入脚本（词典 JSON 字面量随 `app.asar` 一起写入），运行时不读取外部词库文件、更不远程加载。
+- `minimal` 模式内联渲染层词库（`renderer-extra.json`）；`full` 模式把主进程词条（`main.json` 270 条）内联进 `dist/agy-i18n-main.js` 并用于运行时钩子与定点字面量替换。词库字段与校验规则见 `docs/m2-dictionary.md` §2 与 `docs/requirements.md` FR-08。
 
 ## 4. 补丁生命周期与状态机（L5）
 
-### 4.1 清单字段（M1 PoC 已验证结构）
+### 4.1 清单字段（`patch/src/manifest.mjs` 定稿结构）
 
 ```json
 {
-  "schema": "…",
-  "patchVersion": "…",
+  "schema": 1,
+  "toolVersion": "0.9.0",
+  "mode": "minimal",
   "appVersion": "2.43.1",
   "originalSha256": "…",
   "patchedSha256": "…",
   "backupSha256": "…",
-  "modifiedFiles": ["dist/main.js", "dist/preload.js", "dist/agy-i18n-menu.js"],
-  "patchedAt": "…"
+  "backupFile": "backup/app.asar",
+  "modifiedFiles": ["dist/agy-i18n-core.js", "dist/agy-i18n-translator.js", "dist/preload.js"],
+  "baselineId": "antigravity-2.43.1-win32-x64",
+  "fromVersion": null,
+  "configKeysChanged": [],
+  "patchedAt": "2026-12-26T…"
 }
 ```
 
-正式实现还需记录工具版本与支持版本区间（M1 建议）；字段最终以 M3 定稿为准。
+字段由 `buildManifest()` 生成并经 `validateManifest()` 校验：`schema` 固定为 `1`；`mode` 取值 `minimal`/`full`；`fromVersion` 仅在重打时记录旧版本；`configKeysChanged` 在 `minimal` 模式为空数组。
 
 ### 4.2 状态与转移
 
@@ -155,7 +167,7 @@
 - **幂等**：重复安装/卸载不累加修改、不破坏备份；二次安装前先校验原备份完好。
 - **日志与退出码**：日志写入工具自身目录/临时目录（不写应用日志目录、不含敏感信息）；退出码区分成功、版本不支持、文件占用、校验失败等（具体码表 M3 定稿）。
 
-## 5. 补充词库结构（规划，M2 落地）
+## 5. 补充词库结构（M2 已落地）
 
 ### 5.1 条目分类
 
@@ -198,18 +210,19 @@
 
 ## 8. 目录结构与技术栈
 
-**仓库现状**：仅包含文档（`docs/`、`README.md`、`CHANGELOG.md`）与工作区配置，尚无源码目录。
-
-**规划结构**（需求文档 §6.1，实际路径 M2/M3 定稿）：
+**仓库现状（0.9.0 预发布）**：
 
 ```text
-patch/        # 补丁工具源码
-locales/      # 补充词库、术语表与校验配置
-manifests/    # 应用版本适配清单（版本、文件哈希、注入点）
-tests/        # 词条与补丁校验（含备份还原测试）
+patch/        # 补丁工具源码：cli.mjs 入口 + src/ 编排模块（asar/atomic/baseline/errors/hash/inject-build/inspect/install/logger/manifest/paths/process-check/uninstall）+ runtime/ 注入脚本
+locales/zh-CN/ # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist）
+manifests/    # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点）
+scripts/      # 词库校验脚本与拆分模块
+tests/        # 词库、翻译核心、运行时契约、生命周期集成与注入沙箱测试
+docs/         # 项目文档
+.tmp/         # 会话级临时/取证目录（已 gitignore，不入库）
 ```
 
-**技术栈现状**：M1 PoC 在 `.tmp/` 沙箱中使用 Node.js 脚本完成 asar 解包/重打包、模拟更新与还原验证；正式补丁工具采用 Node.js/TypeScript + `.cmd/.ps1` 包装，还是 PowerShell/Go 单文件，尚待拍板（需求文档 §10 第 1 条），本文件不预设结论。
+**技术栈**：Node.js ESM 纯 JavaScript（`.mjs` / `.js`），无第三方运行时依赖、无 TypeScript；运行时要求 `node >=20`。`full` 模式主进程壳层模块（`patch/runtime/agy-i18n-main.js`、`main-menu.js`、`main-shell.js`）与字面量替换模块（`patch/src/main-literals.mjs`）已接入构建编排。
 
 ## 9. 版本适配与扩展
 
@@ -240,7 +253,7 @@ tests/        # 词条与补丁校验（含备份还原测试）
 
 以下事项尚未拍板（见 `docs/requirements.md` §10），实现前需由项目负责人确认，本文不擅自写死：
 
-1. 补丁工具最终技术栈与形态：已按 Node.js ESM CLI（`patch/cli.mjs`）落地 `minimal` 模式，无 GUI；是否需要图形界面/包装脚本仍可后续确认。
+1. 补丁工具最终技术栈与形态：已按 Node.js ESM CLI（`patch/cli.mjs`）落地 `minimal` 与 `full` 模式，无 GUI；是否需要图形界面/包装脚本仍可后续确认。
 2. 改写 `app.asar`：`minimal` 模式已采用（仅改 `preload.js` 并新增模块，已通过真实副本 CDP 回归）；「不改 `app.asar` 的轻量运行时模式」未采用。
 3. 是否提供常驻/启动前自动检查的守护模式（P1，默认关闭或安装时可选）：待定。
 4. 词库审校流程与责任人（AI 辅助初译 + 人工按术语表审校；高频英文保留策略）：待定（见 `docs/TASKS.md` T-M2-01）。
