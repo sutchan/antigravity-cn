@@ -5,8 +5,8 @@
 | 文档路径 | `docs/requirements.md` |
 | 版本 | v1.0（需求基线） |
 | 日期 | 2026-12-26 |
-| 状态 | 已按需求方确认的四项决策定稿，可进入方案设计 |
-| 关联文档 | `docs/application-analysis.md`（应用分析报告，含证据与实测数据） |
+| 状态 | 需求已定稿；M1 可行性验证已完成（见 `docs/m1-feasibility.md`） |
+| 关联文档 | `docs/application-analysis.md`（应用分析报告，含证据与实测数据）；`docs/m1-feasibility.md`（M1 PoC 记录与最终技术选型） |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
 ## 0. 已确认决策
@@ -223,7 +223,7 @@ antigravity-cn/
 
 | 目标 | 推荐路径 | 备选/说明 |
 | --- | --- | --- |
-| 启用官方 zh-CN | 通过补丁注入使 `enable-i18n` 生效（例如：在渲染层 document-start 注入配置/覆盖，或预置 `jetski.developer.customFlagOverrides` 并满足其生效条件）；优先验证「注入层直接启用」而不全局打开 `devMode` 以避免开发者功能副作用 | 仅写 `app_storage.json` 的 `customFlagOverrides` + `agy.locale`（零改动）：需验证 `enable-developer-mode` 实验是否生效，否则不保证有效，且主进程仍英文 |
+| 启用官方 zh-CN | 通过补丁注入使 `enable-i18n` 生效。**M1 已验证路径**：`dist/preload.js` 经 `webFrame.executeJavaScript` 在主世界包装 `WebSocket`，仅向本地 `GetMendelFlags` 响应的 `data` 帧补入 `enable-i18n` 实验项；不开启 `devMode`、不注入 `enable-developer-mode`（详见 `docs/m1-feasibility.md` §1） | 仅写 `app_storage.json` 的 `customFlagOverrides` + `agy.locale`（零改动）：需 `enable-developer-mode` 实验生效，否则无效，且开启后会暴露开发者设置；直接写 `localStorage['agy.locale']` 经实测无效 |
 | 渲染层缺口 | 渲染层注入层：补充翻译映射/拦截 `chrome.i18n.getMessage` 与 DOM 文案替换 + `fetch('/i18n/zh-CN.json')` 响应增强（在主进程 preload 或 `session.registerPreloadScript` 中完成） | 不推荐直接替换 `language_server.exe` 内嵌的 `main.js`/`zh-CN.json`（256 MB 二进制、更新频繁、无签名校验保障） |
 | 主进程菜单 | 修改 `app.asar` 中 `dist/menu.js` 与菜单初始化：用中文标签重建菜单/统一翻译默认 Electron 菜单模板，同时修正 `configureEditMenu`/`configureViewZoomMenu` 对英文 label 的依赖 | Electron 默认菜单模板位于 `Antigravity.exe` 内不可改；需在 main 进程创建后替换整个 ApplicationMenu（或基于默认模板重建中文菜单） |
 | 主进程对话框/托盘/模板 | 将 `dist/` 相关文件中的硬编码字符串替换为读取中文词库的 `t(key)`（或由词库生成替换后的 JS 模块），HTML 模板按 locale 选择中文模板与 `<html lang="zh-CN">` | 也可在 main 进程加载前 monkey-patch `dialog` API，但成本与可靠性不如源码级替换 |
@@ -238,6 +238,13 @@ antigravity-cn/
 | B. 零改动配置脚本（仅写 `app_storage.json`） | 低（依赖实验开关；主进程全英文） | 极低 | 作为降级子集备选 |
 | C. 纯运行时外挂（不改安装文件，DOM 运行时翻译为主） | 中低（主进程菜单/弹窗无法覆盖或需注入技巧） | 中高（脆性大） | 不单独采用，可复用其注入思路 |
 | D. 重打包完整汉化发行版 | 最高（含 Swarm/后端） | 高（版权、更新、分发、安全风险） | 不采用 |
+
+### 6.4 M1 可行性验证结论（已实测，详见 `docs/m1-feasibility.md`）
+
+- **官方 zh-CN 启用**：`dist/preload.js` 追加 `webFrame.executeJavaScript` 主世界 hook，包装 `WebSocket` 并在 `GetMendelFlags` 响应的 `data` 帧补入 `{keyString:"enable-i18n", disabled:false}`；仅注入 `enable-i18n`（不注入 `enable-developer-mode`、不开启 `devMode`），实测 `html lang=zh-CN`、`chrome.i18n.getMessage` 与设置页均为中文。
+- **主进程中文菜单**：新增模块在 `setupApplicationMenu(url)` 之后读取 `Menu.getApplicationMenu()`，按字典翻译后 `Menu.buildFromTemplate` 重建并以 `Menu.setApplicationMenu` 应用；实测 `File/Edit/View/Window` 及子项全部中文。
+- **更新重打**：按「版本 + 原始/补丁后 SHA-256 + 清单」校验；已验证安装、幂等、模拟 2.43.1→2.43.2 更新重打、不兼容版本安全拒绝（零写入）、卸载逐字节还原。正式实现须将备份/清单移出安装目录，并为卸载增加「当前哈希等于补丁后哈希才还原」保护。
+- **缺口词库**：主世界 DOM 翻译层（`MutationObserver` + 字典 + 跳过规则）已验证可替换硬编码文案与占位符/标题属性；正式词库在 M2 生成并审校。
 
 ## 7. 验收标准
 
@@ -276,7 +283,7 @@ antigravity-cn/
 | 阶段 | 内容 | 交付物 |
 | --- | --- | --- |
 | M0 需求基线 | 应用分析与需求确认（本轮） | `docs/application-analysis.md`、`docs/requirements.md` |
-| M1 可行性验证（PoC） | 验证：① 启用官方 zh-CN 的最优注入路径；② `app.asar` 主进程中文菜单重建方案；③ 更新后重打流程；④ 注入层词库增强可行性 | PoC 记录与最终技术选型 |
+| M1 可行性验证（PoC） | 验证：① 启用官方 zh-CN 的最优注入路径；② `app.asar` 主进程中文菜单重建方案；③ 更新后重打流程；④ 注入层词库增强可行性（已完成） | PoC 记录与最终技术选型：`docs/m1-feasibility.md` |
 | M2 词库建设 | 提取并校验官方词条、整理渲染层缺口清单与白名单、主进程/模板词条提取、增量翻译与审校、术语表定稿 | `locales/` 词库与校验脚本 |
 | M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具 v1.0 |
 | M4 回归与发布 | 按第 7 节完成全部验收与多场景回归；整理使用说明与免责声明 | 可发布版本与验收报告 |
