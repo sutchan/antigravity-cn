@@ -1,0 +1,703 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-CN",
+  "baseline": "Antigravity 2.43.1（ui/main.js 候选扫描，293 条去重候选）",
+  "updatedAt": "2026-12-26",
+  "description": "渲染层候选分类白名单：officialCovered=官方 zh-CN 已覆盖（按消息 ID 复用，不复制官方译文）；keepEnglish=保留英文的品牌/模型/产品名；excluded=非用户文案或调试/代码噪声，不纳入汉化。sameAsEnAllowed 为词库中允许译文与英文完全相同的例外项。",
+  "candidateTotal": 293,
+  "extraRendererEntries": [
+    "System Settings",
+    "Privacy Settings"
+  ],
+  "sameAsEnAllowed": [
+    {
+      "en": "PIN",
+      "key": "ssh.prompt.pin",
+      "module": "ssh-prompts",
+      "reason": "官方中文词条中保留 PIN 英文；译文与英文原文相同"
+    }
+  ],
+  "officialCovered": [
+    {
+      "en": "Provide Feedback",
+      "officialIds": [
+        "4131437335756234168"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Unknown error",
+      "officialIds": [
+        "4635709782232618085",
+        "6957770828449330686",
+        "734493767504187653",
+        "7450635209988409283"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Code Search",
+      "officialIds": [
+        "8837286194543493996"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Google Slides",
+      "officialIds": [
+        "5798180859473140270"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Learn more",
+      "officialIds": [
+        "234624124589600140",
+        "416373784299136456",
+        "4287271745350555544",
+        "4732454369955327427",
+        "5563929514117613236",
+        "5617331006490178822",
+        "6935434229582723274",
+        "6984722651270052361",
+        "712320911136174673",
+        "7190866184888779929",
+        "7487121022230909338",
+        "7488992423227698359",
+        "7803524597937652718",
+        "7917096161982725229",
+        "8250803919694218318",
+        "9021124005525579745"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "File Permissions",
+      "officialIds": [
+        "8287777008199134090"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Inherit Global",
+      "officialIds": [
+        "1600556178574365518"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Unknown Server",
+      "officialIds": [
+        "4058833868069536625",
+        "563400282792183603",
+        "6055319459464612008"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Coordinator settings",
+      "officialIds": [
+        "8751676930692749685"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Open in Side Panel",
+      "officialIds": [
+        "3580012272586911322",
+        "3640955114690792240",
+        "7913286547561149968"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Not configured",
+      "officialIds": [
+        "820055461478503216"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Guided model selection",
+      "officialIds": [
+        "4057320589777696539",
+        "5854320207536466279"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Always Ask",
+      "officialIds": [
+        "1736398700803084012"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Always Proceed",
+      "officialIds": [
+        "5518663260932931515",
+        "6231079967881083270"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Proceed in Sandbox",
+      "officialIds": [
+        "6066974897824419492"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Require Review",
+      "officialIds": [
+        "6002657744032243220"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Enable AI credit overages",
+      "officialIds": [
+        "3141829664122590408",
+        "3435078156668725531"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Not connected",
+      "officialIds": [
+        "3575078101889964904",
+        "7916559562328675681"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Project Folders",
+      "officialIds": [
+        "7424389577238517001"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Project Agent",
+      "officialIds": [
+        "4375723377614625392"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Updating...",
+      "officialIds": [
+        "8109340442828726149",
+        "8461279332647257498"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Disabled by your organization",
+      "officialIds": [
+        "1047120091321093217",
+        "5745576102170146550"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Set up my environment",
+      "officialIds": [
+        "3983221195679338733"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Computer app access",
+      "officialIds": [
+        "7628476018619916060"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Sign in again",
+      "officialIds": [
+        "1392667019083867050"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "No Model Selected",
+      "officialIds": [
+        "8769321861848199692"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Model Credits",
+      "officialIds": [
+        "392151731259262477",
+        "7018224564580017986"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Custom Agents",
+      "officialIds": [
+        "2561863401475261684",
+        "7367996844647981912"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "MCP Servers",
+      "officialIds": [
+        "4169860853111981026",
+        "6645548018065867989",
+        "6780083531174362381",
+        "8349243016712794493"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Terminal command auto execution",
+      "officialIds": [
+        "3538021161823527386",
+        "4719676273844048615"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Enable Remote Control",
+      "officialIds": [
+        "3948116657181885991",
+        "663747495957314380"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Agent Edits",
+      "officialIds": [
+        "317008324594642853",
+        "5754073146681332265"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Files modified by the agent in this conversation",
+      "officialIds": [
+        "8154613905001805082"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "New Workspace",
+      "officialIds": [
+        "523862994895677009",
+        "806545641002295866",
+        "9018669918044680520"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Needs Input",
+      "officialIds": [
+        "4731113276701148696"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Keeps working in this folder. Nothing is copied.",
+      "officialIds": [
+        "7991091415815324387"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Toggle Thumbnails",
+      "officialIds": [
+        "3119695426321007560"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Previous Page",
+      "officialIds": [
+        "3522846768394529179"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Next Page",
+      "officialIds": [
+        "8354952726067423965"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Previous match",
+      "officialIds": [
+        "5799373908622419557"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Next match",
+      "officialIds": [
+        "283246869830983930"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Open Search",
+      "officialIds": [
+        "5353652138047995196",
+        "8901316295096801901"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Zoom Out",
+      "officialIds": [
+        "1144600627559053234",
+        "1512666060280733504",
+        "2947686449678793298",
+        "8589440515365634456"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    },
+    {
+      "en": "Zoom In",
+      "officialIds": [
+        "2074020985886117569",
+        "5302134130223010803",
+        "6008446162900097615",
+        "8220110717630414420"
+      ],
+      "note": "官方 /i18n/zh-CN.json 已有对应消息 ID，运行时按官方词条显示；不进入增量词库"
+    }
+  ],
+  "keepEnglish": [
+    {
+      "en": "Google Drive",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "Google 官方词条在句子中保留 Google Drive 英文品牌名"
+    },
+    {
+      "en": "Google Chat",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "Google 官方词条保留 Google Chat 英文品牌名"
+    },
+    {
+      "en": "Google Docs",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "Google 产品品牌名，与官方 Google Drive/Chat 处理一致"
+    },
+    {
+      "en": "Google Sheets",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "Google 产品品牌名，与官方 Google Drive/Chat 处理一致"
+    },
+    {
+      "en": "Gemini Flash",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "模型名称保留英文"
+    },
+    {
+      "en": "Gemini Flash Lite",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "模型名称保留英文"
+    },
+    {
+      "en": "Gemini Flash Next",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "模型名称保留英文"
+    },
+    {
+      "en": "Gemini Pro",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "模型名称保留英文"
+    },
+    {
+      "en": "Nano Banana",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "模型/产品代号保留英文"
+    },
+    {
+      "en": "Neon Banana",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "模型/产品代号保留英文"
+    },
+    {
+      "en": "ELMO Composite",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "语音角色名称保留英文"
+    },
+    {
+      "en": "Project 4K",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "功能/界面代号保留英文（其描述句子已翻译）"
+    },
+    {
+      "en": "Best of N",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "官方 zh-CN 词条保留 Best of N 英文写法"
+    },
+    {
+      "en": "VS Code",
+      "category": "keep-english",
+      "location": "ui/main.js",
+      "reason": "第三方产品名保留英文"
+    }
+  ],
+  "excluded": [
+    {
+      "en": "M 126 89.25 L 0 89.25 L 0 31.5 C 0 25.699219 4.699219 21 10.5 21 L 99.75 21 L 126 42 Z M 126 89.25 ",
+      "category": "svg-path",
+      "location": "ui/main.js",
+      "reason": "SVG 路径数据，非用户文案"
+    },
+    {
+      "en": "m33.74 191.516 144.396-21.58L153.304 3.781 8.907 25.361z",
+      "category": "svg-path",
+      "location": "ui/main.js",
+      "reason": "SVG 路径数据"
+    },
+    {
+      "en": "M 84 165.375 L 168 165.375 L 168 168 L 84 168 Z M 84 165.375 ",
+      "category": "svg-path",
+      "location": "ui/main.js",
+      "reason": "SVG 路径数据"
+    },
+    {
+      "en": "M 21 36.75 L 94.5 36.75 L 94.5 47.25 L 21 47.25 Z M 21 36.75 ",
+      "category": "svg-path",
+      "location": "ui/main.js",
+      "reason": "SVG 路径数据"
+    },
+    {
+      "en": "M 21 36.75 L 36.75 36.75 L 36.75 47.25 L 21 47.25 Z M 21 36.75 ",
+      "category": "svg-path",
+      "location": "ui/main.js",
+      "reason": "SVG 路径数据"
+    },
+    {
+      "en": "M 84 168 L 136.5 220.5 L 168 220.5 L 168 168 ",
+      "category": "svg-path",
+      "location": "ui/main.js",
+      "reason": "SVG 路径数据"
+    },
+    {
+      "en": "M-1.86 21 6.26 6.94l-2.38 4.12h4.75L14.37 21z",
+      "category": "svg-path",
+      "location": "ui/main.js",
+      "reason": "SVG 路径数据"
+    },
+    {
+      "en": "m12-3.01 5.74 9.94-2.37 4.12H3.88z",
+      "category": "svg-path",
+      "location": "ui/main.js",
+      "reason": "SVG 路径数据"
+    },
+    {
+      "en": "in V&&",
+      "category": "code-fragment",
+      "location": "ui/main.js",
+      "reason": "压缩后的 JS 代码片段"
+    },
+    {
+      "en": "in V||",
+      "category": "code-fragment",
+      "location": "ui/main.js",
+      "reason": "压缩后的 JS 代码片段"
+    },
+    {
+      "en": "in I&&",
+      "category": "code-fragment",
+      "location": "ui/main.js",
+      "reason": "压缩后的 JS 代码片段"
+    },
+    {
+      "en": "in V?",
+      "category": "code-fragment",
+      "location": "ui/main.js",
+      "reason": "压缩后的 JS 代码片段"
+    },
+    {
+      "en": "in L&&",
+      "category": "code-fragment",
+      "location": "ui/main.js",
+      "reason": "压缩后的 JS 代码片段"
+    },
+    {
+      "en": "in v))throw Error(",
+      "category": "code-fragment",
+      "location": "ui/main.js",
+      "reason": "压缩后的 JS 代码片段"
+    },
+    {
+      "en": "agy-user-bubble relative flex flex-col gap-0 p-2 rounded-[calc(theme(borderRadius.xl)-1px)] bg-card",
+      "category": "css-class",
+      "location": "ui/main.js",
+      "reason": "Tailwind/CSS 类名"
+    },
+    {
+      "en": "agy-user-bubble relative flex flex-col gap-2 p-1.5 rounded-[calc(theme(borderRadius.xl)-1px)] bg-card overflow-hidden",
+      "category": "css-class",
+      "location": "ui/main.js",
+      "reason": "Tailwind/CSS 类名"
+    },
+    {
+      "en": "agy-takeover-card relative flex flex-col gap-0 p-1.5 rounded-[calc(theme(borderRadius.2xl)-1px)] bg-card",
+      "category": "css-class",
+      "location": "ui/main.js",
+      "reason": "Tailwind/CSS 类名"
+    },
+    {
+      "en": "animate-slideIn origin-[var(--transform-origin)]",
+      "category": "css-class",
+      "location": "ui/main.js",
+      "reason": "Tailwind/CSS 类名"
+    },
+    {
+      "en": "animate-slideIn origin-top-left overflow-hidden",
+      "category": "css-class",
+      "location": "ui/main.js",
+      "reason": "Tailwind/CSS 类名"
+    },
+    {
+      "en": "notebook-execution-count select-none shrink-0 text-sm pt-2 text-right font-mono text-editorLineNumber-foreground",
+      "category": "css-class",
+      "location": "ui/main.js",
+      "reason": "Tailwind/CSS 类名"
+    },
+    {
+      "en": "color-mix(in srgb, currentColor 18%, transparent)",
+      "category": "css-value",
+      "location": "ui/main.js",
+      "reason": "CSS 颜色函数值"
+    },
+    {
+      "en": "useGetAgentStateProvider must be used within a TrajectoriesContextProvider",
+      "category": "internal-error",
+      "location": "ui/main.js",
+      "reason": "React context 开发期断言，非用户文案"
+    },
+    {
+      "en": "useAgentStateProvider must be used within a TrajectoriesContextProvider",
+      "category": "internal-error",
+      "location": "ui/main.js",
+      "reason": "React context 开发期断言"
+    },
+    {
+      "en": "useSubscribeAgentState must be used within a TrajectoriesContextProvider",
+      "category": "internal-error",
+      "location": "ui/main.js",
+      "reason": "React context 开发期断言"
+    },
+    {
+      "en": "useAgentScriptConfigModal must be used within an AgentScriptConfigModalProvider",
+      "category": "internal-error",
+      "location": "ui/main.js",
+      "reason": "React context 开发期断言"
+    },
+    {
+      "en": "projectManagementService is not available",
+      "category": "internal-error",
+      "location": "ui/main.js",
+      "reason": "内部服务错误"
+    },
+    {
+      "en": "Aborted due to condition callback returning false.",
+      "category": "internal-error",
+      "location": "ui/main.js",
+      "reason": "AbortController 内部原因文本"
+    },
+    {
+      "en": "X-Frame-Options",
+      "category": "protocol-token",
+      "location": "ui/main.js",
+      "reason": "HTTP 响应头名称"
+    },
+    {
+      "en": "Method not found",
+      "category": "internal-error",
+      "location": "ui/main.js",
+      "reason": "内部 RPC 错误描述"
+    },
+    {
+      "en": "MY_API_KEY=secret_...",
+      "category": "code-example",
+      "location": "ui/main.js",
+      "reason": "环境变量/代码示例占位，保留英文"
+    },
+    {
+      "en": "Google ",
+      "category": "brand-fragment",
+      "location": "ui/main.js",
+      "reason": "品牌名前缀片段（完整短语另行翻译）"
+    },
+    {
+      "en": "Active environment: os=",
+      "category": "dev-debug",
+      "location": "ui/main.js",
+      "reason": "开发者调试信息"
+    },
+    {
+      "en": "Running (Dev only)",
+      "category": "dev-debug",
+      "location": "ui/main.js",
+      "reason": "仅开发者模式显示的标题"
+    },
+    {
+      "en": "Developer: Reset NUX",
+      "category": "dev-debug",
+      "location": "ui/main.js",
+      "reason": "开发者调试菜单项"
+    },
+    {
+      "en": "Developer: Reset Onboarding",
+      "category": "dev-debug",
+      "location": "ui/main.js",
+      "reason": "开发者调试菜单项"
+    },
+    {
+      "en": "Alt+ArrowUp Alt+ArrowDown",
+      "category": "shortcut-hint",
+      "location": "ui/main.js",
+      "reason": "快捷键提示文本，保留按键名"
+    },
+    {
+      "en": "Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown",
+      "category": "shortcut-hint",
+      "location": "ui/main.js",
+      "reason": "快捷键提示文本"
+    },
+    {
+      "en": "Tab ↹",
+      "category": "shortcut-hint",
+      "location": "ui/main.js",
+      "reason": "按键符号提示"
+    },
+    {
+      "en": "Whatever the voice-engine-addr flag serves you.",
+      "category": "dev-debug",
+      "location": "ui/main.js",
+      "reason": "语音引擎调试选项说明"
+    },
+    {
+      "en": "Run Jetski Live on the ELMO composite voice actor.",
+      "category": "dev-debug",
+      "location": "ui/main.js",
+      "reason": "Jetski 内部语音调试选项说明"
+    }
+  ]
+}

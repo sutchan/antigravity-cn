@@ -5,8 +5,8 @@
 | 文档路径 | `docs/requirements.md` |
 | 版本 | v1.0（需求基线） |
 | 日期 | 2026-12-26 |
-| 状态 | 需求已定稿；M1 可行性验证已完成（见 `docs/m1-feasibility.md`） |
-| 关联文档 | `docs/application-analysis.md`（应用分析报告，含证据与实测数据）；`docs/m1-feasibility.md`（M1 PoC 记录与最终技术选型） |
+| 状态 | 需求已定稿；M1 可行性验证已完成（见 `docs/m1-feasibility.md`）；M2 词库建设已完成（见 `docs/m2-dictionary.md`，词条待人工终审） |
+| 关联文档 | `docs/application-analysis.md`（应用分析报告，含证据与实测数据）；`docs/m1-feasibility.md`（M1 PoC 记录与最终技术选型）；`docs/m2-dictionary.md`（M2 词库建设报告与校验结果） |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
 ## 0. 已确认决策
@@ -227,7 +227,7 @@ antigravity-cn/
 | 渲染层缺口 | 渲染层注入层：补充翻译映射/拦截 `chrome.i18n.getMessage` 与 DOM 文案替换 + `fetch('/i18n/zh-CN.json')` 响应增强（在主进程 preload 或 `session.registerPreloadScript` 中完成） | 不推荐直接替换 `language_server.exe` 内嵌的 `main.js`/`zh-CN.json`（256 MB 二进制、更新频繁、无签名校验保障） |
 | 主进程菜单 | 修改 `app.asar` 中 `dist/menu.js` 与菜单初始化：用中文标签重建菜单/统一翻译默认 Electron 菜单模板，同时修正 `configureEditMenu`/`configureViewZoomMenu` 对英文 label 的依赖 | Electron 默认菜单模板位于 `Antigravity.exe` 内不可改；需在 main 进程创建后替换整个 ApplicationMenu（或基于默认模板重建中文菜单） |
 | 主进程对话框/托盘/模板 | 将 `dist/` 相关文件中的硬编码字符串替换为读取中文词库的 `t(key)`（或由词库生成替换后的 JS 模块），HTML 模板按 locale 选择中文模板与 `<html lang="zh-CN">` | 也可在 main 进程加载前 monkey-patch `dialog` API，但成本与可靠性不如源码级替换 |
-| 词库加载 | 主进程从 `locales/zh-CN.override.json` 读取；渲染层通过注入脚本加载同一词库并做映射 | 词库随补丁安装到固定路径，更新应用时由补丁器覆盖/重装 |
+| 词库加载 | 词库位于 `locales/zh-CN/`：渲染层 DOM 注入层读取 `renderer-extra.json`（197 条，`key === en`）；主进程原生文案读取 `main.json`（270 条点分 key）；`glossary.json`（30 术语与约定）供审校/回归对照；`whitelist.json` 记录官方已覆盖、保留英文与排除项（M2 已生成并经 `scripts/validate-locales.mjs` 校验） | 词库随补丁安装到应用数据目录（不写入安装目录），更新应用时由补丁器覆盖/重装；官方 7,577 条词条不随工具分发，运行时读取用户本机原有 `/i18n/zh-CN.json` |
 | 更新兼容 | 补丁器维护 `manifests/`（应用版本 → 支持状态与文件哈希）；安装时记录原始文件备份、SHA-256 与工具版本；更新后检测哈希不匹配并提示重打 | 可选 P1：启动前守护检查 |
 
 ### 6.3 方案对比摘要
@@ -244,7 +244,7 @@ antigravity-cn/
 - **官方 zh-CN 启用**：`dist/preload.js` 追加 `webFrame.executeJavaScript` 主世界 hook，包装 `WebSocket` 并在 `GetMendelFlags` 响应的 `data` 帧补入 `{keyString:"enable-i18n", disabled:false}`；仅注入 `enable-i18n`（不注入 `enable-developer-mode`、不开启 `devMode`），实测 `html lang=zh-CN`、`chrome.i18n.getMessage` 与设置页均为中文。
 - **主进程中文菜单**：新增模块在 `setupApplicationMenu(url)` 之后读取 `Menu.getApplicationMenu()`，按字典翻译后 `Menu.buildFromTemplate` 重建并以 `Menu.setApplicationMenu` 应用；实测 `File/Edit/View/Window` 及子项全部中文。
 - **更新重打**：按「版本 + 原始/补丁后 SHA-256 + 清单」校验；已验证安装、幂等、模拟 2.43.1→2.43.2 更新重打、不兼容版本安全拒绝（零写入）、卸载逐字节还原。正式实现须将备份/清单移出安装目录，并为卸载增加「当前哈希等于补丁后哈希才还原」保护。
-- **缺口词库**：主世界 DOM 翻译层（`MutationObserver` + 字典 + 跳过规则）已验证可替换硬编码文案与占位符/标题属性；正式词库在 M2 生成并审校。
+- **缺口词库**：主世界 DOM 翻译层（`MutationObserver` + 字典 + 跳过规则）已验证可替换硬编码文案与占位符/标题属性；正式词库已在 M2 生成于 `locales/zh-CN/`（渲染层 197 条、主进程 270 条、术语表 30 条、白名单 293 候选分类），全部为 `ai-reviewed` 待人工终审，校验脚本 `scripts/validate-locales.mjs` 通过（详见 `docs/m2-dictionary.md`）。
 
 ## 7. 验收标准
 
@@ -284,7 +284,7 @@ antigravity-cn/
 | --- | --- | --- |
 | M0 需求基线 | 应用分析与需求确认（本轮） | `docs/application-analysis.md`、`docs/requirements.md` |
 | M1 可行性验证（PoC） | 验证：① 启用官方 zh-CN 的最优注入路径；② `app.asar` 主进程中文菜单重建方案；③ 更新后重打流程；④ 注入层词库增强可行性（已完成） | PoC 记录与最终技术选型：`docs/m1-feasibility.md` |
-| M2 词库建设 | 提取并校验官方词条、整理渲染层缺口清单与白名单、主进程/模板词条提取、增量翻译与审校、术语表定稿 | `locales/` 词库与校验脚本 |
+| M2 词库建设（已完成） | 提取并校验官方词条、整理渲染层缺口清单与白名单、主进程/模板词条提取、增量翻译与审校、术语表定稿 | `locales/zh-CN/`（`renderer-extra.json` 197 条、`main.json` 270 条、`glossary.json` 30 术语、`whitelist.json` 293 候选分类）、`scripts/validate-locales.mjs`、`docs/m2-dictionary.md`；全部词条 `ai-reviewed` 待人工终审 |
 | M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具 v1.0 |
 | M4 回归与发布 | 按第 7 节完成全部验收与多场景回归；整理使用说明与免责声明 | 可发布版本与验收报告 |
 | M5 持续维护 | 跟随 Antigravity 新版本适配词库与注入点 | 版本适配更新 |
@@ -342,3 +342,5 @@ antigravity-cn/
 | Skill | Skill（保留） | Sidecar | Sidecar（保留） |
 
 > 新增词条若与官方词条同义，必须先在官方 `zh-CN.json` 中检索并沿用其译法；无对应时再按术语表与语境自译并登记。
+>
+> **M2 术语定稿补充**（完整 30 条术语与 8 条约定见 `locales/zh-CN/glossary.json` 与 `docs/m2-dictionary.md` §4）：Orchestrator → 编排器（官方个别位置保留英文）；Chief of Staff → 幕僚长；Passkey → 通行密钥；Extension → 扩展程序（本需求正文术语表的「扩展」以本补充为准）；PIN 保留英文（唯一允许译文与英文相同的词条，登记于 `whitelist.json` 的 `sameAsEnAllowed`）；Coordinator → 协调器；Review → 审阅（按语境）；Credits → 点数；Google Drive/Chat/Docs/Sheets、模型名与内部代号保留英文。

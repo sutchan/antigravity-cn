@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-CN",
+  "source": "docs/requirements.md 附录 B + 官方 zh-CN.json 用语核对（2026-12-26）",
+  "description": "简体中文术语表与翻译约定：术语与官方 zh-CN 词条保持一致，官方无对应时按语境自译并在此登记；供补充词库、补丁器与后续维护共用。",
+  "updatedAt": "2026-12-26",
+  "conventions": [
+    "保留英文术语：Skill、Sidecar、MCP、SSH、WSL、UAC、API、VCS、PWA、PIN、Electron、Web、Fork、Best of N、Git、GitHub、Google Cloud。",
+    "Google 产品名沿用官方词条处理：Google Drive、Google Chat 在官方中文句子中保留英文；Google Slides 官方作“Google 幻灯片”；Google Docs/Sheets 与官方 Drive/Chat 处理保持一致，保留英文。",
+    "模型/功能代号保留英文：Gemini Flash、Gemini Flash Lite、Gemini Flash Next、Gemini Pro、Nano Banana、Neon Banana、Jetski、Cider、CitC、Cog、ABFS、Google3、Mendel、ELMO Composite、Project 4K、VS Code。",
+    "省略号统一使用“…”（U+2026）；中文句子使用全角标点，英文专名/数字与中文之间保留一个半角空格（如“正在重启 Antigravity 服务器”）。",
+    "片段型渲染层词条（如“Show all (”“By using this app, you agree to its”）只映射可见文本节点；原文尾部空格由 DOM 文本节点保留，词库键按 trim 后文本匹配。",
+    "中文无单复数变化：“{count} agent(s) running”统一译为“{count} 个智能体运行中”。",
+    "占位符统一写作 {name}；译文占位符集合必须与英文完全一致，不得翻译占位符名称。",
+    "审校状态：ai-reviewed = AI 按术语表初译并自检，待人工终审；reviewed = 人工已审校；official = 直接沿用官方术语。"
+  ],
+  "terms": [
+    {
+      "en": "Agent",
+      "zh": "智能体",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Subagent",
+      "zh": "子智能体",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Coordinator",
+      "zh": "协调器",
+      "keepEnglish": false,
+      "note": "官方术语，如 Coordinator settings → 协调器设置",
+      "status": "official"
+    },
+    {
+      "en": "Orchestrator",
+      "zh": "编排器",
+      "keepEnglish": false,
+      "note": "官方部分词条保留 Orchestrator；独立入口统一“编排器”",
+      "status": "official"
+    },
+    {
+      "en": "Workspace",
+      "zh": "工作区",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Project",
+      "zh": "项目",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Conversation",
+      "zh": "对话",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Side Question",
+      "zh": "支线提问",
+      "keepEnglish": false,
+      "note": "官方术语（官方另有“分支问题/侧边提问”变体，新译文统一“支线提问”）",
+      "status": "official"
+    },
+    {
+      "en": "Artifact",
+      "zh": "产物",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Terminal",
+      "zh": "终端",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Browser",
+      "zh": "浏览器",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Browser Use",
+      "zh": "浏览器使用",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Computer Use",
+      "zh": "计算机使用",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Settings",
+      "zh": "设置",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Plugin",
+      "zh": "插件",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Extension",
+      "zh": "扩展",
+      "keepEnglish": false,
+      "note": "需求术语表作“扩展”；界面组合词按官方 zh-CN 多作“扩展程序”",
+      "status": "official"
+    },
+    {
+      "en": "Model",
+      "zh": "模型",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Prompt",
+      "zh": "提示词",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Skill",
+      "zh": "Skill",
+      "keepEnglish": true,
+      "note": "保留英文（官方词条混用 Skill/技能，按需求附录 B 保留）",
+      "status": "official"
+    },
+    {
+      "en": "Sidecar",
+      "zh": "Sidecar",
+      "keepEnglish": true,
+      "note": "保留英文",
+      "status": "official"
+    },
+    {
+      "en": "Command",
+      "zh": "命令",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Workflow",
+      "zh": "工作流",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Task",
+      "zh": "任务",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Checkpoint",
+      "zh": "检查点",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Sandbox",
+      "zh": "沙箱",
+      "keepEnglish": false,
+      "note": "与官方“Proceed in Sandbox → 在沙箱中继续”一致",
+      "status": "official"
+    },
+    {
+      "en": "Trajectory",
+      "zh": "轨迹",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Passkey",
+      "zh": "通行密钥",
+      "keepEnglish": false,
+      "note": "官方无对应词条；采用常见中文译名",
+      "status": "official"
+    },
+    {
+      "en": "File Permissions",
+      "zh": "文件权限",
+      "keepEnglish": false,
+      "note": "官方术语",
+      "status": "official"
+    },
+    {
+      "en": "Review",
+      "zh": "审查 / 查看",
+      "keepEnglish": false,
+      "note": "按语境：权限卡片“Require Review → 需要审查”；托盘“Review in Hub → 在 Hub 中查看”",
+      "status": "official"
+    },
+    {
+      "en": "Credits",
+      "zh": "点数",
+      "keepEnglish": false,
+      "note": "官方术语（AI credits → AI 点数，Model Credits → 模型点数）",
+      "status": "official"
+    }
+  ]
+}

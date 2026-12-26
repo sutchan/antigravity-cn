@@ -1,0 +1,2440 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-CN",
+  "kind": "main",
+  "baseline": "Antigravity 2.43.1（Windows 版 resources/app.asar 解包 dist/；2026-12-26 提取）",
+  "description": "主进程对话框/菜单/托盘/辅助页面模板的增量词库。key 为模块化稳定标识；en/zh 使用 {name} 形式占位符，占位符集合必须一致。Electron 默认菜单/role 文案在 M3 重建菜单时按 menu.*/popup.edit.* 键统一查表。",
+  "updatedAt": "2026-12-26",
+  "entries": [
+    {
+      "key": "menu.file",
+      "en": "File",
+      "zh": "文件",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "顶层菜单",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.edit",
+      "en": "Edit",
+      "zh": "编辑",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "顶层菜单",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.view",
+      "en": "View",
+      "zh": "视图",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "顶层菜单",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.window",
+      "en": "Window",
+      "zh": "窗口",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "顶层菜单",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.help",
+      "en": "Help",
+      "zh": "帮助",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "顶层菜单",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.file.newWindow",
+      "en": "New Window",
+      "zh": "新建窗口",
+      "module": "menu",
+      "location": "dist/menu.js; dist/main.js Dock 菜单",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.file.exit",
+      "en": "Exit",
+      "zh": "退出",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "Windows File 菜单末项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.file.docs",
+      "en": "Docs",
+      "zh": "文档",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "Help 菜单首项（Windows 隐藏标题栏时经托盘/其他路径）",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.file.connectWsl",
+      "en": "Connect to WSL",
+      "zh": "连接到 WSL",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "异步追加到 File 菜单",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.file.reopenLocally",
+      "en": "Reopen Locally",
+      "zh": "在本地重新打开",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "WSL 模式下追加到 File 菜单",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.file.checkForUpdates",
+      "en": "Check for Updates",
+      "zh": "检查更新",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "macOS 应用菜单项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.edit.undo",
+      "en": "Undo",
+      "zh": "撤销",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "页面命令 role 项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.edit.redo",
+      "en": "Redo",
+      "zh": "重做",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.edit.cut",
+      "en": "Cut",
+      "zh": "剪切",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.edit.copy",
+      "en": "Copy",
+      "zh": "复制",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.edit.paste",
+      "en": "Paste",
+      "zh": "粘贴",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.edit.pasteAndMatchStyle",
+      "en": "Paste and Match Style",
+      "zh": "粘贴并匹配样式",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "跨平台模板项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.edit.delete",
+      "en": "Delete",
+      "zh": "删除",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.edit.selectAll",
+      "en": "Select All",
+      "zh": "全选",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.view.reload",
+      "en": "Reload",
+      "zh": "重新加载",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.view.forceReload",
+      "en": "Force Reload",
+      "zh": "强制重新加载",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.view.toggleDevTools",
+      "en": "Toggle Developer Tools",
+      "zh": "切换开发者工具",
+      "module": "menu",
+      "location": "dist/menu.js; Electron 默认 role",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.view.actualSize",
+      "en": "Actual Size",
+      "zh": "实际大小",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "Zoom 重置项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.view.zoomIn",
+      "en": "Zoom In",
+      "zh": "放大",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "含隐藏的 Ctrl+= 别名项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.view.zoomOut",
+      "en": "Zoom Out",
+      "zh": "缩小",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.view.toggleFullScreen",
+      "en": "Toggle Full Screen",
+      "zh": "切换全屏",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "role=togglefullscreen",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.window.minimize",
+      "en": "Minimize",
+      "zh": "最小化",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.window.zoom",
+      "en": "Zoom",
+      "zh": "缩放",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "Window 菜单窗口缩放项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.window.close",
+      "en": "Close",
+      "zh": "关闭",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.window.closeWindow",
+      "en": "Close Window",
+      "zh": "关闭窗口",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "多窗口平台模板项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.window.bringAllToFront",
+      "en": "Bring All to Front",
+      "zh": "前置全部窗口",
+      "module": "menu",
+      "location": "dist/menu.js + Electron 默认菜单模板",
+      "note": "macOS 模板项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.app.about",
+      "en": "About Antigravity",
+      "zh": "关于 Antigravity",
+      "module": "menu",
+      "location": "Electron 默认应用菜单",
+      "note": "应用名保留",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.app.services",
+      "en": "Services",
+      "zh": "服务",
+      "module": "menu",
+      "location": "Electron 默认应用菜单（macOS）",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.app.hide",
+      "en": "Hide Antigravity",
+      "zh": "隐藏 Antigravity",
+      "module": "menu",
+      "location": "Electron 默认应用菜单（macOS）",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.app.hideOthers",
+      "en": "Hide Others",
+      "zh": "隐藏其他",
+      "module": "menu",
+      "location": "Electron 默认应用菜单（macOS）",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.app.showAll",
+      "en": "Show All",
+      "zh": "全部显示",
+      "module": "menu",
+      "location": "Electron 默认应用菜单（macOS）",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "menu.app.quit",
+      "en": "Quit Antigravity",
+      "zh": "退出 Antigravity",
+      "module": "menu",
+      "location": "Electron 默认应用菜单（macOS）",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "updater.step.checkForUpdates",
+      "en": "Check for Updates",
+      "zh": "检查更新",
+      "module": "updater",
+      "location": "dist/updater.js",
+      "note": "MenuUpdateStep.CheckForUpdates",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "updater.step.checking",
+      "en": "Checking for Updates...",
+      "zh": "正在检查更新…",
+      "module": "updater",
+      "location": "dist/updater.js",
+      "note": "省略号统一为 …",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "updater.step.downloading",
+      "en": "Downloading Update...",
+      "zh": "正在下载更新…",
+      "module": "updater",
+      "location": "dist/updater.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "updater.step.restartToUpdate",
+      "en": "Restart to Update",
+      "zh": "重启以更新",
+      "module": "updater",
+      "location": "dist/updater.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "updater.dialog.title",
+      "en": "Check for Updates",
+      "zh": "检查更新",
+      "module": "updater",
+      "location": "dist/updater.js",
+      "note": "手动检查无更新时的对话框标题",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "updater.dialog.noUpdates",
+      "en": "No updates available",
+      "zh": "没有可用的更新",
+      "module": "updater",
+      "location": "dist/updater.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "updater.dialog.ok",
+      "en": "OK",
+      "zh": "确定",
+      "module": "updater",
+      "location": "dist/updater.js",
+      "note": "原生对话框按钮",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.tooltip.format",
+      "en": "{base} ({title})",
+      "zh": "{base}（{title}）",
+      "module": "tray",
+      "location": "dist/tray.js",
+      "note": "中文使用全角括号；title 为智能体数量状态",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.agents.none",
+      "en": "No agents running",
+      "zh": "没有正在运行的智能体",
+      "module": "tray",
+      "location": "dist/tray.js; dist/main.js",
+      "note": "formatRunningAgentsLabel(0) 与初始菜单项共用",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.agents.one",
+      "en": "{count} agent running",
+      "zh": "{count} 个智能体运行中",
+      "module": "tray",
+      "location": "dist/tray.js",
+      "note": "源按 count===1 分支；中文单复数同形",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.agents.other",
+      "en": "{count} agents running",
+      "zh": "{count} 个智能体运行中",
+      "module": "tray",
+      "location": "dist/tray.js",
+      "note": "中文单复数同形",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.menu.openApp",
+      "en": "Open {appName}",
+      "zh": "打开 {appName}",
+      "module": "tray",
+      "location": "dist/main.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.menu.quit",
+      "en": "Quit",
+      "zh": "退出",
+      "module": "tray",
+      "location": "dist/main.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.agent",
+      "en": "Agent",
+      "zh": "智能体",
+      "module": "tray",
+      "location": "dist/computer/desktopTrayController.js",
+      "note": "未知智能体标签时的默认行标题",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.status.needsConfirmation",
+      "en": "Needs confirmation",
+      "zh": "需要确认",
+      "module": "tray",
+      "location": "dist/computer/desktopTrayController.js",
+      "note": "STATUS_TEXT",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.status.needsPermission",
+      "en": "Needs permission",
+      "zh": "需要权限",
+      "module": "tray",
+      "location": "dist/computer/desktopTrayController.js",
+      "note": "STATUS_TEXT",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.status.inControl",
+      "en": "You're in control",
+      "zh": "由您控制",
+      "module": "tray",
+      "location": "dist/computer/desktopTrayController.js",
+      "note": "STATUS_TEXT",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.status.working",
+      "en": "Working",
+      "zh": "正在工作",
+      "module": "tray",
+      "location": "dist/computer/desktopTrayController.js",
+      "note": "STATUS_TEXT",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.reviewInHub",
+      "en": "Review in Hub",
+      "zh": "在 Hub 中查看",
+      "module": "tray",
+      "location": "dist/computer/desktopTrayController.js",
+      "note": "仅唤起 Hub，不批准任何操作",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.stop",
+      "en": "Stop",
+      "zh": "停止",
+      "module": "tray",
+      "location": "dist/computer/desktopTrayController.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.denyAndStop",
+      "en": "Deny && Stop",
+      "zh": "拒绝并停止",
+      "module": "tray",
+      "location": "dist/computer/desktopTrayController.js",
+      "note": "源中 && 为 Electron 菜单助记符转义",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.stopAll",
+      "en": "Stop all desktop agents",
+      "zh": "停止所有桌面端智能体",
+      "module": "tray",
+      "location": "dist/computer/desktopTrayController.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.notification.needsConfirmation",
+      "en": "An agent needs your confirmation",
+      "zh": "智能体需要您的确认",
+      "module": "tray",
+      "location": "dist/computer/computerTray.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "tray.computer.notification.needsPermission",
+      "en": "An agent needs your permission",
+      "zh": "智能体需要您的授权",
+      "module": "tray",
+      "location": "dist/computer/computerTray.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "computer.overlay.agentPrefix",
+      "en": "Agent: {label}",
+      "zh": "智能体：{label}",
+      "module": "computer",
+      "location": "dist/computer/overlay.js",
+      "note": "屏幕浮层智能体名称前缀",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "computer.overlay.unnamed",
+      "en": "unnamed",
+      "zh": "未命名",
+      "module": "computer",
+      "location": "dist/computer/overlay.js",
+      "note": "空标签兜底",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.error.binaryNotFound.title",
+      "en": "Binary not found",
+      "zh": "未找到二进制文件",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "dialog.showErrorBox 标题",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.error.binaryNotFound.detail",
+      "en": "language_server binary not found at:\n{binaryPath}\n\nPlease build set a valid location.",
+      "zh": "未找到 language_server 二进制文件，路径：\n{binaryPath}\n\n请构建应用或设置有效的位置。",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "原文 \"Please build set a valid location\" 按语义翻译",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.error.startupFailed.title",
+      "en": "Startup failed",
+      "zh": "启动失败",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "dialog.showErrorBox 标题；详情为 err.message 原样",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.dialog.quit.title",
+      "en": "Confirm Quit",
+      "zh": "确认退出",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.dialog.quit.message",
+      "en": "Are you sure you want to quit?",
+      "zh": "确定要退出吗？",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.dialog.quit.detail",
+      "en": "There may be agents or background tasks running.",
+      "zh": "可能有智能体或后台任务正在运行。",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.dialog.quit.cancel",
+      "en": "Cancel",
+      "zh": "取消",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "保持 cancelId 语义",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.dialog.quit.quit",
+      "en": "Quit",
+      "zh": "退出",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "保持 defaultId 语义",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.wsl.notFound.title",
+      "en": "WSL distro not found",
+      "zh": "未找到 WSL 发行版",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.wsl.notFound.message",
+      "en": "The WSL distro \"{distro}\" is no longer installed.",
+      "zh": "WSL 发行版“{distro}”已不再安装。",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.wsl.notFound.detail",
+      "en": "Antigravity opened on Windows instead.",
+      "zh": "Antigravity 改为在 Windows 上打开。",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.wsl.installFailed",
+      "en": "Failed to install the server into WSL distro \"{distro}\":\n{error}",
+      "zh": "无法将服务器安装到 WSL 发行版“{distro}”：\n{error}",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "detail 含缩进与原始错误，不改写 error",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "main.wsl.setupFailed.title",
+      "en": "WSL setup failed",
+      "zh": "WSL 设置失败",
+      "module": "main",
+      "location": "dist/main.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ipc.folder.cannotOpen.title",
+      "en": "Cannot open folder",
+      "zh": "无法打开文件夹",
+      "module": "ipc",
+      "location": "dist/ipcHandlers.js",
+      "note": "showErrorBox 标题，详情原样",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ipc.folder.windowsFilesystem.title",
+      "en": "Folder is on the Windows filesystem",
+      "zh": "文件夹位于 Windows 文件系统",
+      "module": "ipc",
+      "location": "dist/ipcHandlers.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ipc.dialog.openWorkspace.title",
+      "en": "Open workspace",
+      "zh": "打开工作区",
+      "module": "ipc",
+      "location": "dist/ipcHandlers.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ipc.dialog.openWorkspaces.title",
+      "en": "Open workspaces",
+      "zh": "打开工作区",
+      "module": "ipc",
+      "location": "dist/ipcHandlers.js",
+      "note": "多选目录对话框",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ipc.dialog.selectDownloadFolder.title",
+      "en": "Select Download Folder",
+      "zh": "选择下载文件夹",
+      "module": "ipc",
+      "location": "dist/ipcHandlers.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "deviceChooser.title",
+      "en": "Connect a device",
+      "zh": "连接设备",
+      "module": "deviceChooser",
+      "location": "dist/deviceChooser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "deviceChooser.kind.hid",
+      "en": "HID device",
+      "zh": "HID 设备",
+      "module": "deviceChooser",
+      "location": "dist/deviceChooser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "deviceChooser.kind.usb",
+      "en": "USB device",
+      "zh": "USB 设备",
+      "module": "deviceChooser",
+      "location": "dist/deviceChooser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "deviceChooser.kind.serial",
+      "en": "serial port",
+      "zh": "串行端口",
+      "module": "deviceChooser",
+      "location": "dist/deviceChooser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "deviceChooser.unknownDevice",
+      "en": "Unknown device",
+      "zh": "未知设备",
+      "module": "deviceChooser",
+      "location": "dist/deviceChooser.js",
+      "note": "设备名缺失时的兜底",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "deviceChooser.message",
+      "en": "{origin} wants to connect to a {noun}",
+      "zh": "{origin} 想要连接到 {noun}",
+      "module": "deviceChooser",
+      "location": "dist/deviceChooser.js",
+      "note": "{noun} 取 kind.* 译文",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "deviceChooser.select",
+      "en": "Select a device:",
+      "zh": "选择设备：",
+      "module": "deviceChooser",
+      "location": "dist/deviceChooser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "deviceChooser.none",
+      "en": "No compatible devices found.",
+      "zh": "未找到兼容的设备。",
+      "module": "deviceChooser",
+      "location": "dist/deviceChooser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "deviceChooser.cancel",
+      "en": "Cancel",
+      "zh": "取消",
+      "module": "deviceChooser",
+      "location": "dist/deviceChooser.js",
+      "note": "保持 cancelId 语义",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.title.restarting",
+      "en": "Restarting…",
+      "zh": "正在重启…",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "HTML <title> 与页面标题",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.title.reconnecting",
+      "en": "Reconnecting…",
+      "zh": "正在重新连接…",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.title.disconnected",
+      "en": "Disconnected",
+      "zh": "已断开连接",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.button.reconnect",
+      "en": "Reconnect",
+      "zh": "重新连接",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "data: 页面按钮，保持 href/token 逻辑",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.button.stop",
+      "en": "Stop Server",
+      "zh": "停止服务器",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.button.close",
+      "en": "Close",
+      "zh": "关闭",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.heading.restarting",
+      "en": "Restarting the Antigravity server on {host}…",
+      "zh": "正在重启 {host} 上的 Antigravity 服务器…",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.heading.reconnecting",
+      "en": "Reconnecting to {host}…",
+      "zh": "正在重新连接到 {host}…",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.heading.disconnected",
+      "en": "Disconnected from {host}",
+      "zh": "已断开与 {host} 的连接",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.body.serverRestarting",
+      "en": "This window opens it again once it has started.",
+      "zh": "服务器启动后，此窗口会再次打开它。",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.body.connectingServerStopped",
+      "en": "Its server on {host} stopped, and its agents with it.",
+      "zh": "{host} 上的服务器已停止，其上的智能体也随之停止。",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.body.connectingAgentsRunning",
+      "en": "Agents keep running on {host}.",
+      "zh": "智能体仍在 {host} 上运行。",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.body.disconnectedServerStopped",
+      "en": "Its agents on {host} stopped with it.",
+      "zh": "它在 {host} 上的智能体也已随服务器停止。",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "disconnected.body.disconnectedAgentsRunning",
+      "en": "Agents keep running on {host} unless its server stopped.",
+      "zh": "除非其服务器已停止，否则智能体仍在 {host} 上运行。",
+      "module": "disconnected",
+      "location": "dist/remote/disconnectedPage.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "windowControls.minimize",
+      "en": "Minimize",
+      "zh": "最小化",
+      "module": "windowControls",
+      "location": "dist/customWindowControls.js",
+      "note": "aria-label/title",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "windowControls.maximize",
+      "en": "Maximize",
+      "zh": "最大化",
+      "module": "windowControls",
+      "location": "dist/customWindowControls.js",
+      "note": "aria-label/title",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "windowControls.close",
+      "en": "Close",
+      "zh": "关闭",
+      "module": "windowControls",
+      "location": "dist/customWindowControls.js",
+      "note": "aria-label/title",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wizard.window.title",
+      "en": "Welcome to Antigravity",
+      "zh": "欢迎使用 Antigravity",
+      "module": "wizard",
+      "location": "dist/ideInstall/wizardHtml.js",
+      "note": "<title>",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wizard.settingUp",
+      "en": "Setting up…",
+      "zh": "正在设置…",
+      "module": "wizard",
+      "location": "dist/ideInstall/wizardHtml.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wizard.welcome.title",
+      "en": "Welcome to the new Antigravity!",
+      "zh": "欢迎使用新版 Antigravity！",
+      "module": "wizard",
+      "location": "dist/ideInstall/wizardHtml.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wizard.welcome.body",
+      "en": "Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named <b>Antigravity IDE</b>.",
+      "zh": "Antigravity 经过重新设计，以智能体为核心并带来全新功能。如果您仍需要代码编辑器，可以下载名为 <b>Antigravity IDE</b> 的独立应用。",
+      "module": "wizard",
+      "location": "dist/ideInstall/wizardHtml.js",
+      "note": "保留 <b> 标签",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wizard.downloadIde",
+      "en": "Download the Antigravity IDE",
+      "zh": "下载 Antigravity IDE",
+      "module": "wizard",
+      "location": "dist/ideInstall/wizardHtml.js",
+      "note": "复选框标签",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wizard.explore",
+      "en": "Explore the new Antigravity",
+      "zh": "探索新版 Antigravity",
+      "module": "wizard",
+      "location": "dist/ideInstall/wizardHtml.js",
+      "note": "主按钮",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wizard.imageAlt",
+      "en": "Antigravity Icon",
+      "zh": "Antigravity 图标",
+      "module": "wizard",
+      "location": "dist/ideInstall/wizardHtml.js",
+      "note": "alt 属性",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "provisionSplash.settingUpWsl",
+      "en": "Setting up WSL: {distro}",
+      "zh": "正在设置 WSL：{distro}",
+      "module": "splash",
+      "location": "dist/provisionSplash.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.page.connectingTo",
+      "en": "Connecting to",
+      "zh": "正在连接到",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "HTML 段落前缀，后接主机名 <span>",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.page.retry",
+      "en": "Asked again: your last answer may not have worked.",
+      "zh": "再次询问：您上次的回答可能无效。",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "重试提示",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.page.tooLong",
+      "en": "That's too long.",
+      "zh": "内容过长。",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.page.continue",
+      "en": "Continue",
+      "zh": "继续",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.page.cancel",
+      "en": "Cancel",
+      "zh": "取消",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.touchKey",
+      "en": "Touch your security key",
+      "zh": "触碰您的安全密钥",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "安全密钥提示标题",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.currentPassword",
+      "en": "Current password",
+      "zh": "当前密码",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.newPassword",
+      "en": "New password",
+      "zh": "新密码",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.confirmNewPassword",
+      "en": "Confirm new password",
+      "zh": "确认新密码",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.passphrase",
+      "en": "Passphrase",
+      "zh": "密钥口令",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.password",
+      "en": "Password",
+      "zh": "密码",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.pin",
+      "en": "PIN",
+      "zh": "PIN",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "官方词条中 PIN 保留英文",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.title.questionFrom",
+      "en": "Question from {who}",
+      "zh": "来自 {who} 的提问",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.title.verificationCode",
+      "en": "Verification code for {who}",
+      "zh": "{who} 的验证码",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.title.passwordFor",
+      "en": "Password for {who}",
+      "zh": "{who} 的密码",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.title.pinFor",
+      "en": "PIN for {who}",
+      "zh": "{who} 的 PIN",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.title.signInTo",
+      "en": "Sign in to {who}",
+      "zh": "登录到 {who}",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.title.trust",
+      "en": "Trust {host}?",
+      "zh": "信任 {host}？",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "主机密钥确认",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.title.connectAnyway",
+      "en": "Connect to {host} anyway?",
+      "zh": "仍要连接到 {host} 吗？",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "主机密钥变更确认",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.title.acceptUpdatedHostKeys",
+      "en": "Accept updated host keys?",
+      "zh": "接受更新后的主机密钥？",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.title.addKeyToAgent",
+      "en": "Add {key} to ssh-agent?",
+      "zh": "将 {key} 添加到 ssh-agent？",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.dialog.yes",
+      "en": "Yes",
+      "zh": "是",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "确认按钮顺序不可变",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.dialog.no",
+      "en": "No",
+      "zh": "否",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "ssh.prompt.dialog.cancel",
+      "en": "Cancel",
+      "zh": "取消",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js",
+      "note": "仅 notice 类提示的按钮",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.window.title",
+      "en": "SSH: {label}",
+      "zh": "SSH：{label}",
+      "module": "ssh-prompts",
+      "location": "dist/remote/sshPrompts.js; dist/remote/remoteManager.js",
+      "note": "SSH 提示窗口与对话框标题",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.chooseConfigFile.title",
+      "en": "Choose an SSH config file",
+      "zh": "选择 SSH 配置文件",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.chooseAnotherConfigFile.title",
+      "en": "Choose another SSH config file",
+      "zh": "选择其他 SSH 配置文件",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.chooseAnotherConfigFile.confirm",
+      "en": "Choose Another File…",
+      "zh": "选择其他文件…",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "按钮顺序不可变",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.cancel",
+      "en": "Cancel",
+      "zh": "取消",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.message",
+      "en": "{fileName} {what}",
+      "zh": "{fileName}{what}",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "源为 `${name} ${problem.what}`；中文去掉中间空格",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.cannotBeConfig",
+      "en": "{fileName} can't be the SSH config file",
+      "zh": "{fileName} 不能作为 SSH 配置文件",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.invalidPrefix",
+      "en": "The SSH config file {problem}",
+      "zh": "SSH 配置文件{problem}",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.notConfigWhat",
+      "en": "isn't an SSH config file",
+      "zh": "不是 SSH 配置文件",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "NOT_CONFIG",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.notConfigChoose",
+      "en": "Choose a file of ssh settings, such as ~/.ssh/config.",
+      "zh": "请选择 SSH 配置文件（例如 ~/.ssh/config）。",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "CHOOSE_CONFIG",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.notConfigBinary",
+      "en": "it's a binary file",
+      "zh": "它是二进制文件",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.notConfigKey",
+      "en": "it holds a key or certificate",
+      "zh": "其中包含密钥或证书",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.notConfigPublicKeys",
+      "en": "it holds SSH public keys, like a .pub or authorized_keys file",
+      "zh": "其中包含 SSH 公钥（如 .pub 或 authorized_keys 文件）",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.notConfigHostKeys",
+      "en": "it lists SSH host keys, like known_hosts",
+      "zh": "其中列出了 SSH 主机密钥（如 known_hosts）",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.unreadableWhat",
+      "en": "is saved in a way ssh can't read",
+      "zh": "的保存方式导致 ssh 无法读取",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "UNREADABLE",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.unreadableSaveAsUtf8",
+      "en": "Save it as UTF-8 without a byte-order mark.",
+      "zh": "请将其保存为不带字节顺序标记的 UTF-8。",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "SAVE_AS_UTF8",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.unreadableBomWhy",
+      "en": "it starts with a byte-order mark",
+      "zh": "它以字节顺序标记开头",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.unreadableUtf16Why",
+      "en": "it's saved as UTF-16",
+      "zh": "它以 UTF-16 编码保存",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.notAFile",
+      "en": "{fileName} isn't a file.",
+      "zh": "{fileName} 不是文件。",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.configProblem.notOwnedOrWritable",
+      "en": "{fileName} can be changed by others: it must be yours or root's, and not group- or world-writable.",
+      "zh": "{fileName} 可能被其他人更改：它必须归您或 root 所有，且不能对用户组或其他用户可写。",
+      "module": "remote",
+      "location": "dist/remote/sshConfigHosts.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.sshConfig.tooLong",
+      "en": "The SSH config file must be a path of at most 4 KiB.",
+      "zh": "SSH 配置文件路径不得超过 4 KiB。",
+      "module": "remote",
+      "location": "dist/remote/sshBridge.js",
+      "note": "BAD_CONFIG_FILE",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.invalidHost",
+      "en": "Enter an SSH host, for example \"devbox\" or \"user@host\".",
+      "zh": "请输入 SSH 主机，例如“devbox”或“user@host”。",
+      "module": "remote",
+      "location": "dist/remote/sshBridge.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.connectionFailedTitle",
+      "en": "SSH connection failed",
+      "zh": "SSH 连接失败",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "对话框标题",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.signInFailed",
+      "en": "Sign-in failed",
+      "zh": "登录失败",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.reconnectFailed",
+      "en": "Reconnect failed",
+      "zh": "重新连接失败",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.restartFailed",
+      "en": "Restart failed",
+      "zh": "重启失败",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.stopFailed",
+      "en": "Could not stop the SSH server",
+      "zh": "无法停止 SSH 服务器",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.loadWindowFailed",
+      "en": "Could not load its window",
+      "zh": "无法加载其窗口",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.windowStopped",
+      "en": "The window stopped unexpectedly ({reason}).",
+      "zh": "窗口意外停止（{reason}）。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.couldNotLoadWindow",
+      "en": "Could not load {label} ({detail}).",
+      "zh": "无法加载 {label}（{detail}）。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.cancelled",
+      "en": "Connection cancelled.",
+      "zh": "连接已取消。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.connectionClosedBeforeFinished",
+      "en": "The connection was closed before it finished.",
+      "zh": "连接在完成前已关闭。",
+      "module": "remote",
+      "location": "dist/remote/sshErrorText.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.stopServer.title",
+      "en": "Stop SSH server",
+      "zh": "停止 SSH 服务器",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.stopServer.confirmButton",
+      "en": "Stop Server",
+      "zh": "停止服务器",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.stopServer.message",
+      "en": "Stop the Antigravity server on {label}?",
+      "zh": "要停止 {label} 上的 Antigravity 服务器吗？",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.stopServer.detail1",
+      "en": "Agents running on this host will stop and its window will close. ",
+      "zh": "此主机上运行的智能体都将停止，其窗口也会关闭。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "源为相邻拼接片段之一",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.stopServer.detail2",
+      "en": "The server starts again the next time you connect.",
+      "zh": "下次连接时，服务器会重新启动。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.stopServer.notConnected.message",
+      "en": "Not connected to {label}",
+      "zh": "未连接到 {label}",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.stopServer.notConnected.detail",
+      "en": "Reconnect first, then stop its server.",
+      "zh": "请先重新连接，然后再停止其服务器。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.signIn.title",
+      "en": "Sign in",
+      "zh": "登录",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.signIn.confirmButton",
+      "en": "Sign In",
+      "zh": "登录",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.signIn.message",
+      "en": "Sign in to your organization for {label}?",
+      "zh": "要为 {label} 登录您的组织账号吗？",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.signIn.detail",
+      "en": "Continue only if you just chose to sign in with your organization in this window. {label} will get access to your organization's Google Cloud account.\n",
+      "zh": "仅当您刚刚选择在此窗口中使用组织账号登录时才继续。{label} 将获得对您的组织的 Google Cloud 账号的访问权限。\n",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "源由 3 个相邻字符串与换行拼接，词条按整句归一",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.signIn.finish.message",
+      "en": "Finish this sign-in on {label}?",
+      "zh": "要在 {label} 上完成此登录吗？",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.signIn.finish.detail",
+      "en": "Continue only if you just chose to sign in from the {label} window. Your browser opens the sign-in page; once you sign in, {label} gets access to that account.\nSign-in page: {origin}",
+      "zh": "仅当您刚刚选择从 {label} 窗口登录时才继续。浏览器会打开登录页面；登录完成后，{label} 将获得该账号的访问权限。\n登录页面：{origin}",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "源由 4 个相邻字符串拼接，词条按整句归一",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.signIn.workforcePool",
+      "en": "Workforce pool: {pool}  Provider: {provider}",
+      "zh": "员工池：{pool}  提供方：{provider}",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.signIn.identityProvider",
+      "en": "Identity provider: {provider}",
+      "zh": "身份提供方：{provider}",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.mic.title",
+      "en": "Microphone access",
+      "zh": "麦克风访问权限",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.mic.message",
+      "en": "Allow {label} to use your microphone?",
+      "zh": "允许 {label} 使用您的麦克风吗？",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.mic.detail",
+      "en": "The page in this window comes from {label}. If you allow it, that host can use this computer's microphone for voice whenever one of its windows is open. Antigravity asks again after you quit it.",
+      "zh": "此窗口中的页面来自 {label}。如果您允许，该主机就可以在其任一窗口打开期间使用本计算机的麦克风进行语音功能。退出 Antigravity 后，下次会再次询问。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.mic.allow",
+      "en": "Allow",
+      "zh": "允许",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.mic.deny",
+      "en": "Don't Allow",
+      "zh": "不允许",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.takeover.title",
+      "en": "Shared home directory",
+      "zh": "共享主目录",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.takeover.button",
+      "en": "Take Over",
+      "zh": "接管",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.takeover.message1",
+      "en": "This window's Antigravity server runs on {host}, another machine that shares your home directory.",
+      "zh": "此窗口的 Antigravity 服务器运行在 {host} 上，这是另一台共享您的主目录的机器。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.takeover.message2",
+      "en": "Your Antigravity server runs on {host}, another machine that shares your home directory.",
+      "zh": "您的 Antigravity 服务器运行在 {host} 上，这是另一台共享您的主目录的机器。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.takeover.message3",
+      "en": "{host}, another machine that shares your home directory, started your Antigravity server.",
+      "zh": "与您共享主目录的另一台机器 {host} 启动了您的 Antigravity 服务器。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.takeover.detail1",
+      "en": "{label} reached {here} this time. Cancel and reconnect to try again for {host}, or take over to stop the server on {host}, and its agents, and run it on {here} instead.",
+      "zh": "{label} 这次连接到了 {here}。请取消并重新连接以重试连接 {host}，或选择接管以停止 {host} 上的服务器及其智能体，并改为在 {here} 上运行。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.takeover.detail2",
+      "en": "{label} reached {here}. Take over to stop the server on {host}, and its agents, and run it on {here} instead. To keep it running, connect to {host}.",
+      "zh": "{label} 连接到了 {here}。选择接管可停止 {host} 上的服务器及其智能体，并改为在 {here} 上运行。若要保持其运行，请连接到 {host}。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.takeover.detail3",
+      "en": "{label} reached {here}. Take over only if that server no longer runs, for example if {host} was shut down or replaced: if it still runs, both servers would write the same files. To check, connect to {host}.",
+      "zh": "{label} 连接到了 {here}。仅当该服务器已不再运行（例如 {host} 已关机或被替换）时才选择接管：如果它仍在运行，两台服务器会写入相同的文件。请连接到 {host} 进行检查。",
+      "module": "remote",
+      "location": "dist/remote/remoteManager.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.linuxHostNeeded",
+      "en": "Antigravity needs a Linux host on x64 or arm64 with glibc 2.26 or newer.",
+      "zh": "Antigravity 需要运行在 x64 或 arm64 架构、glibc 2.26 或更高版本的 Linux 主机。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.unknownCode",
+      "en": "Couldn't connect to the SSH host ({code}).",
+      "zh": "无法连接到 SSH 主机（{code}）。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.invalidDestination",
+      "en": "That SSH host isn't valid. Enter an alias from your SSH config or a host like user@host or user@host:2222.",
+      "zh": "该 SSH 主机无效。请输入 SSH 配置中的别名，或类似 user@host、user@host:2222 的主机。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.authFailed.yes",
+      "en": "SSH authentication failed. Check your password, code or keys, then try again.",
+      "zh": "SSH 身份验证失败。请检查您的密码、验证码或密钥，然后重试。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "可交互提示时",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.authFailed.onReconnect",
+      "en": "SSH authentication failed. Click Reconnect to sign in again.",
+      "zh": "SSH 身份验证失败。请点击“重新连接”再次登录。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "自动重连场景",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.authFailed.no",
+      "en": "SSH authentication failed. Antigravity can't answer password or code prompts on Windows yet: set up key-based login with ssh-agent, then try again.",
+      "zh": "SSH 身份验证失败。Antigravity 目前无法在 Windows 上应答密码或验证码提示：请先使用 ssh-agent 配置基于密钥的登录，然后重试。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "无法弹出提示时",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.hostKeyRejected.no",
+      "en": "The host's SSH key is unknown or has changed. Save it with ssh in a terminal. If it changed, ask the host's owner first: the connection may be intercepted.",
+      "zh": "该主机的 SSH 密钥未知或已更改。请在终端中使用 ssh 保存该密钥。如果密钥已更改，请先询问主机所有者：连接可能已被拦截。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.hostKeyRejected.other",
+      "en": "The host's SSH key has changed or isn't trusted. If it changed, ask the host's owner first: the connection may be intercepted.",
+      "zh": "该主机的 SSH 密钥已更改或不受信任。如果密钥已更改，请先询问主机所有者：连接可能已被拦截。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.connectionFailedDetail",
+      "en": "Couldn't connect to the SSH host. Check its name, your network and ssh config (e.g. a ProxyCommand), and that ssh to it works in a terminal.",
+      "zh": "无法连接到 SSH 主机。请检查主机名、网络和 SSH 配置（例如 ProxyCommand），并确认在终端中执行 ssh 能正常连接。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "源在 prompts===\"no\" 时追加 \" without a prompt\"，M3 组合时补充“且无法应答提示”",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.sshConfigInvalid",
+      "en": "SSH can't use your SSH config file. Fix the problem ssh reports, or choose another config file.",
+      "zh": "SSH 无法使用您的 SSH 配置文件。请修复 ssh 报告的问题，或选择其他配置文件。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.forwardingProhibited",
+      "en": "SSH port forwarding failed. Make sure the server allows TCP forwarding (AllowTcpForwarding) for your account, then try again.",
+      "zh": "SSH 端口转发失败。请确保服务器允许您的账号使用 TCP 转发（AllowTcpForwarding），然后重试。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.unsupportedHost",
+      "en": "The SSH host isn't supported. {requirement} Windows and macOS hosts aren't supported yet.",
+      "zh": "不支持该 SSH 主机。{requirement} 尚不支持 Windows 和 macOS 主机。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "{requirement} 取 remote.linuxHostNeeded",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.windowsHost",
+      "en": "Windows SSH hosts aren't supported yet. {requirement}",
+      "zh": "尚不支持 Windows SSH 主机。{requirement}",
+      "module": "remote-error",
+      "location": "dist/remote/sshErrorText.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.sharedHomeUnsupported",
+      "en": "Another host that shares your home directory runs the Antigravity server. Connect to that host, or connect again and choose Take Over.",
+      "zh": "另一台与您共享主目录的主机正在运行 Antigravity 服务器。请连接到该主机，或重新连接并选择“接管”。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.installFailed",
+      "en": "Couldn't install the Antigravity server on the SSH host. Make sure it has free disk space, and that it or this computer can download from the internet.",
+      "zh": "无法在 SSH 主机上安装 Antigravity 服务器。请确保该主机有足够的空闲磁盘空间，并且该主机或本机可以访问互联网下载。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.lsStartFailed",
+      "en": "The Antigravity server failed to start on the SSH host. See its log in ~/{installRoot}/data on that host.",
+      "zh": "Antigravity 服务器在 SSH 主机上启动失败。请查看该主机上 ~/{installRoot}/data 中的日志。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "{installRoot} 固定为 .antigravity-hub-server",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.serverTooOld",
+      "en": "The remote server is out of date. Reconnect to restart and update it.",
+      "zh": "远程服务器版本过旧。请重新连接以重启并更新它。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.lsStopped",
+      "en": "The Antigravity server on the SSH host stopped. Reconnect to start it again.",
+      "zh": "SSH 主机上的 Antigravity 服务器已停止。请重新连接以再次启动它。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.connectionClosed",
+      "en": "The SSH connection closed. Check your network connection, then reconnect.",
+      "zh": "SSH 连接已关闭。请检查网络连接，然后重新连接。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.unknown",
+      "en": "Couldn't connect to the SSH host. Try ssh to it in a terminal, and see the Antigravity log for details.",
+      "zh": "无法连接到 SSH 主机。请在终端中尝试 ssh 连接，并查看 Antigravity 日志了解详情。",
+      "module": "remote-error",
+      "location": "dist/remote/sshArgs.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.codeAndLogs",
+      "en": "Error code: {code}\nLogs: {logPath}",
+      "zh": "错误代码：{code}\n日志：{logPath}",
+      "module": "remote-error",
+      "location": "dist/remote/sshErrorText.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.reportedBy",
+      "en": "{reportedBy} reported: {message}",
+      "zh": "{reportedBy} 报告：{message}",
+      "module": "remote-error",
+      "location": "dist/remote/sshErrorText.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.error.logsLine",
+      "en": "Logs: {logPath}",
+      "zh": "日志：{logPath}",
+      "module": "remote-error",
+      "location": "dist/remote/sshErrorText.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.checking",
+      "en": "Checking {label}…",
+      "zh": "正在检查 {label}…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "describeStatus",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.waiting",
+      "en": "Waiting for another window to finish installing on {label}…",
+      "zh": "正在等待另一个窗口完成在 {label} 上的安装…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.invalidBinaryRemoved",
+      "en": "Replacing an invalid server binary on {label}…",
+      "zh": "正在替换 {label} 上的无效服务器二进制文件…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.downloading",
+      "en": "Downloading the Antigravity server on {label}…",
+      "zh": "正在下载 {label} 上的 Antigravity 服务器…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.installed",
+      "en": "Installed the Antigravity server on {label}.",
+      "zh": "已在 {label} 上安装 Antigravity 服务器。",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.starting",
+      "en": "Starting the Antigravity server on {label}…",
+      "zh": "正在启动 {label} 上的 Antigravity 服务器…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.attached",
+      "en": "Connecting to the running server on {label}…",
+      "zh": "正在连接到 {label} 上正在运行的服务器…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.replacing",
+      "en": "Restarting the Antigravity server on {label}…",
+      "zh": "正在重启 {label} 上的 Antigravity 服务器…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.checkingOtherHost",
+      "en": "Checking whether another host still runs your Antigravity server…",
+      "zh": "正在检查是否仍有其他主机在运行您的 Antigravity 服务器…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.takingOver",
+      "en": "Moving the Antigravity server to {label}…",
+      "zh": "正在将 Antigravity 服务器迁移到 {label}…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "remote.status.waitingForAnswer",
+      "en": "Waiting for your answer…",
+      "zh": "正在等待您的回答…",
+      "module": "remote-error",
+      "location": "dist/remote/sshConnection.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "webview.clipboard.title",
+      "en": "Clipboard access",
+      "zh": "剪贴板访问权限",
+      "module": "webview",
+      "location": "dist/webviewBrowser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "webview.clipboard.message",
+      "en": "{origin} wants to read your clipboard.",
+      "zh": "{origin} 想要读取您的剪贴板。",
+      "module": "webview",
+      "location": "dist/webviewBrowser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "webview.clipboard.detail",
+      "en": "Only allow clipboard access if you expect this site to paste text or data.",
+      "zh": "仅当您预计此网站需要粘贴文本或数据时，才允许访问剪贴板。",
+      "module": "webview",
+      "location": "dist/webviewBrowser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "webview.clipboard.allow",
+      "en": "Allow",
+      "zh": "允许",
+      "module": "webview",
+      "location": "dist/webviewBrowser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "webview.clipboard.block",
+      "en": "Block",
+      "zh": "阻止",
+      "module": "webview",
+      "location": "dist/webviewBrowser.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "webauthn.choosePasskey.title",
+      "en": "Choose a Passkey",
+      "zh": "选择通行密钥",
+      "module": "webauthn",
+      "location": "dist/webauthn.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "webauthn.choosePasskey.message",
+      "en": "Sign in to {rp}",
+      "zh": "登录到 {rp}",
+      "module": "webauthn",
+      "location": "dist/webauthn.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "webauthn.choosePasskey.detail",
+      "en": "Select a passkey account to continue:",
+      "zh": "选择通行密钥账号以继续：",
+      "module": "webauthn",
+      "location": "dist/webauthn.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "webauthn.choosePasskey.thisSite",
+      "en": "this site",
+      "zh": "此网站",
+      "module": "webauthn",
+      "location": "dist/webauthn.js",
+      "note": "依赖方 ID 缺失时的兜底",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.connectionInfo.label",
+      "en": "Connection info…",
+      "zh": "连接信息…",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "右键菜单项",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.connectionInfo.title",
+      "en": "Connection info",
+      "zh": "连接信息",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.notSecure",
+      "en": "Not secure",
+      "zh": "不安全",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "弹窗标题栏安全标签",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.notSecureWarn",
+      "en": "⚠ Not secure",
+      "zh": "⚠ 不安全",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.secureTitle",
+      "en": "Connection is secure",
+      "zh": "连接安全",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.secureBody",
+      "en": "Your information (for example, passwords or credit card numbers) is private when it is sent to this site.",
+      "zh": "发送到此网站的信息（例如密码或信用卡号）将受到保护。",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.notSecureTitle",
+      "en": "Your connection to this site is not secure",
+      "zh": "您与此网站的连接不安全",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.notSecureBody",
+      "en": "You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers.",
+      "zh": "请勿在此网站上输入任何敏感信息（例如密码或信用卡），因为它们可能会被攻击者窃取。",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.neutralSummary",
+      "en": "Connection security information is not available for this page",
+      "zh": "此页面无法提供连接安全信息",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.thisPage",
+      "en": "This page",
+      "zh": "此页面",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.certificate.valid",
+      "en": "Certificate is valid",
+      "zh": "证书有效",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.certificate.details",
+      "en": "Certificate details",
+      "zh": "证书详情",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.certificate.issuedTo",
+      "en": "Issued to: {name}",
+      "zh": "颁发给：{name}",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.certificate.issuedBy",
+      "en": "Issued by: {issuer}",
+      "zh": "颁发者：{issuer}",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.certificate.validFrom",
+      "en": "Valid from: {date}",
+      "zh": "生效时间：{date}",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.certificate.validUntil",
+      "en": "Valid until: {date}",
+      "zh": "到期时间：{date}",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.certificate.protocol",
+      "en": "Protocol: {protocol}",
+      "zh": "协议：{protocol}",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.certificate.error",
+      "en": "Error: {error}",
+      "zh": "错误：{error}",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.security.unknownDate",
+      "en": "unknown",
+      "zh": "未知",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "证书日期缺失时的兜底",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.edit.cut",
+      "en": "Cut",
+      "zh": "剪切",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "共享菜单 role 译文（同 menu.edit.cut）",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.edit.copy",
+      "en": "Copy",
+      "zh": "复制",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "共享菜单 role 译文（同 menu.edit.copy）",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.edit.paste",
+      "en": "Paste",
+      "zh": "粘贴",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "共享菜单 role 译文（同 menu.edit.paste）",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "popup.edit.selectAll",
+      "en": "Select All",
+      "zh": "全选",
+      "module": "popup-security",
+      "location": "dist/webviewPopupSecurity.js",
+      "note": "共享菜单 role 译文（同 menu.edit.selectAll）",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wsl.error.folderBelongsToOther",
+      "en": "This folder belongs to the WSL distro \"{folderDistro}\", but this window is connected to \"{activeDistro}\".",
+      "zh": "此文件夹属于 WSL 发行版“{folderDistro}”，但当前窗口连接的是“{activeDistro}”。",
+      "module": "wsl",
+      "location": "dist/wsl.js; dist/ipcHandlers.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wsl.warning.windowsFilesystem",
+      "en": "This folder is on the Windows filesystem. Accessing it from WSL (via /mnt) can be slow — for best performance keep projects inside the WSL filesystem.",
+      "zh": "此文件夹位于 Windows 文件系统。从 WSL 访问它（通过 /mnt）可能较慢——为了获得最佳性能，请将项目保留在 WSL 文件系统内。",
+      "module": "wsl",
+      "location": "dist/wsl.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wsl.error.cannotOpenInWsl",
+      "en": "This location cannot be opened in WSL: {winPath}",
+      "zh": "无法在 WSL 中打开此位置：{winPath}",
+      "module": "wsl",
+      "location": "dist/wsl.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wsl.status.downloading",
+      "en": "Downloading the Antigravity binary…",
+      "zh": "正在下载 Antigravity 二进制文件…",
+      "module": "wsl",
+      "location": "dist/wsl.js",
+      "note": "",
+      "status": "ai-reviewed"
+    },
+    {
+      "key": "wsl.status.installing",
+      "en": "Installing into {distro}…",
+      "zh": "正在安装到 {distro}…",
+      "module": "wsl",
+      "location": "dist/wsl.js",
+      "note": "",
+      "status": "ai-reviewed"
+    }
+  ]
+}
