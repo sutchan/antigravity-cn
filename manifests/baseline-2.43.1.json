@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "baselineId": "antigravity-2.43.1-win32-x64",
+  "appVersion": "2.43.1",
+  "supportedVersionPattern": "^2\\.43\\.1$",
+  "asar": {
+    "sha256": "8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2",
+    "size": 8688903
+  },
+  "anchors": {
+    "mainJsSetupCall": "setupApplicationMenu)(url);",
+    "preloadWebFrame": "webFrame"
+  },
+  "measuredAt": "2026-12-26",
+  "note": "由本机 2.43.1 原版 app.asar 只读实测提取；mainJsSetupCall 为 dist/main.js 中唯一出现的 (0, menu_1.setupApplicationMenu)(url); 调用片段，preload.js 含 webFrame 可末尾追加注入。"
+}

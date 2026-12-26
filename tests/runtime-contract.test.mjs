@@ -1,4 +1,4 @@
-// tests/runtime-contract.test.mjs v1.0.1
+// tests/runtime-contract.test.mjs v1.0.2
 // 运行时注入脚本的构建标记与拼接语法契约测试。
 
 import assert from 'node:assert/strict';
@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { buildCoreScript, buildPreloadSnippet, buildRendererScript } from '../patch/src/inject-build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUNTIME = path.join(ROOT, 'patch', 'runtime');
@@ -36,5 +37,36 @@ describe('运行时注入构建契约', () => {
   it('两段子脚本拼接后语法合法', () => {
     const merged = `${read('renderer-flags.js').trim()}\n${read('renderer-dom.js').trim()}\n`;
     assert.doesNotThrow(() => new vm.Script(merged));
+  });
+
+  it('标记与占位字面量成对，展开后的主世界脚本与 core 脚本语法合法', () => {
+    assert.match(read('renderer-dom.js'), /\/\*__AGCN_RENDERER_DICT__\*\/\{\}/);
+    assert.match(read('renderer-dom.js'), /\/\*__AGCN_ENABLE_DOM__\*\/true/);
+    const coreTpl = read('agy-i18n-core.js');
+    assert.match(coreTpl, /\/\*__AGCN_MAIN_DICT__\*\/\[\]/);
+    assert.match(coreTpl, /\/\*__AGCN_RENDERER_DICT__\*\/\[\]/);
+    assert.match(coreTpl, /\/\*__AGCN_RENDERER_SCRIPT__\*\/""/);
+    const localesDir = path.join(ROOT, 'locales', 'zh-CN');
+    const rendererScript = buildRendererScript({ runtimeDir: RUNTIME, localesDir });
+    assert.doesNotThrow(() => new vm.Script(rendererScript));
+    const core = buildCoreScript({ runtimeDir: RUNTIME, localesDir, rendererScript });
+    assert.doesNotThrow(() => new vm.Script(core));
+  });
+
+  it('preload 装载片段内联主世界脚本且不依赖相对 require（sandbox preload 兼容）', () => {
+    const localesDir = path.join(ROOT, 'locales', 'zh-CN');
+    const rendererScript = buildRendererScript({ runtimeDir: RUNTIME, localesDir });
+    const snippet = buildPreloadSnippet(rendererScript);
+    assert.doesNotMatch(snippet, /require\(\s*["']\.\//);
+    let captured = null;
+    const sandbox = {
+      require: (name) => {
+        assert.equal(name, 'electron');
+        return { webFrame: { executeJavaScript: (code) => { captured = code; return Promise.resolve(); } } };
+      },
+    };
+    assert.doesNotThrow(() => vm.runInNewContext(snippet, sandbox));
+    assert.equal(captured, rendererScript);
+    assert.doesNotThrow(() => new vm.Script(captured));
   });
 });

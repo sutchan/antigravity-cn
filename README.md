@@ -11,11 +11,11 @@
 | M0 需求基线 | 应用分析、需求定稿 | 已完成 |
 | M1 可行性验证（PoC） | 官方 zh-CN 启用路径、主进程中文菜单、更新重打流程、注入层词库增强 | 已完成（见 [docs/m1-feasibility.md](docs/m1-feasibility.md)） |
 | M2 词库建设 | 官方词条核对、渲染层缺口清单、主进程/模板词条提取、补充词库与术语定稿 | 已完成（见 [docs/m2-dictionary.md](docs/m2-dictionary.md)，词条 `ai-reviewed` 待人工终审） |
-| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI | 进行中：`patch/src/` 核心模块、`patch/runtime/` 注入脚本与 `tests/` 基础骨架已落地；CLI 入口与适配清单待补 |
+| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI | 进行中：`patch/cli.mjs`、`patch/src/` 编排模块、`patch/runtime/` 注入脚本、`tests/` 测试与真实 2.43.1 基线清单 `manifests/baseline-2.43.1.json` 已落地；当前 `minimal` 模式可用，`full` 模式（主进程壳层）待实现 |
 | M4 回归与发布 | 全量验收回归、使用说明与免责声明定稿 | 规划中 |
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
-**当前仓库尚未形成可安装的补丁工具**（`patch/cli.mjs` 与 `manifests/` 待补）。现有代码为 M3 基础模块、运行时注入脚本与测试骨架；全量门禁 `npm run check` 已通过（5 套件 / 16 用例）。任务与接力流程见 [docs/TASKS.md](docs/TASKS.md) 与 [PROMPT.md](PROMPT.md)。
+**当前已具备基于真实 2.43.1 基线的 `minimal` 模式补丁能力**（CLI `install/uninstall/status/diagnose`，写入前校验版本哈希与锚点、备份/还原 SHA-256 校验、进程运行拦截）；`full` 模式与真实应用端到端 CDP 验收尚未完成。全量门禁 `npm run check` 已通过（7 套件 / 26 用例）。任务与接力流程见 [docs/TASKS.md](docs/TASKS.md) 与 [PROMPT.md](PROMPT.md)。
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）
 - 支持平台：Windows 10/11 x64（macOS/Linux 预留架构，不在本期范围）
@@ -23,7 +23,7 @@
 
 ## 交付形态
 
-1. **补丁工具**：命令行优先（可附 `.bat`/`.ps1` 包装），负责安装检测、版本与哈希校验、备份、补丁安装、卸载还原、更新后重打、诊断与日志；基础模块以 Node.js ESM 实现（`patch/src/`），CLI 编排待补，最终形态仍见需求文档 §10 待确认事项。
+1. **补丁工具**：命令行优先（可附 `.bat`/`.ps1` 包装），负责安装检测、版本与哈希校验、备份、补丁安装、卸载还原、更新后重打、诊断与日志；已以 Node.js ESM 实现 `patch/cli.mjs` 与 `patch/src/` 编排模块（`npm start -- --help`），最终形态与发布渠道仍见需求文档 §10 待确认事项。
 2. **补充词库**：独立于官方的增量中文词库（主进程文案、HTML 模板、渲染层缺口覆盖项）与术语表，随工具安装并由注入层加载。
 3. **版本适配清单**：按「应用版本 + 原始/补丁后文件 SHA-256 + 注入锚点」管理适配状态，自动更新后支持重打，不兼容版本安全拒绝且零写入。
 
@@ -64,18 +64,19 @@ antigravity-cn/
 ├─ .gitignore                   # 忽略 .tmp/ 等本地临时产物
 ├─ docs/                        # 项目文档（索引见 docs/README.md）
 ├─ locales/zh-CN/               # M2 补充词库、术语表与白名单
-├─ patch/src/                   # M3 补丁核心模块（asar、原子写入、清单、哈希等）
+├─ patch/cli.mjs                # M3 补丁器命令行入口
+├─ patch/src/                   # M3 补丁核心与命令编排模块
 ├─ patch/runtime/               # M3 运行时注入脚本与翻译核心
 ├─ scripts/                     # 词库校验脚本与拆分后的校验模块
-├─ tests/                       # 词库、翻译核心与运行时契约测试
+├─ tests/                       # 词库、翻译核心、运行时契约、集成与注入沙箱测试
+├─ manifests/                   # 应用版本适配基线（2.43.1 实测）
 └─ .tmp/                        # 本地临时/取证目录（已 gitignore，不入库）
 ```
 
 规划中的代码结构（需求文档 §6.1，尚未落地）：
 
 ```text
-patch/cli.mjs  # 补丁器命令行入口（M3）
-manifests/     # 应用版本适配清单（M3）
+patch/src/     # full 模式：主进程菜单/对话框/托盘/辅助页面汉化模块
 ```
 
 ## 核心事实速查

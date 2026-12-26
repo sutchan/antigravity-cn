@@ -24,13 +24,19 @@
 - 补充 `docs/application-analysis.md`：新增 §1.3.1（`language_server.exe` 内嵌资源为非标准拼接压缩包、标准解包替换不可靠的实证）；§2.3 补门控自举死结代码级证据（`experiments` 仅来自 Mendel 帧、本地覆盖不注入、devMode 无法本地自举、本机进程与存储复核结果）。
 - 同步 `docs/architecture.md` §3.1：不改 `language_server.exe` 的原因补充内嵌压缩包解包重写不可靠这一技术性硬依据。
 - M2 词库成果：`locales/zh-CN/` 补充词库（`renderer-extra.json` 197 条、`main.json` 270 条、`glossary.json` 30 术语、`whitelist.json` 293 候选分类），以及 `scripts/validate-locales.mjs` 静态校验脚本（词条均为 `ai-reviewed`，待人工终审）；详见 `docs/m2-dictionary.md`。
-- M3 补丁器基础模块：`patch/src/`（asar 读写、原子写入、基线/清单、SHA-256、日志、路径、进程检测与统一错误码）与 `patch/runtime/`（主进程翻译核心、渲染层注入脚本与注入模板）；同时添加 `VERSION`、`package.json`（1.0.0）。CLI 入口与适配清单尚未落地。
-- `tests/` 自动化测试骨架：`locale-validation.test.mjs`（词库校验 CLI 与校验函数）、`translator.test.mjs`（翻译核心与 HTML/data URL）、`runtime-contract.test.mjs`（注入构建标记与拼接语法）；`npm run check` 全绿（5 套件 / 16 用例），补丁生命周期集成测试待 CLI 落地后补齐。
+- M3 补丁器基础模块：`patch/src/`（asar 读写、原子写入、基线/清单、SHA-256、日志、路径、进程检测与统一错误码）与 `patch/runtime/`（主进程翻译核心、渲染层注入脚本与注入模板）；同时添加 `VERSION`、`package.json`（1.0.0）。
+- M3 补丁器 CLI 与编排：`patch/cli.mjs`（install/uninstall/status/diagnose、--install-dir/--data-dir/--baseline/--mode/--json）与 `patch/src/` 编排模块（inject-build、install、uninstall、inspect）；按 `minimal` 模式内联展开两段渲染层子脚本与词库生成单段 `RENDERER_SCRIPT`，备份/还原 SHA-256 校验、失败回滚、不兼容版本零写入拒绝。
+- 真实 2.43.1 适配基线 `manifests/baseline-2.43.1.json`：由本机原版 `app.asar` 只读实测（大小 8,688,903，SHA-256 `8f9bc53c…e7703d2`，锚点 `setupApplicationMenu)(url);` 唯一出现，preload 含 `webFrame`）；只读 `diagnose` 已验证检测版本、哈希与锚点一致。
+- `tests/` 自动化测试：`locale-validation.test.mjs`（词库校验 CLI 与校验函数）、`translator.test.mjs`（翻译核心与 HTML/data URL）、`runtime-contract.test.mjs`（注入构建标记、占位字面量与展开后语法断言）、`cli-lifecycle.test.mjs`（`.tmp/` 沙箱生命周期集成：安装、幂等、状态/诊断、还原、cleanup-only、不兼容拒绝）、`runtime-injection.test.mjs`（合成 DOM/WebSocket 沙箱验证 `enable-i18n` 注入、DOM 翻译/跳过规则与日志脱敏）；`npm run check` 全绿（7 套件 / 26 用例）。
+
+### Fixed
+
+- `patch/src/inject-build.mjs` 的构建标记替换原先只替换注释标记、残留占位字面量（`{}`/`true`/`[]`/`""`），导致生成的 `RENDERER_SCRIPT` 与 core 脚本语法错误；改为连同占位字面量成对替换，并在 `tests/runtime-contract.test.mjs` 增加展开后 `vm.Script` 语法断言防止回归。
 
 ### Changed
 
 - `docs/requirements.md`：补充 M1 已实测结论（§6.4），同步状态表、关联文档与里程碑 M1 完成标记。
-- `README.md`：校准当前状态表、交付形态与仓库结构，如实反映 M2 完成、M3 基础模块已落地但 CLI 与 `tests/` 待补，并同步接力执行文档导航。
+- `README.md`：校准当前状态表、交付形态与仓库结构，如实反映 M2 完成、M3 CLI/编排/测试与真实 2.43.1 基线已落地、`minimal` 模式可用而 `full` 模式与真实应用验收待完成，并同步接力执行文档导航。
 - 源码拆分（≤200 行规范）：`scripts/validate-locales.mjs` 拆为 `locale-utils.mjs`、`locale-checks.mjs`、`whitelist-checks.mjs` 与入口；`patch/runtime/renderer.js` 拆为入口模板与 `renderer-flags.js`、`renderer-dom.js` 两段子脚本，由 patcher 内联拼接为单段 `RENDERER_SCRIPT` 注入。校验输出与 214 行注入逻辑经实证保持一致。
 - `package.json` 的 `test` 脚本改为 `node --test "tests/*.test.mjs"`（本机 Node 24 不接受 `node --test tests` 目录参数）；`PROMPT.md` 验收口径相应升级为全量 `npm run check`。
 
