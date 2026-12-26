@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 常见问题（FAQ）
+    url: https://github.com/sutchan/antigravity-cn/blob/main/docs/faq.md
+    about: 安装、语言切换、首屏英文闪烁、更新兼容、杀软与合规等常见问题
+  - name: 使用说明与安装部署
+    url: https://github.com/sutchan/antigravity-cn/blob/main/docs/install-deploy.md
+    about: CLI 命令、选项、退出码、备份/还原与重打流程
+  - name: 安全与合规说明
+    url: https://github.com/sutchan/antigravity-cn/blob/main/docs/requirements.md
+    about: 适用范围、非官方声明、许可与数据边界
