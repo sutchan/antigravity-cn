@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/usage.md` |
-| 版本 | v1.2 |
+| 版本 | v1.3 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（`minimal` 与 `full` 模式已可用；`full` 真实应用界面验收待 T-M4-01） |
+| 状态 | 现行（`minimal` 与 `full` 模式已可用并经真实应用隔离回归；1.0.0 正式版已发布） |
 | 关联文档 | `docs/install-deploy.md`、`docs/faq.md`、`docs/glossary.md`、`docs/requirements.md` |
 
-> **当前状态提示**：项目版本 `0.9.0`（预发布，尚未对外发布 Release）。补丁工具已在仓库中以 Node.js ESM CLI 形态落地（`patch/cli.mjs`），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式。`minimal` 已完成真实应用 CDP 沙箱回归（`docs/testing.md` §2.1）；`full` 已完成合成测试与真实 asar 副本沙箱验证（§2.2），真实应用界面验收待 T-M4-01。
+> **当前状态提示**：项目版本 `1.0.0`（2026-12-26 首个正式版，已发布 GitHub Release）。补丁工具以 Node.js ESM CLI 形态提供（`patch/cli.mjs`），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式。`minimal` 与 `full` 均已通过真实应用隔离沙箱回归与 asar 副本生命周期验证（`docs/testing.md` §2.1～§2.3）；未逐项验证的手工边界见该文 §2.3 与 §6。
 
 ## 1. 适用对象
 
@@ -139,7 +139,7 @@ node patch/cli.mjs status [--json]     # 只读查看安装状态、当前哈希
 node patch/cli.mjs diagnose [--json]   # 只读输出环境、路径、基线、检测版本、锚点、运行中进程与状态
 ```
 
-`diagnose` 输出包含：工具版本、平台、安装目录/数据目录/备份/清单/日志/基线路径、基线是否存在、基线信息、检测到的应用版本、锚点是否正常、运行中进程列表、当前状态与哈希摘要。`--version` 查看工具版本（当前 `0.9.0`），`--help` 查看全部选项与退出码。
+`diagnose` 输出包含：工具版本、平台、安装目录/数据目录/备份/清单/日志/基线路径、基线是否存在、基线信息、检测到的应用版本、锚点是否正常、运行中进程列表、当前状态与哈希摘要。`--version` 查看工具版本（当前 `1.0.0`），`--help` 查看全部选项与退出码。
 
 工具日志位于 `<data-dir>/logs/patch.log`（默认 `%LOCALAPPDATA%\antigravity-cn\logs\patch.log`），不写入应用日志目录；日志仅记录操作与哈希，不记录账号、Cookie、Token。
 

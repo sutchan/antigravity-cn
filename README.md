@@ -1,10 +1,10 @@
 # Antigravity 简体中文汉化（antigravity-cn）
 
-[![Version](https://img.shields.io/badge/version-0.9.0%20pre--release-orange.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-1.0.0-brightgreen.svg)](VERSION)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue.svg)](docs/install-deploy.md)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.43.1-blueviolet.svg)](manifests/baseline-2.43.1.json)
-[![Tests](https://img.shields.io/badge/tests-13%20suites%20%2F%2044%20cases-brightgreen.svg)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/tests-13%20suites%20%2F%2045%20cases-brightgreen.svg)](docs/testing.md)
 [![Node](https://img.shields.io/badge/Node.js-%E2%89%A520-339933.svg)](package.json)
 
 面向 Windows 版 **Google Antigravity Hub**（Electron 桌面应用）的简体中文汉化项目：通过**可逆的本地补丁工具**与**增量补充词库**，启用应用内置的官方 `zh-CN` 语言包，并补齐 Electron 主进程壳与渲染层硬编码英文的汉化缺口。
@@ -44,14 +44,14 @@ node patch/cli.mjs diagnose        # 只读诊断：环境、路径、基线、�
 node patch/cli.mjs install         # 安装（默认 minimal 模式；加 --mode full 启用主进程壳层汉化）
 node patch/cli.mjs status          # 查看安装状态与备份完整性
 node patch/cli.mjs uninstall       # 校验备份并逐字节还原
-npm run check                      # 词库校验 + 全部自动化测试（13 套件 / 44 用例）
+npm run check                      # 词库校验 + 全部自动化测试（13 套件 / 45 用例）
 ```
 
 - 自定义安装/数据目录：`--install-dir <路径>`、`--data-dir <路径>`（默认数据目录 `%LOCALAPPDATA%\antigravity-cn\`）。
 - 机器可读输出：普通命令加 `--json`；退出码 `0/1/2/10/11/12/13/14` 含义见 [`docs/install-deploy.md`](docs/install-deploy.md)。
 - 完整步骤、注意事项与卸载/重打流程见 [`docs/install-deploy.md`](docs/install-deploy.md) 与 [`docs/usage.md`](docs/usage.md)。
 
-## 当前状态（`0.9.0` 预发布）
+## 当前状态（`1.0.0` 正式版）
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
@@ -59,13 +59,13 @@ npm run check                      # 词库校验 + 全部自动化测试（13 �
 | M1 可行性验证（PoC） | 官方 zh-CN 启用路径、主进程中文菜单、更新重打流程、注入层词库增强 | 已完成（[`docs/m1-feasibility.md`](docs/m1-feasibility.md)） |
 | M2 词库建设 | 官方词条核对、缺口清单、主进程/模板词条提取、补充词库与术语定稿 | 已完成（[`docs/m2-dictionary.md`](docs/m2-dictionary.md)，词条 `ai-reviewed` 待人工终审） |
 | M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI；`minimal` 与 `full` 两种模式 | 已完成（合成测试 + 真实 asar 副本沙箱验证） |
-| M4 回归与发布 | 全量验收回归、使用说明与免责声明定稿 | 进行中：`minimal` 已完成真实应用 CDP 沙箱回归（[`docs/testing.md`](docs/testing.md) §2.1）；`full` 已完成合成测试与真实 asar 副本沙箱验证（§2.2）；剩余真实应用交互与 `full` 界面验收（T-M4-01） |
+| M4 回归与发布 | 全量验收回归、使用说明与免责声明定稿 | 已完成核心回归并发布 `1.0.0`（2026-12-26）：`minimal` 真实应用 CDP 沙箱回归（§2.1）、`full` 真实 asar 副本沙箱验证（§2.2）与真实应用隔离回归（§2.3）；尚未执行的手工边界见 `docs/testing.md` §2.3 与 §6 |
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
-- 项目版本：`0.9.0` 预发布（尚未发布 Release、未打 tag；人工验收完成后再升 `1.0.0`）。
-- 门禁：`npm run check` 全绿（13 套件 / 44 用例）；当前尚未建立 CI。
-- 已验证证据：`minimal` 真实应用 CDP 沙箱回归（[`docs/testing.md`](docs/testing.md) §2.1）、`full` 真实 asar 副本沙箱生命周期（§2.2）；`full` 在真实应用界面的逐项手工验收仍待执行。
+- 项目版本：`1.0.0` 正式版（2026-12-26 首个正式发布；标签 `v1.0.0` 与发布说明见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases/tag/v1.0.0)）。
+- 门禁：`npm run check` 全绿（13 套件 / 45 用例）；当前尚未建立 CI。
+- 已验证证据：`minimal` 真实应用 CDP 沙箱回归（[`docs/testing.md`](docs/testing.md) §2.1）、`full` 真实 asar 副本沙箱生命周期（§2.2）与真实应用隔离回归（§2.3：中文菜单树/role/快捷键、加载遮罩、Hub 引导页、主进程辅助页与钩子包装）；已登录设置页交互、托盘点击、故障注入与性能对照等未验证边界已如实记录，相关手工验收继续列入 T-M4-01。
 
 ## 安全与退出码
 
@@ -119,7 +119,7 @@ npm run check                      # 词库校验 + 全部自动化测试（13 �
 antigravity-cn/
 ├─ README.md                     # 项目说明（本文件）
 ├─ LICENSE                       # MIT 许可（不含官方词条与 Antigravity 程序文件）
-├─ VERSION / package.json        # 版本号（0.9.0 预发布）与 npm 脚本
+├─ VERSION / package.json        # 版本号（1.0.0）与 npm 脚本
 ├─ PROMPT.md / CHANGELOG.md      # 接力执行指令与版本变更记录
 ├─ patch/cli.mjs                 # 命令行入口（install/uninstall/status/diagnose）
 ├─ patch/src/                    # 补丁核心与命令编排（asar、原子写入、备份、注入构建、编排、诊断等）
@@ -127,7 +127,7 @@ antigravity-cn/
 ├─ locales/zh-CN/                # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist）
 ├─ manifests/                    # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点）
 ├─ scripts/                      # 词库静态校验脚本与拆分模块
-├─ tests/                        # 自动化测试（13 套件 / 44 用例）
+├─ tests/                        # 自动化测试（13 套件 / 45 用例）
 ├─ docs/                         # 项目文档（索引见 docs/README.md）
 ├─ .github/                      # 社区健康文件（贡献/行为准则/安全/支持/治理/CODEOWNERS）与 Issue / PR 模板
 └─ .tmp/                         # 本地临时目录（已 gitignore，不入库）

@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v1.2 |
+| 版本 | v1.3 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（自动化测试套件 13 套件 / 44 用例；`minimal` 模式已完成真实应用 CDP 沙箱回归；`full` 模式已完成合成测试与真实 asar 副本沙箱验证；真实应用界面验收待 T-M4-01） |
+| 状态 | 现行（自动化测试套件 13 套件 / 45 用例；`minimal` 与 `full` 模式均已完成真实应用隔离沙箱回归，`full` 另完成 asar 副本生命周期验证；部分手工边界未逐项验证，见 §2.3 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -18,18 +18,19 @@
 
 ## 2. 当前测试状态
 
-截至 2026-12-26（项目版本 0.9.0 预发布；M1/M2 完成，M3 `minimal` 与 `full` 模式均已落地，M4 `minimal` 真实 CDP 沙箱回归与 `full` 真实 asar 副本沙箱验证完成）：
+截至 2026-12-26（项目版本 1.0.0 正式版；M1/M2/M3 完成，M4 `minimal` 真实 CDP 沙箱回归、`full` 真实 asar 副本与真实应用隔离回归完成）：
 
 | 项 | 状态 |
 | --- | --- |
-| 自动化测试套件（`tests/`） | 已建立：13 套件 / 44 用例（`npm run check` 全绿），覆盖词库校验、翻译核心、运行时契约、补丁生命周期、注入合成沙箱与 `full` 模式主进程壳层（菜单/托盘/对话框/辅助页面/字面量） |
+| 自动化测试套件（`tests/`） | 已建立：13 套件 / 45 用例（`npm run check` 全绿），覆盖词库校验、翻译核心（含单词字面量模板防误伤）、运行时契约、补丁生命周期、注入合成沙箱与 `full` 模式主进程壳层（菜单/托盘/对话框/辅助页面/字面量） |
 | CI 配置 | 未建立（规划，见 §10） |
 | 词库校验脚本 | 已落地：`scripts/validate-locales.mjs` + 拆分模块，`npm run validate` 通过 |
 | M1 沙箱 PoC 实测 | 已完成，覆盖官方中文启用、主进程菜单重建、补丁生命周期与 DOM 翻译层（证据见 `docs/m1-feasibility.md`） |
 | M4 真实应用 CDP 沙箱回归（`minimal`） | 已完成（2026-12-26）：真实 2.43.1 安装目录复制到 `.tmp/` 沙箱，隔离 profile 启动沙箱 `Antigravity.exe`，CDP 断言 lang=zh-CN、`chrome.i18n.getMessage=语言`、页面中文、DOM 翻译与跳过规则全部通过，真实目录哈希前后一致（详见 §2.1） |
 | `full` 模式真实 asar 副本沙箱验证（M3） | 已完成（2026-12-26）：真实 2.43.1 `app.asar` 复制到 `.tmp/` 副本执行 `install --mode full` / 重复安装 / `diagnose` / `uninstall`，9 项 `modifiedFiles`、两处锚点注入与 3 个模块无占位残留、字面量替换生效、卸载逐字节还原，真实安装目录哈希前后一致（详见 §2.2） |
-| 真实安装目录复核 | M4 前后复核一致：`app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ECAAE62E…C5BCA2CF`、`language_server.exe` `4983D9BD…A58152674` 未变化 |
-| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；`full` 模式真实应用界面验收（T-MENU/T-SHELL 真实应用待执行，合成测试与 asar 副本沙箱已完成）；已登录真实 profile 的交互验收（设置页切换/横幅/菜单点击）；首屏英文闪烁的性能增量对照；网络抓包 |
+| M4 `full` 真实应用隔离回归 | 已完成（2026-12-26）：隔离沙箱启动真实应用，加载遮罩、Hub 引导页（`lang=zh-CN`/中文文案/i18n/hooks/DOM 探针）、主进程菜单树与 role/accelerator、辅助页均通过；发现并修复 `Open {appName}` 模板误伤；详见 §2.3 |
+| 真实安装目录复核 | M4 与发版前回归前后复核一致：`app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ecaae62e…c5bca2cf`、`language_server.exe` `4983d9bd…7b58152674` 未变化；真实 `.gemini` 本轮未被改动 |
+| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；已登录真实 profile 的设置页/横幅/菜单点击；系统对话框、托盘点击与系统通知弹出；SSH/远程/设备授权/计算机使用问答；`full` 下故障注入降级、网络抓包与原版启动耗时对照；回滚用例 T-PAT-08/09（详见 §2.3 与 §6） |
 
 ### 2.1 M4 真实应用 CDP 沙箱回归记录（2026-12-26）
 
@@ -60,7 +61,7 @@
 
 ### 2.2 M3 full 模式主进程壳层测试记录（2026-12-26）
 
-**自动化测试**（`npm run check`，13 套件 / 44 用例全绿）中 `full` 模式相关新增：
+**自动化测试**（`npm run check`，当时 13 套件 / 44 用例全绿；2026-12-26 发版前增至 45 用例）中 `full` 模式相关新增：
 
 - `tests/full-build.test.mjs`：主进程模板标记与语法、`injectMainShell` 锚点唯一性与重复/缺失拒绝、`minimal` 不改 `main.js`、`full` 写入两处钩子与 3 个模块、通知标题/托盘状态字面量替换、`full`/`minimal` 沙箱安装/幂等/诊断/卸载与不兼容/缺锚点/模式切换拒绝；
 - `tests/full-menu.test.mjs`：应用菜单重建（顶层 `文件/编辑/帮助`、role 项、accelerator 保留、点击回传英文 label）、异步追加 WSL 菜单项、`buildFromTemplate` 托盘模板与失败回退、托盘提示与上下文菜单原地翻译；
@@ -79,6 +80,26 @@
 | 真实目录核对 | 真实 `%LOCALAPPDATA%\Programs\antigravity\resources\app.asar` SHA-256 前后一致 `8f9bc53c…7703d2`；`.tmp/tm3/` 临时产物已清理 |
 
 **边界说明**：本次未启动真实 Antigravity 应用，T-MENU/T-SHELL 的真实界面显示、系统通知弹出与交互验收仍归 T-M4-01；合成测试通过假 Electron 对象覆盖钩子行为，asar 副本验证覆盖构建产物与生命周期。
+
+### 2.3 M4 full 模式真实应用隔离回归与修复（2026-12-26）
+
+**环境与沙箱**：Windows 11 IoT Enterprise LTSC 2024 x64；Node v24.24.0；真实安装目录 `%LOCALAPPDATA%\Programs\antigravity` 完整复制到 `.tmp/release-test/antigravity`（真实 `app.asar` SHA-256 `8f9bc53c…7703d2`）；启动沙箱 `Antigravity.exe` 时隔离 `USERPROFILE`/`HOME`/`APPDATA`/`LOCALAPPDATA`、`--user-data-dir` 指向沙箱，并开启 `--remote-debugging-port` 与 `--inspect` 采集 CDP/主进程证据；真实应用 4 个进程全程未关闭。
+
+| 用例/步骤 | 操作与实测结果 |
+| --- | --- |
+| `full` 安装/幂等（T-PAT-01/02） | 沙箱副本 `install --mode full`：退出码 0，约 252 ms，`status: patched`、`mode: full`；修复后产物 8,811,522 字节、SHA-256 `92e3441a15872ee1f59c2d46fe8bf66ec781deba11d601526f453c1448e95b60`；`dist/main.js` 两处钩子各 1 处；3 个主进程模块无 `/*__AGCN_` 残留且 `vm.Script` 语法合法；通知标题与托盘状态字面量已替换；重复安装 `already-patched` 且哈希不变；`status` `backupIntact: true`；`diagnose` `anchorsOk: true`、`detectedVersion: 2.43.1` |
+| 运行中保护（T-PAT-07） | 真实应用运行中通过真实 CLI 对沙箱执行 `install`/`uninstall`：均退出码 11、消息「检测到 Antigravity 相关进程正在运行」，零写入 |
+| 加载遮罩（T-SHELL-05） | CDP 读取 `data:text/html;charset=utf-8` 加载页：`lang: zh-CN`，窗口按钮 `title` 为 `最小化/最大化/关闭`，无页面错误；截图核验为深色 Logo 加载画面 |
+| Hub 引导页（T-I18N-01、T-DOM-01～04） | 隔离新 profile 约 8.7～10.5 秒进入 `http://127.0.0.1:<port>/onboarding`：`readyState: complete`、`lang: zh-CN`、`title: Antigravity`、正文「欢迎使用 Antigravity 使用 Google 账号继续 使用企业 SSO 遇到问题？请告诉我们」、`chrome.i18n.getMessage('1116840515626027528') === '语言'`、`__agyI18nExperimentHook`/`__agyI18nDomHook` 均为 `true`；页面未捕获异常 0 |
+| DOM 真实页面探针 | 合成节点：`Archive Workspace`→`归档工作区`；`placeholder="System Settings"`→`系统设置`；`title="Open in Code Search"`→`在代码搜索中打开`；`data-agy-i18n-skip` 与 `<pre>` 保持英文；首尾空白保留为 `"  渲染失败  "` |
+| 主进程菜单树（T-MENU-01/02） | 经主进程 Inspector 读取 `Menu.getApplicationMenu()`：顶层「文件/编辑/视图/窗口」，子项全部中文（退出/撤销/重做/剪切/复制/粘贴/删除/全选/重新加载/强制重新加载/切换开发者工具/实际大小/放大/缩小/切换全屏/最小化/缩放/关闭）；role 与 accelerator 保持（`undo` `CommandOrControl+Z`、`redo` `Control+Y`、`reload` `CmdOrCtrl+R`、`togglefullscreen` `F11`、`minimize` `CommandOrControl+M`、`close` `CommandOrControl+W` 等）；`Menu.buildFromTemplate`/`Menu.setApplicationMenu`/`Tray.setToolTip`/`Tray.setContextMenu` 与 5 个 `dialog.*` 方法包装标记均为 `true` |
+| 主进程辅助页（T-SHELL-05） | 主进程创建隐藏窗口加载 `data:text/html`：`lang` 写为 `zh-CN`；向导段整句译为中文且保留 `Antigravity IDE`；`Reopen Locally`→`在本地重新打开`；`title="Minimize"`→`最小化`；修复后 `title="Open in Code Search"` 保持英文，不再误译为「打开 in Code Search」 |
+| 卸载还原（T-PAT-05） | 沙箱 `uninstall`：退出码 0，123～214 ms，`status: restored`，SHA-256 还原 `8f9bc53c…7703d2`；`status: not-installed`；再次卸载退出码 14 |
+| 真实目录与用户数据核对 | 真实 `app.asar`/`Antigravity.exe`/`language_server.exe` SHA-256 与 mtime 前后一致；真实 `%USERPROFILE%\.gemini` mtime（2026-12-26T11:03:25Z）早于本轮测试未变化；沙箱进程清理干净 |
+
+**本轮发现并修复（Minor，已闭环）**：主进程翻译模板 `Open {appName}`（`tray.menu.openApp`）是单词字面量模板，会把主进程辅助页（仅加载 `main.json`）中的 `Open in Code Search` 误匹配为 `打开 in Code Search`。修复：`patch/runtime/translator.js` v1.1.1 对单词字面量模板增加约束（占位符值不得以小写单词开头），`tests/translator.test.mjs` v1.0.2 新增回归用例（`Open Antigravity`→`打开 Antigravity`、`Open in Code Search` 与 `Open settings` 不误译、精确词条优先）；`npm run check` 13 套件 / 45 用例全绿，沙箱重装后真实辅助页复核 `openIn: "Open in Code Search"`。
+
+**未验证边界**：隔离新 profile 处于未登录引导流程，未进入设置页与已登录主界面（T-I18N-02/03/04、菜单点击行为、T-DOM-05 聊天区/动态内容）；未触发真实系统对话框（T-SHELL-01/02/03）、托盘点击/系统通知弹出（T-SHELL-04）、SSH/远程/设备授权/计算机使用问答（T-SHELL-06/07）；WSL 菜单项因本机安全策略阻止 `wsl.exe` 未真实触发（T-MENU-03）；故障注入（T-SAFE-01/04）、网络抓包（T-SAFE-02）、原版启动耗时对照（T-PERF-02）与回滚用例（T-PAT-08/09）未执行；第二轮加载遮罩探针因页面尚未就绪出现 `documentElement` 空值（临时脚本时序，非产品错误），加载遮罩结论以首轮有效探针为准。
 
 **已由 M1 PoC 实证的用例**（后续须转为可重复自动化或纳入手工验收记录）：
 
@@ -178,10 +199,10 @@
 
 | 用例 | 场景与期望 | 状态 |
 | --- | --- | --- |
-| T-MENU-01 | 菜单树回读：`File/Edit/View/Window` → `文件/编辑/视图/窗口`，所有可见子项中文 | 合成测试已验证（`tests/full-menu.test.mjs`）；真实应用待验（T-M4-01） |
-| T-MENU-02 | role 型菜单项（quit/minimize/zoom/close/togglefullscreen 等）行为保留，accelerator 不变 | 合成测试已验证（role/accelerator 保留与菜单重建）；真实应用待验 |
-| T-MENU-03 | 异步追加项（如 WSL 菜单）完成后同样被翻译，无中英混杂残留 | 合成测试已验证（异步追加 WSL 菜单项重译）；真实应用待验 |
-| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 合成测试已验证（重建异常回退原菜单）；真实应用待验 |
+| T-MENU-01 | 菜单树回读：`File/Edit/View/Window` → `文件/编辑/视图/窗口`，所有可见子项中文 | 已验证（合成测试 `tests/full-menu.test.mjs` + 真实应用主进程菜单树，见 §2.3） |
+| T-MENU-02 | role 型菜单项（quit/minimize/zoom/close/togglefullscreen 等）行为保留，accelerator 不变 | 已验证（合成测试 + 真实应用菜单树 role/accelerator 保留、9 个钩子包装，见 §2.3；真实点击触发未执行） |
+| T-MENU-03 | 异步追加项（如 WSL 菜单）完成后同样被翻译，无中英混杂残留 | 部分：合成测试已验证（异步追加 WSL 菜单项重译）；真实应用 WSL 菜单未触发（本机安全策略阻止 `wsl.exe`） |
+| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 合成测试已验证（重建异常回退原菜单）；真实应用故障注入未执行 |
 
 ### 6.5 渲染层 DOM 翻译层（L3/L4）
 
@@ -192,7 +213,7 @@
 | T-DOM-03 | 首尾空白保留：`"  Not connected  "` → `"  未连接  "` | 已验证（PoC + M4 真实页面 `"  Render failed  "`） |
 | T-DOM-04 | 跳过规则：`SCRIPT/STYLE/NOSCRIPT/TEXTAREA/CODE/PRE`、`contenteditable="true"`、`[data-agy-i18n-skip]` 不替换 | 已验证（M4 真实页面 `data-agy-i18n-skip` 与 `<pre>` + 合成沙箱） |
 | T-DOM-05 | 动态渲染：React 后续渲染与提示条被 `MutationObserver` 覆盖；聊天区/输入区/代码块用户内容不被误译 | 部分：合成沙箱已验证 `MutationObserver`；真实页面动态内容与聊天区未专项验证 |
-| T-DOM-06 | 模板/插值句规则准确匹配，不出现误替换或残留占位符 | 待实现 |
+| T-DOM-06 | 模板/插值句规则准确匹配，不出现误替换或残留占位符 | 部分：已修复 `Open {appName}` 模板误伤 `Open in Code Search` 并加回归单测（§2.3）；其余模板待抽样 |
 
 ### 6.6 主进程壳与辅助页面（L5，M4；`full` 模式已实现）
 
@@ -204,7 +225,7 @@
 | T-SHELL-02 | 更新相关菜单与对话框（检查更新/下载/重启更新/无更新/失败提示） | 合成测试已验证（更新相关对话框与按钮）；真实应用待执行 |
 | T-SHELL-03 | 启动错误框（Binary not found / Startup failed / WSL setup failed）与 WSL 提示 | 合成测试已验证（三类错误框与 WSL 提示）；真实应用待执行 |
 | T-SHELL-04 | 托盘菜单与提示（数量单复数处理、确认/权限提示、停止/审核操作、状态不变） | 部分：合成测试验证托盘提示/菜单（`tests/full-menu.test.mjs`）与通知标题字面量替换（`tests/full-build.test.mjs`）；真实应用通知/菜单待执行 |
-| T-SHELL-05 | 辅助页面：IDE 安装向导、启动预配/加载遮罩、远程断连页、`<html lang="zh-CN">` 与布局拖拽行为 | 合成测试已验证（向导/加载遮罩/断连页 HTML、`lang="zh-CN"` 与预配动态状态）；真实应用待执行 |
+| T-SHELL-05 | 辅助页面：IDE 安装向导、启动预配/加载遮罩、远程断连页、`<html lang="zh-CN">` 与布局拖拽行为 | 部分：合成测试已验证；真实应用已验证加载遮罩中文按钮与主进程 `data:text/html` 辅助页翻译（`lang="zh-CN"`、向导段落、在本地重新打开、最小化、Open in Code Search 不误译，见 §2.3）；远程断连页/完整向导交互未触发 |
 | T-SHELL-06 | SSH/远程主机问答、设备连接授权、guest 对话框：标题/标签/按钮/错误中文，字段类型与提交逻辑不变 | 待执行 |
 | T-SHELL-07 | 计算机使用权限引导与浮层：流程不变，产品名/设备名/路径原样保留 | 待执行 |
 
@@ -218,7 +239,7 @@
 | T-SAFE-02 | 注入不发起外部网络请求，不修改 Cookie/Token/认证数据 | 待执行（未抓包；代码仅处理本机回环 `127.0.0.1` WebSocket 帧） |
 | T-SAFE-03 | 工具日志不包含账号/Cookie/Token 等敏感信息 | 已验证（`tests/runtime-injection.test.mjs` 日志脱敏断言；工具日志仅记录状态与哈希） |
 | T-SAFE-04 | 词库请求失败回退官方 `en`，不白屏 | 待执行 |
-| T-SAFE-05 | 全流程无用户会话/项目数据改动 | 部分：工具 `minimal` 模式不改用户数据且 M4 真实安装目录哈希未变；但首次沙箱因未隔离 `USERPROFILE` 导致沙箱应用在真实 `.gemini` 留下文件（见 §2.1），用户数据前后全量哈希对比未做 |
+| T-SAFE-05 | 全流程无用户会话/项目数据改动 | 部分：工具不改用户数据，真实安装目录三文件哈希一致，本轮 `full` 隔离沙箱前后真实 `.gemini` mtime 未变（§2.3）；但首次沙箱因未隔离 `USERPROFILE` 曾留下文件（§2.1），全量哈希对比未做 |
 
 ## 7. 验收标准（需求文档 §7.2）
 

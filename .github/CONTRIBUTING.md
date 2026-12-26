@@ -40,7 +40,7 @@
 - **门禁**：提交前必须运行：
 
 ```bash
-npm run check   # = npm run validate && npm test，当前基线 13 套件 / 44 用例
+npm run check   # = npm run validate && npm test，当前基线 13 套件 / 45 用例
 ```
 
   仓库当前尚未建立 CI，本地 `npm run check` 通过是合并前提；新增或修复行为必须补充对应测试，失败或跳过的检查不得粉饰为通过。
@@ -82,7 +82,7 @@ npm run check   # = npm run validate && npm test，当前基线 13 套件 / 44 �
 - 请使用 [PR 模板](pull_request_template.md)，说明变更摘要、变更类型、验证记录、文档与 `CHANGELOG.md [Unreleased]` 同步情况、风险与回滚方式。
 - 提交前自查 [`docs/development.md`](../docs/development.md) §10 评审清单：范围合规、中文注释、无 `console.log`/`debugger`、源码 ≤200 行、词库校验通过、测试通过且未触碰真实安装目录、无临时文件与敏感信息、文档已同步。
 - 涉及未拍板事项（范围取舍、技术路线、版本升级、发布）须先在 Issue 讨论，等待维护者明确结论后再实施，不得在 PR 中自行写死。
-- 版本保持当前基线（`0.9.0` 预发布）；未获维护者确认，不提升版本号或发布 Release。
+- 版本保持当前基线（`1.0.0` 正式版）；未获维护者确认，不提升版本号或发布 Release。
 - 维护者按 [`GOVERNANCE.md`](GOVERNANCE.md) 负责评审与合并，可能要求补充测试、拆分变更或修正文档口径。
 
 ## 7. 需要帮助

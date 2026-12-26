@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `PROMPT.md` |
-| 版本 | v1.3 |
+| 版本 | v1.4 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行 |
 | 关联文档 | `docs/TASKS.md`、`docs/STATE.md`、`docs/README.md`、`docs/requirements.md`、`docs/development.md`、`docs/testing.md` |
@@ -50,7 +50,7 @@
 
 ## 验收命令
 
-- 每轮必跑（全量门禁，当前实测 13 套件 / 44 用例全绿）：
+- 每轮必跑（全量门禁，当前实测 13 套件 / 45 用例全绿）：
 
 ```bash
 npm run check   # 等价于 npm run validate && npm test

@@ -3,18 +3,18 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/TASKS.md` |
-| 版本 | v1.6 |
+| 版本 | v1.7 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行（唯一任务清单；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/STATE.md`、`docs/requirements.md`、`docs/testing.md` |
 
-本文件是唯一任务清单，只保留未完成与受阻项。已完成阶段（M0/M1/M2）、M3 全部（`minimal` 与 `full` 模式，含 `full` 主进程壳层合成测试与真实 asar 副本沙箱生命周期验证，见 `docs/testing.md` §2.2）、M4 已完成部分（`minimal` 真实应用 CDP 沙箱回归、发布材料与文档定稿）的交付物、结论与证据见 `docs/requirements.md` §8、`docs/m1-feasibility.md`、`docs/m2-dictionary.md`、`docs/testing.md` §2.1～§2.2 与 `CHANGELOG.md`，不在本文件重复维护已完成进度。
+本文件是唯一任务清单，只保留未完成与受阻项。已完成阶段（M0/M1/M2）、M3 全部（`minimal` 与 `full` 模式，含 `full` 主进程壳层合成测试、真实 asar 副本沙箱生命周期验证与真实应用隔离回归，见 `docs/testing.md` §2.2～§2.3）、M4 核心回归与首个正式版本 `1.0.0` 发布（2026-12-26）的交付物、结论与证据见 `docs/requirements.md` §8、`docs/m1-feasibility.md`、`docs/m2-dictionary.md`、`docs/testing.md` §2.1～§2.3 与 `CHANGELOG.md`，不在本文件重复维护已完成进度。
 
 ## 1. 未完成且未被阻塞（按执行顺序）
 
 | 编号 | 任务 | 关联 | 验收方式 |
 | --- | --- | --- | --- |
-| T-M4-01 | 真实应用端到端回归与手工验收（剩余部分）：`minimal` 模式 CDP 沙箱回归已完成（2026-12-26，证据见 `docs/testing.md` §2.1）；`full` 模式合成测试与真实 asar 副本生命周期验证已完成（`docs/testing.md` §2.2）；剩余 T-I18N-02/03/04（设置页语言切换/横幅交互/`agy.locale`）、T-MENU/T-SHELL 真实应用逐项验证、T-DOM-05/06、T-PERF-02 原版启动增量对照、T-SAFE-01/02/04 故障注入与网络检查、已登录真实 profile 验证 | `docs/requirements.md` §7，`docs/testing.md` §6～§8 | 逐项记录命令输出/哈希/CDP 断言/截图；真实安装目录与用户数据哈希前后一致 |
+| T-M4-01 | 真实应用端到端回归与手工验收（剩余人工边界）：`minimal` 与 `full` 真实应用隔离沙箱回归已完成（2026-12-26，证据见 `docs/testing.md` §2.1～§2.3；`full` 菜单树/role/快捷键、加载遮罩、Hub 引导页、主进程辅助页已验证），首个正式版 `1.0.0` 已发布；剩余已登录真实 profile 的 T-I18N-02/03/04（设置页语言切换/横幅交互/`agy.locale`）、T-SHELL-01～04/06/07（真实系统对话框、托盘点击、系统通知与 SSH/远程/设备授权/计算机使用问答）、T-MENU-03 真实 WSL 菜单项、T-DOM-05/06 动态内容与模板抽样、T-PERF-02 原版启动增量对照、T-SAFE-01/02/04 故障注入与网络抓包、T-PAT-08/09 回滚用例 | `docs/requirements.md` §7，`docs/testing.md` §2.3/§6～§8 | 继续在隔离副本逐项记录命令输出/哈希/CDP 断言/截图；真实安装目录与用户数据哈希前后一致 |
 | T-M5-01 | 持续维护：跟随 Antigravity 新版本维护词库、适配清单与注入锚点 | FR-10 | 新版本沙箱重打与回归通过 |
 
 ## 2. 受阻（需用户决策或外部条件）
@@ -25,6 +25,6 @@
 
 ## 3. 待确认决策（暂停并弹窗，不写死口径）
 
-已确认（2026-12-26，见 `docs/requirements.md` §0 与 §10）：许可 MIT；仅通过 GitHub 仓库/Release 分发（不发布 npm）；支持政策仅 Windows 10/11 x64 + Antigravity 2.43.1；版本 `0.9.0` 预发布（人工验收后再升 `1.0.0`）。
+已确认（2026-12-26，见 `docs/requirements.md` §0 与 §10）：许可 MIT；仅通过 GitHub 仓库/Release 分发（不发布 npm）；支持政策仅 Windows 10/11 x64 + Antigravity 2.43.1；首个正式版本 `1.0.0` 已于 2026-12-26 发布（此前 `0.9.0` 为预发布基线）。
 
 仍待确认的事项：是否需要图形界面/包装脚本（§10 第 1 条后续）、是否提供守护模式（第 3 条）、词库人工终审责任与流程（第 4 条）。

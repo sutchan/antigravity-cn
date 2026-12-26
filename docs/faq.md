@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/faq.md` |
-| 版本 | v1.2 |
+| 版本 | v1.3 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 真实应用 CDP 沙箱回归与 `full` 真实 asar 副本沙箱验证；`full` 真实应用界面验收待 T-M4-01） |
+| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；1.0.0 正式版已发布） |
 | 关联文档 | `docs/usage.md`、`docs/install-deploy.md`、`docs/requirements.md`、`docs/m1-feasibility.md` |
 
 ## 一、项目定位与现状
@@ -16,7 +16,7 @@
 
 ### Q2：现在可以下载安装吗？
 
-**尚未发布 Release，但已可从仓库源码使用**。项目版本 `0.9.0`（预发布）：仓库提供 Node.js ESM 命令行工具 `patch/cli.mjs`（需 Node.js ≥20），`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 已通过真实应用 CDP 沙箱回归，`full` 已通过合成测试与真实 asar 副本沙箱验证，真实应用界面验收待 T-M4-01。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
+**已发布首个正式版本 `1.0.0`（2026-12-26，[GitHub Releases](https://github.com/sutchan/antigravity-cn/releases/tag/v1.0.0)），可从 Release 源码包或仓库源码使用**：仓库提供 Node.js ESM 命令行工具 `patch/cli.mjs`（需 Node.js ≥20），`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 与 `full` 均已通过真实应用隔离沙箱回归（`docs/testing.md` §2.1～§2.3）。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
 
 ### Q3：支持哪些系统和 Antigravity 版本？
 
@@ -55,7 +55,7 @@
 官方 zh-CN 词条只覆盖渲染层通过消息 ID 调用的文案。以下内容仍可能为英文：
 
 - 渲染层硬编码 JSX/拼接文案（前期静态分析约 247 条候选），由补充词库（`renderer-extra.json` 197 条）的 DOM 翻译层覆盖（`minimal` 模式已包含，真实页面合成节点已验证）；
-- Electron 主进程（菜单、对话框、托盘、更新提示、向导、远程/设备/计算机使用页面，约 173 条候选 + HTML 模板整句），已由 `full` 模式覆盖（`main.json` 270 条 + 定点字面量替换；合成测试与 asar 副本验证通过，真实应用界面验收待 T-M4-01）；
+- Electron 主进程（菜单、对话框、托盘、更新提示、向导、远程/设备/计算机使用页面，约 173 条候选 + HTML 模板整句），已由 `full` 模式覆盖（`main.json` 270 条 + 定点字面量替换；合成测试、asar 副本与真实应用隔离回归验证通过，见 `docs/testing.md` §2.3）；
 - 以下属明确范围外，不在汉化目标内：AI 回复、后端日志/工具输出、第三方库内置文案、Swarm 实验页面、旧版 Antigravity IDE。
 
 如果你在官方词条覆盖范围内看到英文，请携带版本与截图反馈。
