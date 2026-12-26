@@ -1,7 +1,8 @@
 "use strict";
-// patch/runtime/agy-i18n-core.js v1.0.0（构建模板；注入为 dist/agy-i18n-core.js）
+// patch/runtime/agy-i18n-core.js v1.0.1（构建模板；注入为 dist/agy-i18n-core.js）
 // patcher 会替换两处标记：主进程词条对、渲染层词典与主世界脚本字符串。
-// 渲染层脚本经 preload 的 webFrame.executeJavaScript 注入主世界；不加载任何远程资源。
+// 主世界脚本由 renderer.js 入口内联 renderer-flags.js 与 renderer-dom.js 两段子脚本生成，
+// 经 preload 的 webFrame.executeJavaScript 注入主世界；不加载任何远程资源。
 
 var translator = require("./agy-i18n-translator.js");
 

@@ -10,12 +10,12 @@
 | --- | --- | --- |
 | M0 需求基线 | 应用分析、需求定稿 | 已完成 |
 | M1 可行性验证（PoC） | 官方 zh-CN 启用路径、主进程中文菜单、更新重打流程、注入层词库增强 | 已完成（见 [docs/m1-feasibility.md](docs/m1-feasibility.md)） |
-| M2 词库建设 | 官方词条核对、渲染层缺口清单、主进程/模板词条提取、补充词库与术语定稿 | 进行中（成果尚未提交） |
-| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI | 规划中 |
+| M2 词库建设 | 官方词条核对、渲染层缺口清单、主进程/模板词条提取、补充词库与术语定稿 | 已完成（见 [docs/m2-dictionary.md](docs/m2-dictionary.md)，词条 `ai-reviewed` 待人工终审） |
+| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI | 进行中：`patch/src/` 核心模块与 `patch/runtime/` 注入脚本已落地；CLI 入口、适配清单与 `tests/` 待补 |
 | M4 回归与发布 | 全量验收回归、使用说明与免责声明定稿 | 规划中 |
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
-**当前仓库仅包含文档，尚无可安装的补丁工具。** 补齐安装工具前的具体命令与时序以规划文档为准，并会在 M3 实现后同步修订。
+**当前仓库尚未形成可安装的补丁工具**（`patch/cli.mjs` 与 `tests/` 待补）。现有代码为 M3 基础模块与运行时注入脚本；当前门禁 `npm run validate` 通过，`npm run check` 因 `tests/` 未建立而失败。任务与接力流程见 [docs/TASKS.md](docs/TASKS.md) 与 [PROMPT.md](PROMPT.md)。
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）
 - 支持平台：Windows 10/11 x64（macOS/Linux 预留架构，不在本期范围）
@@ -23,7 +23,7 @@
 
 ## 交付形态
 
-1. **补丁工具**：命令行优先（可附 `.bat`/`.ps1` 包装），负责安装检测、版本与哈希校验、备份、补丁安装、卸载还原、更新后重打、诊断与日志；最终技术栈尚待 M3 拍板（见需求文档 §10）。
+1. **补丁工具**：命令行优先（可附 `.bat`/`.ps1` 包装），负责安装检测、版本与哈希校验、备份、补丁安装、卸载还原、更新后重打、诊断与日志；基础模块以 Node.js ESM 实现（`patch/src/`），CLI 编排待补，最终形态仍见需求文档 §10 待确认事项。
 2. **补充词库**：独立于官方的增量中文词库（主进程文案、HTML 模板、渲染层缺口覆盖项）与术语表，随工具安装并由注入层加载。
 3. **版本适配清单**：按「应用版本 + 原始/补丁后文件 SHA-256 + 注入锚点」管理适配状态，自动更新后支持重打，不兼容版本安全拒绝且零写入。
 
@@ -34,6 +34,9 @@
 | 文档 | 路径 | 说明 |
 | --- | --- | --- |
 | 项目说明 | [README.md](README.md) | 本文件：项目定位、状态、导航与合规声明 |
+| 接力执行指令 | [PROMPT.md](PROMPT.md) | 唯一任务清单驱动的执行铁律、每轮流程、安全红线与分阶段验收命令 |
+| 任务清单 | [docs/TASKS.md](docs/TASKS.md) | 未完成、受阻与待确认决策的唯一任务来源 |
+| 交接状态 | [docs/STATE.md](docs/STATE.md) | 当前阶段、停点、已知坑与验收命令实测记录 |
 | 需求说明 | [docs/requirements.md](docs/requirements.md) | 需求基线：范围、功能需求（FR-01～FR-12）、非功能需求、验收标准、里程碑与风险 |
 | 应用分析报告 | [docs/application-analysis.md](docs/application-analysis.md) | 对 Antigravity 2.43.1 的安装结构、i18n 机制与未汉化缺口的实测分析 |
 | M1 可行性验证报告 | [docs/m1-feasibility.md](docs/m1-feasibility.md) | PoC 实测记录与最终技术选型依据 |
@@ -53,20 +56,26 @@
 ```text
 antigravity-cn/
 ├─ README.md                    # 项目说明（本文件）
+├─ PROMPT.md                    # 项目接力执行指令
 ├─ CHANGELOG.md                 # 版本变更记录
+├─ VERSION                      # 项目版本号（1.0.0）
+├─ package.json                 # 命令入口与脚本
 ├─ antigravity-cn.code-workspace # VS Code 多根工作区配置
 ├─ .gitignore                   # 忽略 .tmp/ 等本地临时产物
 ├─ docs/                        # 项目文档（索引见 docs/README.md）
+├─ locales/zh-CN/               # M2 补充词库、术语表与白名单
+├─ patch/src/                   # M3 补丁核心模块（asar、原子写入、清单、哈希等）
+├─ patch/runtime/               # M3 运行时注入脚本与翻译核心
+├─ scripts/                     # 词库校验脚本
 └─ .tmp/                        # 本地临时/取证目录（已 gitignore，不入库）
 ```
 
-规划中的代码结构（需求文档 §6.1，实际路径在 M2/M3 定稿）：
+规划中的代码结构（需求文档 §6.1，尚未落地）：
 
 ```text
-patch/        # 补丁工具源码（M3）
-locales/      # 补充词库、术语表与校验配置（M2）
-manifests/    # 应用版本适配清单（M2/M3）
-tests/        # 词条校验、补丁生命周期与回归测试（M2/M3）
+patch/cli.mjs  # 补丁器命令行入口（M3）
+manifests/     # 应用版本适配清单（M3）
+tests/         # 词条校验、补丁生命周期与回归测试（M3）
 ```
 
 ## 核心事实速查

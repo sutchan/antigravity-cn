@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/README.md` |
-| 版本 | v1.0 |
+| 版本 | v1.1 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行（新增/调整文档时同步维护） |
 | 关联文档 | 全部项目文档 |
@@ -15,6 +15,9 @@
 | 文档 | 路径 | 主要读者 | 定位与内容 | 状态 |
 | --- | --- | --- | --- | --- |
 | 项目说明 | [`README.md`](../README.md) | 所有人 | 项目定位、当前进展、交付形态、文档导航、核心事实、合规声明 | 现行 |
+| 接力执行指令 | [`PROMPT.md`](../PROMPT.md) | 执行者/AI | 唯一任务清单驱动的执行铁律、每轮流程、安全红线与分阶段验收命令 | 现行 |
+| 任务清单 | [`TASKS.md`](TASKS.md) | 执行者/AI | 未完成、受阻与待确认决策的唯一任务来源 | 现行 |
+| 交接状态 | [`STATE.md`](STATE.md) | 执行者/AI | 当前阶段、停点、已知坑与验收命令实测记录 | 现行 |
 | 需求说明 | [`requirements.md`](requirements.md) | 产品/开发/测试 | 需求基线：已确认决策、范围、FR-01～FR-12、NFR、技术方案、验收标准、里程碑、风险与待确认事项 | 定稿（M1 结论已回填） |
 | 应用分析报告 | [`application-analysis.md`](application-analysis.md) | 开发/维护者 | Antigravity 2.43.1 安装与启动链路、官方 i18n 机制、未汉化缺口、关键存储键 | 证据基线（对应 2.43.1） |
 | M1 可行性验证报告 | [`m1-feasibility.md`](m1-feasibility.md) | 开发/测试 | 四项 PoC 实测结论、数据与限制、最终技术选型、遗留事项 | 已完成（PoC 证据） |
@@ -33,6 +36,7 @@
 - **准备开发或评审**：`docs/architecture.md` → `docs/m1-feasibility.md` → `docs/development.md` → `docs/testing.md`。
 - **词库建设（M2）**：`docs/requirements.md` §4（FR-03/FR-08）→ `docs/architecture.md` §5 → `docs/glossary.md` → `docs/usage.md` §4 → `docs/testing.md` §6。
 - **安装/还原/排障**：`docs/install-deploy.md` → `docs/usage.md` → `docs/faq.md`。
+- **接力执行**：`PROMPT.md` → `docs/TASKS.md` → `docs/STATE.md` → `docs/requirements.md` §7/§8。
 
 ## 3. 文档状态约定
 
@@ -51,7 +55,7 @@
 3. **架构与实现选型**以 `docs/architecture.md` 为准；未拍板事项集中列在该文「待定决策」并回链需求文档 §10。
 4. **术语与译名**以 `docs/glossary.md` 及官方词条为准；新术语先登记再使用。
 5. **版本历史**只记录在 `CHANGELOG.md`，其他文档不重复维护版本日志。
-6. **任务与状态**统一在文档状态区与里程碑表中更新，不在多处维护互相矛盾的进度列表。
+6. **任务与状态**统一在 `docs/TASKS.md`（唯一任务清单）与 `docs/STATE.md`（交接状态）中更新；里程碑与已完成阶段摘要见 `docs/requirements.md` §8，不在多处维护互相矛盾的进度列表。
 7. 所有文档使用统一的头部信息表（文档路径、版本、日期、状态、关联文档）；每次实质性修改递增本文档版本并同步 `CHANGELOG.md [Unreleased]`。
 
 ## 5. 文档维护流程
