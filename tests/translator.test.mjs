@@ -1,4 +1,4 @@
-// tests/translator.test.mjs v1.0.1
+// tests/translator.test.mjs v1.0.2
 // 主进程翻译核心纯函数单测（对应 docs/testing.md T-MENU/T-DOM 静态部分）。
 
 import assert from 'node:assert/strict';
@@ -44,6 +44,18 @@ describe('createTranslator', () => {
 
   it('托盘提示括号格式单独处理', () => {
     assert.equal(translator.translateTooltip('Running (Provide Feedback)'), '运行中（提供反馈）');
+  });
+
+  it('单词字面量模板不误吞普通英文短语', () => {
+    const openOnly = createTranslator([['Open {appName}', '打开 {appName}']]);
+    assert.equal(openOnly.translateText('Open Antigravity'), '打开 Antigravity');
+    assert.equal(openOnly.translateText('Open in Code Search'), 'Open in Code Search');
+    assert.equal(openOnly.translateText('Open settings'), 'Open settings');
+    const withExact = createTranslator([
+      ['Open {appName}', '打开 {appName}'],
+      ['Open in Code Search', '在代码搜索中打开'],
+    ]);
+    assert.equal(withExact.translateText('Open in Code Search'), '在代码搜索中打开');
   });
 });
 

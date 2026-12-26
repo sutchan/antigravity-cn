@@ -1,5 +1,5 @@
 "use strict";
-// patch/runtime/translator.js v1.1.0
+// patch/runtime/translator.js v1.1.1
 // 纯函数翻译核心：精确匹配 + 占位符模板匹配（主进程字符串）与 HTML/data URL 文本翻译。
 // HTML 翻译支持含内联标签（如 <b>）的整句词条与属性；注入到应用：dist/agy-i18n-translator.js。
 
@@ -33,6 +33,8 @@ function compileTemplate(en, zh) {
     regex: new RegExp("^" + pieces.join("") + "$"),
     zh: zh,
     literal: literalLength(en),
+    // 单词字面量模板（如 "Open {appName}"）需限制占位符值，防止把 "Open in Code Search" 误吞成 "Open + in Code Search"
+    singleWordLiteral: /^[A-Za-z]+$/.test(en.replace(PLACEHOLDER_RE, "").trim()),
   };
 }
 
@@ -64,10 +66,14 @@ function createTranslator(pairs) {
       var m = rule.regex.exec(core);
       if (!m) continue;
       var vars = Object.create(null);
+      var invalid = false;
       for (var n = 0; n < rule.names.length; n += 1) {
-        var rawValue = m[n + 1];
-        vars[rule.names[n]] = translateCore(rawValue.trim(), depth + 1);
+        var rawValue = m[n + 1].trim();
+        // 单词字面量模板不接受以小写单词开头的占位符值，避免误匹配普通英文短语
+        if (rule.singleWordLiteral && /^[a-z]+\b/.test(rawValue)) { invalid = true; break; }
+        vars[rule.names[n]] = translateCore(rawValue, depth + 1);
       }
+      if (invalid) continue;
       return rule.zh.replace(PLACEHOLDER_RE, function (all, name) {
         return Object.prototype.hasOwnProperty.call(vars, name) ? vars[name] : all;
       });
