@@ -9,3 +9,12 @@ contact_links:
   - name: 安全与合规说明
     url: https://github.com/sutchan/antigravity-cn/blob/main/docs/requirements.md
     about: 适用范围、非官方声明、许可与数据边界
+  - name: 获取支持与问题排查（SUPPORT）
+    url: https://github.com/sutchan/antigravity-cn/blob/main/.github/SUPPORT.md
+    about: 提交反馈前的自查步骤、文档入口、支持范围与反馈渠道
+  - name: 贡献指南（CONTRIBUTING）
+    url: https://github.com/sutchan/antigravity-cn/blob/main/.github/CONTRIBUTING.md
+    about: 开发环境、代码/词库/文档贡献流程、门禁与 PR 说明
+  - name: 安全漏洞报告（SECURITY）
+    url: https://github.com/sutchan/antigravity-cn/blob/main/.github/SECURITY.md
+    about: 请勿公开披露漏洞；了解私密报告方式、支持版本与范围

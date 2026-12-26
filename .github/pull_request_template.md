@@ -1,3 +1,5 @@
+> 提交前请阅读 [贡献指南](CONTRIBUTING.md)、[行为准则](CODE_OF_CONDUCT.md) 与 [开发规范](../docs/development.md)；安全漏洞请勿通过公开 PR 提交，按 [安全策略](SECURITY.md) 报告。
+
 ## 变更摘要
 
 <!-- 说明本 PR 改了什么、为什么改（关联 Issue/任务编号，如 T-M4-01） -->

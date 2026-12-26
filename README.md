@@ -129,14 +129,15 @@ antigravity-cn/
 ├─ scripts/                      # 词库静态校验脚本与拆分模块
 ├─ tests/                        # 自动化测试（13 套件 / 44 用例）
 ├─ docs/                         # 项目文档（索引见 docs/README.md）
-├─ .github/                      # Issue / PR 模板
+├─ .github/                      # 社区健康文件（贡献/行为准则/安全/支持/治理/CODEOWNERS）与 Issue / PR 模板
 └─ .tmp/                         # 本地临时目录（已 gitignore，不入库）
 ```
 
 ## 参与与反馈
 
-- 反馈问题请使用仓库的 [Issue 模板](.github/ISSUE_TEMPLATE/bug_report.yml)，附上 Antigravity 版本、补丁模式、复现步骤与脱敏后的诊断输出（`node patch/cli.mjs diagnose --json`）。**请勿附带账号、Cookie、Token 等敏感数据。**
-- 提交代码前请阅读 [`docs/development.md`](docs/development.md) 与 [`docs/testing.md`](docs/testing.md)，并确认 `npm run check` 通过；PR 模板见 [`.github/pull_request_template.md`](.github/pull_request_template.md)。
+- 反馈问题请使用仓库的 [Issue 模板](.github/ISSUE_TEMPLATE/bug_report.yml)，功能建议可使用 [功能建议模板](.github/ISSUE_TEMPLATE/feature_request.yml)，附上 Antigravity 版本、补丁模式、复现步骤与脱敏后的诊断输出（`node patch/cli.mjs diagnose --json`）。**请勿附带账号、Cookie、Token 等敏感数据。**
+- 更多排查与帮助入口见 [`.github/SUPPORT.md`](.github/SUPPORT.md)；安全漏洞请勿公开提交，按 [`.github/SECURITY.md`](.github/SECURITY.md) 报告。
+- 提交代码前请阅读 [`docs/development.md`](docs/development.md)、[`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) 与 [`docs/testing.md`](docs/testing.md)，遵守 [`.github/CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md)，并确认 `npm run check` 通过；PR 模板见 [`.github/pull_request_template.md`](.github/pull_request_template.md)，治理说明见 [`.github/GOVERNANCE.md`](.github/GOVERNANCE.md)。
 - 所有会改写文件的验证请在 `.tmp/` 沙箱副本与隔离数据目录中进行，**不得触碰真实安装目录与用户数据**；临时文件统一放在 `.tmp/` 并在结束前清理。
 
 ## 许可与免责声明

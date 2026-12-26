@@ -1,0 +1,20 @@
+# CODEOWNERS — 默认评审责任人（当前由项目所有者维护）
+# 语法参考：https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# 所有路径的默认负责人
+* @sutchan
+
+# 补丁核心与运行时注入
+/patch/ @sutchan
+
+# 词库与校验脚本
+/locales/ @sutchan
+/scripts/ @sutchan
+/manifests/ @sutchan
+
+# 测试与夹具
+/tests/ @sutchan
+
+# 文档、社区健康文件与协作模板
+/docs/ @sutchan
+/.github/ @sutchan
