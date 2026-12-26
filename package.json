@@ -1,0 +1,20 @@
+{
+  "name": "antigravity-cn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Google Antigravity 简体中文汉化补丁工具与增量词库（非官方）",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "agcn": "patch/cli.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node patch/cli.mjs",
+    "validate": "node scripts/validate-locales.mjs",
+    "test": "node --test tests",
+    "check": "npm run validate && npm test"
+  }
+}
