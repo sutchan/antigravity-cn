@@ -1,4 +1,4 @@
-// patch/src/install.mjs v1.2.0
+// patch/src/install.mjs v1.2.1
 // 安装/重打编排：版本与哈希校验、备份、原子写入、失败回滚与清单更新（支持 minimal/full）。
 // 任何校验失败都必须零写入，不触碰真实安装目录外的用户数据。
 
@@ -60,23 +60,23 @@ function assertAnchor(asarBuffer, parsed, baseline, mode) {
   }
 }
 
-function writeWithRollback({ installPaths, dataPaths }, asarBuffer, patchedBuffer, manifest, oldBackup, oldManifest, logger) {
+function writeWithRollback({ installPaths, dataPaths, atomicWrite, removeIfExists }, asarBuffer, patchedBuffer, manifest, oldBackup, oldManifest, logger) {
   const rollback = () => {
     try {
-      if (oldBackup === null) removeFileIfExists(dataPaths.backupFile);
-      else atomicWriteFile(dataPaths.backupFile, oldBackup);
-      atomicWriteFile(installPaths.asarPath, asarBuffer);
-      if (oldManifest === null) removeFileIfExists(dataPaths.manifestFile);
-      else atomicWriteFile(dataPaths.manifestFile, oldManifest);
+      if (oldBackup === null) removeIfExists(dataPaths.backupFile);
+      else atomicWrite(dataPaths.backupFile, oldBackup);
+      atomicWrite(installPaths.asarPath, asarBuffer);
+      if (oldManifest === null) removeIfExists(dataPaths.manifestFile);
+      else atomicWrite(dataPaths.manifestFile, oldManifest);
     } catch (err) {
       logger.error("rollback", "回滚写入失败，请检查备份与权限", { error: err.message });
     }
   };
   try {
-    atomicWriteFile(dataPaths.backupFile, asarBuffer);
+    atomicWrite(dataPaths.backupFile, asarBuffer);
     const backupHash = sha256File(dataPaths.backupFile);
     if (backupHash !== sha256Buffer(asarBuffer)) throw verifyFailed("备份哈希校验失败");
-    atomicWriteFile(installPaths.asarPath, patchedBuffer);
+    atomicWrite(installPaths.asarPath, patchedBuffer);
     const patchedHash = sha256File(installPaths.asarPath);
     if (patchedHash !== sha256Buffer(patchedBuffer)) throw verifyFailed("补丁后哈希校验失败");
     const finalManifest = { ...manifest, backupSha256: backupHash, patchedSha256: patchedHash };
@@ -142,7 +142,10 @@ export function runInstall({ installPaths, dataPaths, baseline, options, toolVer
   });
   const oldBackup = readFileIfExists(dataPaths.backupFile);
   const oldManifestRaw = readFileIfExists(dataPaths.manifestFile);
-  writeWithRollback({ installPaths, dataPaths }, asarBuffer, patchedBuffer, manifest, oldBackup, oldManifestRaw, logger);
+  // 测试可注入原子写入/清理实现，用于验证异常回滚路径（默认使用真实实现）
+  const atomicWrite = deps.atomicWriteFile || atomicWriteFile;
+  const removeIfExists = deps.removeFileIfExists || removeFileIfExists;
+  writeWithRollback({ installPaths, dataPaths, atomicWrite, removeIfExists }, asarBuffer, patchedBuffer, manifest, oldBackup, oldManifestRaw, logger);
   logger.info("install", repatch ? "repatch-after-update 完成" : "patched 完成", {
     appVersion,
     sha256: manifest.patchedSha256,
