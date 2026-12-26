@@ -3,28 +3,33 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/usage.md` |
-| 版本 | v1.0 |
+| 版本 | v1.1 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（最终用户操作部分为 M3 目标形态；词库维护部分为 M2 执行口径） |
+| 状态 | 现行（`minimal` 模式已可用；`full` 模式待实现，相关描述标注规划） |
 | 关联文档 | `docs/install-deploy.md`、`docs/faq.md`、`docs/glossary.md`、`docs/requirements.md` |
 
-> **当前状态提示**：补丁工具尚未发布（M3 规划中）。本文第 2 节描述工具交付后的日常使用方式；第 4 节为当前即可执行的词库维护流程。命令名称、参数与输出在 M3 交付后补充到本文。
+> **当前状态提示**：项目版本 `0.9.0`（预发布，尚未对外发布 Release）。补丁工具已在仓库中以 Node.js ESM CLI 形态落地（`patch/cli.mjs`），支持 `minimal` 模式（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）；`full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）尚未实现。`minimal` 模式已完成真实应用 CDP 沙箱回归（见 `docs/testing.md` §2.1）。
 
 ## 1. 适用对象
 
 | 对象 | 建议阅读 |
 | --- | --- |
-| 最终用户（中文界面使用 Antigravity） | §2、§3、§5 |
+| 最终用户（中文界面使用 Antigravity） | §2、§3、§5、§6 |
 | 词库维护者 | §4、`docs/glossary.md`、`docs/testing.md` §6.1 |
-| 版本适配维护者 | §4.4、`docs/architecture.md` §9、`docs/testing.md` |
+| 版本适配维护者 | §4.4、`docs/architecture.md`、`docs/testing.md` |
 
 ## 2. 最终用户使用指南
 
-### 2.1 安装后的首次启动
+### 2.1 安装与首次启动
 
-1. 确认 Antigravity 已完全退出，再运行补丁工具完成安装（流程见 [`docs/install-deploy.md`](install-deploy.md) §3）。
-2. 启动 Antigravity。首次加载期间可能短暂显示英文（官方 i18n 启用状态等待超时导致，见 `docs/faq.md`），随后自动切换为简体中文。
-3. 系统显示语言为中文（`zh-CN`）时会自动选中简体中文；英文系统默认保持英文，可在设置中手动选择。
+1. 确认本机已安装 Antigravity `2.43.1`（Windows 10/11 x64），并已安装 Node.js ≥20。
+2. 完全退出 Antigravity（确认任务管理器中无 `Antigravity.exe`、`language_server.exe`）。
+3. 在仓库目录运行补丁工具安装（命令与选项见 [`docs/install-deploy.md`](install-deploy.md) §3）：
+   ```bash
+   node patch/cli.mjs install
+   ```
+4. 启动 Antigravity。首次加载期间可能短暂显示英文（官方 i18n 启用状态等待超时导致，见 `docs/faq.md`），随后自动切换为简体中文。
+5. 系统显示语言为中文（`zh-CN`）时会自动选中简体中文；英文系统默认保持英文，可在设置中手动选择。
 
 ### 2.2 日常使用与语言切换
 
@@ -40,37 +45,37 @@
 Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆盖或失效：
 
 1. 等待自动更新完成，确认 Antigravity 已退出；
-2. 重新运行补丁工具执行安装/重打：识别到新版原版文件后进入 `repatch-after-update`，刷新备份并重打；
-3. 若提示 `incompatible`（版本未适配或结构变化）：工具不会改动任何文件，请继续使用英文界面，等待适配版本发布后再重打。
+2. 重新运行 `node patch/cli.mjs install`：识别到新版原版文件后进入 `repatch-after-update`，刷新备份并重打；
+3. 若提示 `incompatible`（版本未适配或结构变化，退出码 10）：工具不会改动任何文件，请继续使用英文界面，等待适配版本发布后再重打。
 
-工具数据目录（备份与清单）位于安装目录之外，不会随自动更新丢失。
+工具数据目录（备份与清单）默认位于安装目录之外（`%LOCALAPPDATA%\antigravity-cn\`），不会随自动更新丢失。
 
 ### 2.4 还原英文与卸载
 
 | 需求 | 操作 |
 | --- | --- |
 | 临时切回英文 | 设置 → 外观 → 语言 → 选择 `English`（或「系统默认设置」），无需卸载补丁 |
-| 保留补丁但停用主进程/缺口部分 | 仅「最小启用」模式安装（仅官方中文，无主进程与缺口词库） |
-| 完全移除汉化 | 退出 Antigravity → 运行补丁工具卸载/还原 → 校验并逐字节恢复 `app.asar` 与配置键 |
+| 完全移除汉化 | 退出 Antigravity → 运行 `node patch/cli.mjs uninstall` → 校验备份并逐字节恢复 `app.asar`（SHA-256 与原版一致） |
 | 还原后 | 应用恢复为原版英文界面；用户会话、项目、登录态不受影响 |
 
-卸载细节与保护规则（`patchedSha256` 校验、更新后仅清理）见 [`docs/install-deploy.md`](install-deploy.md) §4.2。
+`uninstall` 状态：`restored`（已还原并清理清单/备份）或 `cleanup-only`（应用已被更新替换，仅清理过期清单与备份，不覆盖新版文件）；未安装时退出码 14。详见 [`docs/install-deploy.md`](install-deploy.md) §4.2。
 
 ### 2.5 使用注意事项
 
-- 安装/卸载/重打前**必须退出 Antigravity**；工具检测到进程运行会中止写入，不会强杀进程。
+- 安装/卸载/重打前**必须退出 Antigravity**；工具检测到进程运行会中止写入（退出码 11），不会强杀进程。
 - 不要手工改写或替换 `resources\app.asar`、`language_server.exe`；不要手工设置 `localStorage['agy.locale']`（实测无效）。
-- 不要手工删除工具数据目录中的备份与清单，否则无法校验或还原。
+- 不要手工删除工具数据目录（默认 `%LOCALAPPDATA%\antigravity-cn\`）中的备份与清单，否则无法校验或还原。
 - 改写 `app.asar` 可能触发杀毒软件提示或 UAC 确认；请确认来源可信并允许操作（详见 `docs/faq.md`）。
-- 汉化仅作用于本机展示层文案：不修改账号、网络请求、遥测与自动更新机制。
+- 汉化仅作用于本机展示层文案：不修改账号、网络请求、遥测与自动更新机制；`minimal` 模式不改写 `app_storage.json`。
+- 本工具为**非官方**项目，与 Google 无任何关联；不提供账号破解、去限制或绕过授权功能；不随工具分发官方词条或 Antigravity 安装文件。
 
 ### 2.6 已知表现（非缺陷）
 
 | 现象 | 说明 |
 | --- | --- |
-| 启动时短暂英文后切中文 | 官方等待 i18n 启用状态 1,500ms 超时后先以英文启动，实验值到达后自动切换；最终稳定为中文即符合预期 |
-| Windows 主窗口看不到原生菜单栏 | 应用使用 `titleBarStyle: 'hidden'`，菜单主要在快捷键语义、托盘与开发者工具路径体现；菜单树已按中文重建 |
-| 仍有少量英文 | 官方 zh-CN 词条（7,577 条）以外仍有缺口，正在 M2 词库建设中补齐；后端输出、Swarm 页面、旧版 IDE 不在范围 |
+| 启动时短暂英文后切中文 | 官方等待 i18n 启用状态 1,500ms 超时后先以英文启动，实验值到达后自动切换；最终稳定为中文即符合预期。隔离新 profile 实测稳定耗时约 8.5～12.3 秒（含冷启动与引导页；真实已登录 profile 更快但未单独计时） |
+| Windows 主窗口看不到原生菜单栏 | 应用使用 `titleBarStyle: 'hidden'`；且 `minimal` 模式不修改主进程菜单，菜单中文属 `full` 模式规划 |
+| 仍有少量英文 | 官方 zh-CN 词条（7,577 条）以外仍有缺口：渲染层缺口由补充词库（197 条）DOM 翻译覆盖；主进程壳层（菜单/对话框/托盘/辅助页面）待 `full` 模式实现；后端输出、Swarm 页面、旧版 IDE 不在范围 |
 | 个别官方译文与习惯表达不同 | 以官方译文为准；确需纠正时在补充词库中做覆盖项并记录原因 |
 
 ## 3. 语言解析与配置
@@ -83,10 +88,12 @@ Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆�
 
 | 配置项 | 位置 | 取值与含义 |
 | --- | --- | --- |
-| `agy.locale` | `%APPDATA%\Antigravity\app_storage.json` | 如 `"zh-CN"`；缺省/删除 = 跟随系统 |
-| `agy.i18n.autoLocaleBannerDismissed` | 同上 | 自动切换横幅关闭状态（`"true"`） |
+| `agy.locale` | `%APPDATA%\Antigravity\app_storage.json` | 如 `"zh-CN"`；缺省/删除 = 跟随系统；由官方设置页写入，补丁不改写 |
+| `agy.i18n.autoLocaleBannerDismissed` | 同上 | 自动切换横幅关闭状态（`"true"`，官方写入） |
 | 自动切换策略 | 官方实现 | `autoSwitchMode: "post_tos"`，登录/同意 ToS 后按系统语言自动切换 |
 | 关键开关 | 语言服务器 Mendel 实验 | 补丁仅在本地 `GetMendelFlags` 响应帧补入 `enable-i18n`；不开启 `enable-developer-mode` / `devMode` |
+
+补丁工具 manifest（`<data-dir>/manifest.json`）记录的 `configKeysChanged` 在 `minimal` 模式下为空数组。
 
 ## 4. 词库维护与版本适配
 
@@ -97,16 +104,16 @@ Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆�
 3. **译名统一**：先在官方 `zh-CN.json` 检索同义词条并沿用；无对应时按 `docs/glossary.md` 自译并登记术语。
 4. **数据可核实**：文案、数量、路径均以实测/官方来源为准，不凭猜测写入。
 
-### 4.2 补充词条流程（M2）
+### 4.2 补充词条流程
 
-1. **提取**：从基线版本 `app.asar` 的主进程 UI 文件与内嵌 HTML 模板提取候选文案；从渲染层主包提取硬编码 JSX 候选（前期静态分析约 247 条，主进程 UI 约 173 条 + 模板整句）。
+当前词库位于 `locales/zh-CN/`：`renderer-extra.json`（197 条）、`main.json`（270 条）、`glossary.json`（30 术语与 8 条约定）、`whitelist.json`（293 候选分类）。改动后必须运行 `npm run validate` 通过静态校验；词条当前为 `ai-reviewed`，待人工终审（T-M2-01）。
+
+1. **提取**：从基线版本 `app.asar` 的主进程 UI 文件与内嵌 HTML 模板提取候选文案；从渲染层主包提取硬编码 JSX 候选。
 2. **分类甄别**：区分最终用户可见文案与非目标内容（日志、调试、URL、代码片段、内部标识、第三方库内置、品牌/专有名词）；建立白名单（如 `Skill`、`Sidecar`）。
 3. **初译**：对照官方词条与术语表翻译；保留占位符/变量、HTML 标签、快捷键文本与复数语义。
 4. **审校**：按词条审校状态流转（待译 → 初译 → 已审校）；关键界面与高频文案必须人工复核。
-5. **校验**：键唯一非空；译文非空；除白名单外语不同；占位符/变量集合与英文一致；无非法控制字符、无明显未翻译整句。
+5. **校验**：运行 `npm run validate`（键唯一非空、译文非空、占位符/变量一致、无非法控制字符、白名单与术语校验）。
 6. **入库**：补充词库与术语表随提交入库，并在 `CHANGELOG.md [Unreleased]` 登记。
-
-词条必备字段：键、英文原文、中文译文、模块/位置、审校状态（可选备注）。词库文件具体 schema 以 M2 落地为准（规划路径 `locales/zh-CN.override.json`）。
 
 ### 4.3 渲染层缺口词条的特殊要求
 
@@ -118,26 +125,39 @@ Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆�
 ### 4.4 版本适配（Antigravity 更新或词库升级时）
 
 1. 提取新版 `app.asar`，核对版本、文件哈希与注入锚点是否变化；
-2. 更新适配清单（版本、原始/补丁后哈希、锚点、支持状态）；
+2. 更新适配清单（`manifests/baseline-<版本>.json`，含原始哈希与锚点）；
 3. 对比官方 `zh-CN.json` 键变化，报告受影响的自定义覆盖项；
-4. 复跑词库校验与沙箱回归（见 `docs/testing.md`），记录结果；
-5. 发布适配更新并在 `CHANGELOG.md` 注明支持版本区间。
+4. 复跑 `npm run check` 与沙箱回归（见 `docs/testing.md`），记录结果；
+5. 发布适配更新并在 `CHANGELOG.md` 注明支持版本区间（当前支持政策：仅 Windows 10/11 x64 + Antigravity `2.43.1`）。
 
 ## 5. 诊断、日志与求助
 
-### 5.1 诊断信息（M3 提供 `doctor`）
+### 5.1 诊断命令
 
-规划输出：安装路径、应用版本、补丁状态、备份完整性、官方 zh-CN 词条可用性、语言配置键值（脱敏）、最近错误摘要。工具日志位于工具自身目录/临时目录，不写入应用日志目录。
+```bash
+node patch/cli.mjs status [--json]     # 只读查看安装状态、当前哈希、版本、备份是否完好
+node patch/cli.mjs diagnose [--json]   # 只读输出环境、路径、基线、检测版本、锚点、运行中进程与状态
+```
+
+`diagnose` 输出包含：工具版本、平台、安装目录/数据目录/备份/清单/日志/基线路径、基线是否存在、基线信息、检测到的应用版本、锚点是否正常、运行中进程列表、当前状态与哈希摘要。`--version` 查看工具版本（当前 `0.9.0`），`--help` 查看全部选项与退出码。
+
+工具日志位于 `<data-dir>/logs/patch.log`（默认 `%LOCALAPPDATA%\antigravity-cn\logs\patch.log`），不写入应用日志目录；日志仅记录操作与哈希，不记录账号、Cookie、Token。
 
 ### 5.2 反馈问题时请提供
 
-- Antigravity 版本（基线 2.43.1 或实际版本）与 Windows 版本；
-- 补丁工具版本与安装模式（最小启用 / 完整汉化）；
-- 问题现象、复现步骤、期望与实际结果，必要时附截图（隐私信息打码）；
-- 脱敏后的诊断输出或日志片段。
+- Antigravity 版本（当前仅支持 `2.43.1`）与 Windows 版本；
+- 补丁工具版本（`node patch/cli.mjs --version`）与安装模式（当前仅 `minimal`）；
+- `node patch/cli.mjs diagnose --json` 的脱敏输出或日志片段；
+- 问题现象、复现步骤、期望与实际结果，必要时附截图（隐私信息打码）。
 
 **禁止附带**：账号、Cookie、Token、CSRF Token、完整用户路径中的私人信息、会话/项目内容。
 
 ### 5.3 常见问题
 
 先查阅 [`docs/faq.md`](faq.md)；仍未解决再提交问题。
+
+## 6. 许可与免责声明
+
+- 本项目代码与自译补充词库采用 [MIT 许可](../LICENSE)；官方 zh-CN 词条及 Antigravity 程序文件不包含在本项目中，其权利归 Google 所有，不适用本项目许可。
+- 本项目为非官方个人/社区工具，与 Google 无任何关联，未获 Google 认可或授权；仅用于本机展示层文案的简体中文化，不提供账号破解、去限制或绕过授权功能。
+- 分发渠道：仅通过 GitHub 仓库与 Release 发布（不含 Antigravity 官方文件）；不发布 npm 公共包。使用前请自行备份并遵守 Google 相关条款。

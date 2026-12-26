@@ -3,11 +3,13 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/architecture.md` |
-| 版本 | v1.0 |
+| 版本 | v1.1 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（基于 M1 已验证选型；M2/M3 实现后同步更新） |
+| 状态 | 现行（基于 M1 已验证选型；`minimal` 模式已按本文实现并通过真实应用 CDP 回归；`full` 模式待实现；实现现状见下方说明） |
 | 关联文档 | `docs/requirements.md`、`docs/m1-feasibility.md`、`docs/application-analysis.md`、`docs/glossary.md` |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
+
+> **实现现状（0.9.0 预发布，2026-12-26）**：本文部分早期章节仍以「规划/M3 定稿」表述，实际已落地情况如下——① 技术形态：Node.js ESM 命令行工具 `patch/cli.mjs`（无 GUI、无第三方依赖），命令 `install/uninstall/status/diagnose`；② L1/L3（`minimal` 模式）：改写 `dist/preload.js` 追加自包含注入装载（`webFrame.executeJavaScript` 主世界脚本**以 JSON 字面量内联**，因 Electron 默认 sandbox preload 不能 `require` 相对模块），并新增 `dist/agy-i18n-core.js`、`dist/agy-i18n-translator.js`；`minimal` 不改写 `dist/main.js` 与 `app_storage.json`；③ L2（`full` 模式：主进程菜单/对话框/托盘/辅助页面）尚未实现，本文 §3.3 相关菜单模块/字面量替换属规划；④ 数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14 已由 `patch/src/errors.mjs` 与 `patch/cli.mjs` 定稿；⑤ 词库位于 `locales/zh-CN/`（`renderer-extra.json`、`main.json`、`glossary.json`、`whitelist.json`），渲染层词库由构建脚本内联进注入脚本，不运行时读取外部/远程文件；⑥ 发布决策已定稿：MIT 许可、仅 GitHub 仓库/Release 分发、仅支持 Windows 10/11 x64 + 2.43.1、版本 0.9.0 预发布。详细测试证据见 `docs/testing.md` §2.1。
 
 ## 1. 设计目标与约束
 
@@ -37,7 +39,7 @@
                         ┌──────────────────────────────┐
                         │  L5 补丁工具 CLI（M3）        │
                         │ 检测 / 备份 / 安装 / 还原 /   │
-                        │ 重打 / doctor / 日志          │
+                        │ 重打 / diagnose / 日志       │
                         └──────────────┬───────────────┘
                                        │ 原子写入 + SHA-256 校验
                                        ▼
@@ -231,16 +233,16 @@ tests/        # 词条与补丁校验（含备份还原测试）
 | FR-08 补充词库与术语治理 | §5 词库结构与校验规则 |
 | FR-09 安装/卸载/还原 | §4 生命周期、备份与原子写入 |
 | FR-10 自动更新兼容 | §4.2 状态机与 §9 适配表 |
-| FR-11 诊断与日志 | §4.3 日志约定（doctor 命令 M3） |
+| FR-11 诊断与日志 | §4.3 日志约定（已实现 `diagnose` 命令） |
 | FR-12 注入策略约束 | §3.2、§3.4、§6 降级与安全 |
 
 ## 11. 待定决策
 
 以下事项尚未拍板（见 `docs/requirements.md` §10），实现前需由项目负责人确认，本文不擅自写死：
 
-1. 补丁工具最终技术栈与形态（Node.js/TypeScript + 包装脚本，还是 PowerShell/Go 单文件；是否需要图形界面）。
-2. 是否接受改写 `app.asar`（涉及用户目录写入/潜在 UAC 提示），以及是否追加「不改 `app.asar` 的轻量运行时模式」。
-3. 是否提供常驻/启动前自动检查的守护模式（P1，默认关闭或安装时可选）。
-4. 词库审校流程与责任人（AI 辅助初译 + 人工按术语表审校；高频英文保留策略）。
-5. 发布与分发渠道、开源许可与支持政策（仅 Windows + 具体版本区间）。
-6. 工具数据目录、清单 schema、词库文件名与退出码码表的最终定义（M3 定稿）。
+1. 补丁工具最终技术栈与形态：已按 Node.js ESM CLI（`patch/cli.mjs`）落地 `minimal` 模式，无 GUI；是否需要图形界面/包装脚本仍可后续确认。
+2. 改写 `app.asar`：`minimal` 模式已采用（仅改 `preload.js` 并新增模块，已通过真实副本 CDP 回归）；「不改 `app.asar` 的轻量运行时模式」未采用。
+3. 是否提供常驻/启动前自动检查的守护模式（P1，默认关闭或安装时可选）：待定。
+4. 词库审校流程与责任人（AI 辅助初译 + 人工按术语表审校；高频英文保留策略）：待定（见 `docs/TASKS.md` T-M2-01）。
+5. ~~发布与分发渠道、开源许可与支持政策~~：**已定稿（2026-12-26）**——MIT 许可；仅 GitHub 仓库/Release；仅支持 Windows 10/11 x64 + Antigravity 2.43.1；版本 0.9.0 预发布。
+6. 工具数据目录、清单 schema、词库文件名与退出码码表：**已定稿**（`patch/src/paths.mjs`、`manifest.mjs`、`errors.mjs`、`locales/zh-CN/`；见上方「实现现状」）。

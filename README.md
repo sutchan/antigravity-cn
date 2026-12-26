@@ -11,19 +11,32 @@
 | M0 需求基线 | 应用分析、需求定稿 | 已完成 |
 | M1 可行性验证（PoC） | 官方 zh-CN 启用路径、主进程中文菜单、更新重打流程、注入层词库增强 | 已完成（见 [docs/m1-feasibility.md](docs/m1-feasibility.md)） |
 | M2 词库建设 | 官方词条核对、渲染层缺口清单、主进程/模板词条提取、补充词库与术语定稿 | 已完成（见 [docs/m2-dictionary.md](docs/m2-dictionary.md)，词条 `ai-reviewed` 待人工终审） |
-| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI | 进行中：`patch/cli.mjs`、`patch/src/` 编排模块、`patch/runtime/` 注入脚本、`tests/` 测试与真实 2.43.1 基线清单 `manifests/baseline-2.43.1.json` 已落地；当前 `minimal` 模式可用，`full` 模式（主进程壳层）待实现 |
-| M4 回归与发布 | 全量验收回归、使用说明与免责声明定稿 | 规划中 |
+| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI | 进行中：`minimal` 模式已可用（`patch/cli.mjs`、核心编排、运行时注入、真实 2.43.1 基线清单与测试落地）；`full` 模式（主进程菜单/对话框/托盘/辅助页面）待实现 |
+| M4 回归与发布 | 全量验收回归、使用说明与免责声明定稿 | 进行中：`minimal` 模式已完成真实应用 CDP 沙箱回归（见 [docs/testing.md](docs/testing.md) §2.1）；使用说明、安装部署、FAQ、许可（MIT）、分发（GitHub）与支持政策（仅 Windows x64 + 2.43.1）已定稿；`full` 模式与交互式验收待后续 |
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
-**当前已具备基于真实 2.43.1 基线的 `minimal` 模式补丁能力**（CLI `install/uninstall/status/diagnose`，写入前校验版本哈希与锚点、备份/还原 SHA-256 校验、进程运行拦截）；`full` 模式与真实应用端到端 CDP 验收尚未完成。全量门禁 `npm run check` 已通过（7 套件 / 26 用例）。任务与接力流程见 [docs/TASKS.md](docs/TASKS.md) 与 [PROMPT.md](PROMPT.md)。
+**当前已具备基于真实 2.43.1 基线的 `minimal` 模式补丁能力**（CLI `install/uninstall/status/diagnose`，写入前校验版本、哈希与锚点，备份/还原 SHA-256 校验，进程运行拦截，preload 自包含主世界注入），并已通过真实应用 CDP 沙箱回归；`full` 模式（主进程壳层）尚未实现。全量门禁 `npm run check` 已通过（7 套件 / 27 用例）。任务与接力流程见 [docs/TASKS.md](docs/TASKS.md) 与 [PROMPT.md](PROMPT.md)。
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）
-- 支持平台：Windows 10/11 x64（macOS/Linux 预留架构，不在本期范围）
-- 项目阶段版本：`0.1.0`（文档基线，未发布）
+- 支持平台与政策：仅 Windows 10/11 x64 + Antigravity `2.43.1`（其他版本零写入拒绝）
+- 项目版本：`0.9.0`（预发布，尚未发布 Release；`full` 模式与人工验收完成后再升 `1.0.0`）
+
+## 快速开始（源码运行，需 Node.js ≥20）
+
+```bash
+node patch/cli.mjs --help          # 查看命令与选项
+node patch/cli.mjs diagnose        # 只读检查基线、版本、锚点与运行中进程
+node patch/cli.mjs install         # 退出 Antigravity 后安装（minimal 模式）
+node patch/cli.mjs status          # 查看安装状态与备份完整性
+node patch/cli.mjs uninstall       # 校验备份并逐字节还原
+npm run check                      # 词库校验 + 全部自动化测试
+```
+
+详细步骤与注意事项见 [docs/install-deploy.md](docs/install-deploy.md) 与 [docs/usage.md](docs/usage.md)。
 
 ## 交付形态
 
-1. **补丁工具**：命令行优先（可附 `.bat`/`.ps1` 包装），负责安装检测、版本与哈希校验、备份、补丁安装、卸载还原、更新后重打、诊断与日志；已以 Node.js ESM 实现 `patch/cli.mjs` 与 `patch/src/` 编排模块（`npm start -- --help`），最终形态与发布渠道仍见需求文档 §10 待确认事项。
+1. **补丁工具**：Node.js ESM 命令行工具 `patch/cli.mjs`（`install/uninstall/status/diagnose`、`--install-dir`/`--data-dir`/`--baseline`/`--mode`/`--json`），当前仅支持 `minimal` 模式，无 GUI；仅通过 GitHub 仓库/Release 分发（暂不发布 npm 包）。
 2. **补充词库**：独立于官方的增量中文词库（主进程文案、HTML 模板、渲染层缺口覆盖项）与术语表，随工具安装并由注入层加载。
 3. **版本适配清单**：按「应用版本 + 原始/补丁后文件 SHA-256 + 注入锚点」管理适配状态，自动更新后支持重打，不兼容版本安全拒绝且零写入。
 
@@ -58,7 +71,8 @@ antigravity-cn/
 ├─ README.md                    # 项目说明（本文件）
 ├─ PROMPT.md                    # 项目接力执行指令
 ├─ CHANGELOG.md                 # 版本变更记录
-├─ VERSION                      # 项目版本号（1.0.0）
+├─ VERSION                      # 项目版本号（0.9.0 预发布）
+├─ LICENSE                      # MIT 许可（不含官方词条与 Antigravity 程序文件）
 ├─ package.json                 # 命令入口与脚本
 ├─ antigravity-cn.code-workspace # VS Code 多根工作区配置
 ├─ .gitignore                   # 忽略 .tmp/ 等本地临时产物
@@ -99,4 +113,7 @@ patch/src/     # full 模式：主进程菜单/对话框/托盘/辅助页面汉�
 
 ## 许可
 
-开源许可证与发布渠道尚未定稿（见需求文档 §10 待确认事项）；在许可证确定前，默认保留所有权利，请勿在未获许可的情况下再分发。
+- 本项目代码与自译补充词库采用 [MIT 许可](LICENSE)。
+- **不包含** Antigravity 官方程序文件与官方 zh-CN 词条；其权利归 Google 所有，不适用本项目许可，使用时须遵守 Google 相关条款。
+- 本项目为非官方个人/社区工具，与 Google 无任何关联，不提供账号破解、去限制或绕过授权功能。
+- 分发仅通过 GitHub 仓库/Release（不含任何 Antigravity 官方文件），不发布 npm 公共包。

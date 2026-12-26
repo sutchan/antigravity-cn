@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v1.0 |
+| 版本 | v1.1 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（M1 已有 PoC 实测证据；自动化测试与 CI 待 M2/M3 落地） |
+| 状态 | 现行（自动化测试套件 7 套件 / 27 用例；`minimal` 模式已完成真实应用 CDP 沙箱回归；`full` 模式与交互式验收待后续） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -18,16 +18,44 @@
 
 ## 2. 当前测试状态
 
-截至 2026-12-26（M1 完成、M2 进行中）：
+截至 2026-12-26（项目版本 0.9.0 预发布；M1/M2 完成，M3 `minimal` 模式与 M4 真实 CDP 沙箱回归完成）：
 
 | 项 | 状态 |
 | --- | --- |
-| 自动化测试套件（`tests/`） | 未建立（M2 词库校验脚本随词库落地，M3 补齐生命周期与注入单测） |
-| CI 配置 | 未建立（M3/M4 规划，见 §10） |
-| 词库校验脚本 | 未落地（规则见 §6.1，M2 必须实现） |
+| 自动化测试套件（`tests/`） | 已建立：7 套件 / 27 用例（`npm run check` 全绿），覆盖词库校验、翻译核心、运行时契约、补丁生命周期与注入合成沙箱 |
+| CI 配置 | 未建立（规划，见 §10） |
+| 词库校验脚本 | 已落地：`scripts/validate-locales.mjs` + 拆分模块，`npm run validate` 通过 |
 | M1 沙箱 PoC 实测 | 已完成，覆盖官方中文启用、主进程菜单重建、补丁生命周期与 DOM 翻译层（证据见 `docs/m1-feasibility.md`） |
-| 真实安装目录复核 | M1 期间未改动，复核哈希一致 |
-| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；主进程对话框/托盘/向导/远程页等逐项实测（M3/M4）；真实 profile 首屏闪烁时长 |
+| M4 真实应用 CDP 沙箱回归（`minimal`） | 已完成（2026-12-26）：真实 2.43.1 安装目录复制到 `.tmp/` 沙箱，隔离 profile 启动沙箱 `Antigravity.exe`，CDP 断言 lang=zh-CN、`chrome.i18n.getMessage=语言`、页面中文、DOM 翻译与跳过规则全部通过，真实目录哈希前后一致（详见 §2.1） |
+| 真实安装目录复核 | M4 前后复核一致：`app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ECAAE62E…C5BCA2CF`、`language_server.exe` `4983D9BD…A58152674` 未变化 |
+| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；`full` 模式主进程壳层（尚未实现，T-MENU/T-SHELL 待验）；已登录真实 profile 的交互验收（设置页切换/横幅/菜单点击）；首屏英文闪烁的性能增量对照；网络抓包 |
+
+### 2.1 M4 真实应用 CDP 沙箱回归记录（2026-12-26）
+
+**环境**：Windows 11 IoT Enterprise LTSC 2024 x64；Node v24.24.0；Antigravity 2.43.1（真实安装目录 `%LOCALAPPDATA%\Programs\antigravity`，测试期间真实应用正在运行，4 个进程未关闭、未改动）。
+
+**步骤与证据**：
+
+| 步骤 | 命令/操作 | 实际结果 |
+| --- | --- | --- |
+| 1 沙箱复制 | `robocopy` 完整复制真实安装目录到 `.tmp/m4-sandbox/antigravity` | 655 MB，耗时 7.7 秒；沙箱 `app.asar` SHA-256 与真实一致 `8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2` |
+| 2 进程检测（T-PAT-07） | `node patch/cli.mjs install --install-dir <沙箱> --data-dir <沙箱数据>`（真实应用运行中） | 退出码 11；提示「检测到 Antigravity 相关进程正在运行：Antigravity.exe、language_server.exe」；沙箱 `app.asar` 哈希未变（零写入） |
+| 3 沙箱安装（T-PAT-01/T-PERF-01） | 以 `main(argv, deps)` 注入空进程检测（沙箱测试专用，无 CLI 绕过开关）执行 `install` | 926 ms 完成，`status: patched`，`appVersion: 2.43.1`，`mode: minimal`，`backupSha256` 等于原始哈希；`patchedSha256` 修复后为 `591f8f2e26b6bf39f4419d761e06b2ac47670675303455acbf091f46bf36c8ca` |
+| 4 幂等与状态（T-PAT-02） | 再次 `install`；`status --json` | `already-patched`（零写入）；`status: patched`、`backupIntact: true` |
+| 5 缺陷发现与修复 | 首次隔离启动 CDP 检查 | 发现 `window.__agyI18nExperimentHook`/`__agyI18nDomHook` 未安装：Electron 默认 sandbox preload 不支持 `require("./agy-i18n-core.js")` 相对模块；已将主世界脚本以 JSON 字面量内联进 `preload.js` 装载片段，并在 `tests/runtime-contract.test.mjs` 增加「preload 内联且无相对 require」回归断言（27 用例通过） |
+| 6 CDP 回归（T-I18N-01/T-DOM-01～04） | 沙箱 `Antigravity.exe` 启动参数 `--remote-debugging-port=9333 --user-data-dir=<沙箱>/UserData`，并重定向 `USERPROFILE/HOME/APPDATA/LOCALAPPDATA` 到 `.tmp`；Node 脚本连接 `http://127.0.0.1:<cdp>/json/list` 中的 hub 页面 target，轮询 `Runtime.evaluate` | 两次修复后运行：`stableAtMs` 分别为 12,250 ms 与 8,548 ms；`document.documentElement.lang === "zh-CN"`；`chrome.i18n.getMessage("1116840515626027528") === "语言"`；页面文本为中文引导页「欢迎使用 Antigravity / 使用 Google 账号继续 / 使用企业 SSO / 遇到问题？请告诉我们」；`wsHook=true`、`domHook=true`；主世界未捕获异常 0 |
+| 7 DOM 翻译真实页面探针 | 在真实页面注入合成节点 `<button>Archive Workspace</button>`、`<input placeholder="System Settings" title="Open in Code Search">`、`<span data-agy-i18n-skip>Archive Workspace</span>`、`<span>  Render failed  </span>`、`<pre>Archive Workspace</pre>`，等待 500 ms | `归档工作区`；`placeholder=系统设置`、`title=在代码搜索中打开`；跳过标记保持 `Archive Workspace`；空白保留为 `"  渲染失败  "`；`pre` 内保持英文；全部符合预期 |
+| 8 截图核对 | CDP `Page.captureScreenshot` 保存到 `.tmp` 后人工查看（已随临时目录清理） | 画面为简体中文引导页（Logo、欢迎标题、Google/SSO 按钮、底部反馈链接），无乱码/白屏 |
+| 9 卸载还原（T-PAT-05） | 退出沙箱进程后执行 `uninstall` | `status: restored`，`uninstall-exit=0`，沙箱 `app.asar` SHA-256 恢复为 `8f9bc53c…7703d2`；`status` 为 `not-installed`，清单与备份已清理 |
+| 10 收尾核对 | 进程与真实目录哈希检查 | 沙箱进程 0 个；真实 Antigravity 进程仍 4 个；真实 `app.asar` / `Antigravity.exe` / `language_server.exe` 哈希与测试前完全一致；`.tmp/m4*` 已清理 |
+
+**发现与限制**：
+
+- **沙箱 profile 隔离教训**：仅重定向 `APPDATA`/`LOCALAPPDATA` 与 `--user-data-dir` 不足以隔离应用：其语言服务器以 `--app_data_dir antigravity` 读写了真实 `%USERPROFILE%\.gemini\antigravity`（首次沙箱尝试在真实 `.gemini` 产生 `daemon\hub_41520.json` 等文件；后续运行已同时重定向 `USERPROFILE`/`HOME`）。该残留文件清理待用户确认；沙箱验证规范已补充到 §4.1 与 `docs/install-deploy.md` §6.2。
+- 隔离全新 profile 下界面停留在引导/登录页（`/onboarding`），因此设置页语言切换、自动横幅交互（T-I18N-02/03/04）、已登录主界面与真实 `agy.locale` 持久化未在本次回归覆盖。
+- `full` 模式未实现，主进程菜单/对话框/托盘/辅助页面（T-MENU/T-SHELL）无法验收；`minimal` 模式下这些区域仍为英文，属于已知范围限制。
+- 首屏英文闪烁：仅测得隔离新 profile 下从启动到稳定中文的 8.5～12.3 秒，未做原版启动耗时对照，T-PERF-02 的性能增量未验证。
+- 运行中应用探测 `wsl.exe` 被本机安全策略阻止（应用日志报 `spawn EPERM`），属于测试环境限制，与本补丁无关。
 
 **已由 M1 PoC 实证的用例**（后续须转为可重复自动化或纳入手工验收记录）：
 
@@ -58,7 +86,7 @@
 
 - Windows 10/11 x64；基线 Antigravity `2.43.1`（Electron `44.9.1`）；
 - 独立沙箱目录（`.tmp/` 下），完整复制安装目录，禁止在真实 `%LOCALAPPDATA%\Programs\antigravity` 上执行写操作测试；
-- 沙箱使用独立用户数据目录/profile，避免污染真实登录态与会话（M1 沙箱因隔离数据、无登录缓存，启动到中文稳定耗时 8–17 秒，真实 profile 预计更快但需 M4 实测）；
+- 沙箱使用独立 profile，**必须同时重定向 `USERPROFILE`、`HOME`、`APPDATA`、`LOCALAPPDATA` 并传 `--user-data-dir`**，否则应用语言服务器会读写真实 `%USERPROFILE%\.gemini\antigravity`（M4 已踩坑，见 §2.1）；避免污染真实登录态与会话（隔离新 profile 无登录态，应用停在校验/引导页；M1 沙箱启动到中文稳定耗时 8–17 秒，M4 实测 8.5～12.3 秒）；
 - 记录真实安装目录关键文件（`app.asar` 等）的 SHA-256，测试结束复核未变化；
 - 测试完毕清理 `.tmp/`；需长期保留的证据摘要写入文档或断言。
 
@@ -92,33 +120,33 @@
 
 | 用例 | 校验内容 | 状态 |
 | --- | --- | --- |
-| T-LOC-01 | 键唯一且非空；必填字段（键、英文原文、中文译文、模块/位置、审校状态）齐全 | 待实现 |
-| T-LOC-02 | 译文非空；除白名单外译文不得与英文完全相同 | 待实现 |
-| T-LOC-03 | 占位符/变量集合（`{name}`、`{count}`、`$1`、`$NAME$` 等）与英文一致 | 待实现 |
-| T-LOC-04 | 无非法控制字符、无整句未翻译残留、HTML 标签/快捷键文本一致 | 待实现 |
-| T-LOC-05 | 覆盖官方词条的条目必须写明原因；术语与 `docs/glossary.md`/官方词条一致 | 待实现 |
+| T-LOC-01 | 键唯一且非空；必填字段（键、英文原文、中文译文、模块/位置、审校状态）齐全 | 已验证（`locale-validation.test.mjs`） |
+| T-LOC-02 | 译文非空；除白名单外译文不得与英文完全相同 | 已验证（`locale-validation.test.mjs`） |
+| T-LOC-03 | 占位符/变量集合（`{name}`、`{count}`、`$1`、`$NAME$` 等）与英文一致 | 已验证（`locale-validation.test.mjs`） |
+| T-LOC-04 | 无非法控制字符、无整句未翻译残留、HTML 标签/快捷键文本一致 | 已验证（`locale-validation.test.mjs`） |
+| T-LOC-05 | 覆盖官方词条的条目必须写明原因；术语与 `docs/glossary.md`/官方词条一致 | 已验证（`locale-validation.test.mjs`） |
 | T-LOC-06 | 官方 `zh-CN.json` 键变化检测：报告受影响的自定义覆盖项 | 待实现 |
 
 ### 6.2 补丁生命周期（L3）
 
 | 用例 | 场景与期望 | 状态 |
 | --- | --- | --- |
-| T-PAT-01 | 全新安装：备份生成、清单写入、补丁后哈希 `patchedSha256` 与清单一致、`package.json` 版本保持 2.43.1 | 已验证（PoC） |
-| T-PAT-02 | 幂等安装：再次安装返回 `already-patched`，文件与备份无变化 | 已验证（PoC） |
+| T-PAT-01 | 全新安装：备份生成、清单写入、补丁后哈希 `patchedSha256` 与清单一致、`package.json` 版本保持 2.43.1 | 已验证（PoC + 沙箱集成 + M4 真实 2.43.1 副本） |
+| T-PAT-02 | 幂等安装：再次安装返回 `already-patched`，文件与备份无变化 | 已验证（PoC + 沙箱集成 + M4） |
 | T-PAT-03 | 更新后重打：模拟 2.43.2 原版替换后安装，返回 `repatch-after-update`，备份刷新为新原版并重打成功 | 已验证（PoC） |
-| T-PAT-04 | 不兼容拒绝：3.0.0 或锚点缺失，返回 `incompatible`，原文件哈希不变（零写入），备份保留 | 已验证（PoC） |
-| T-PAT-05 | 卸载还原：还原后与备份逐字节一致（SHA-256 对齐） | 已验证（PoC） |
-| T-PAT-06 | 卸载保护：应用已更新替换（当前哈希 ≠ `patchedSha256`）时仅清理过期清单/备份，不覆盖新版文件 | 待实现 |
-| T-PAT-07 | 进程占用：Antigravity 运行中安装/卸载明确中止，不改文件、不强杀进程 | 待实现 |
+| T-PAT-04 | 不兼容拒绝：3.0.0 或锚点缺失，返回 `incompatible`，原文件哈希不变（零写入），备份保留 | 已验证（PoC + 沙箱集成退出码 10） |
+| T-PAT-05 | 卸载还原：还原后与备份逐字节一致（SHA-256 对齐） | 已验证（PoC + 沙箱集成 + M4 真实副本 restored） |
+| T-PAT-06 | 卸载保护：应用已更新替换（当前哈希 ≠ `patchedSha256`）时仅清理过期清单/备份，不覆盖新版文件 | 已验证（沙箱集成 `cli-lifecycle.test.mjs`） |
+| T-PAT-07 | 进程占用：Antigravity 运行中安装/卸载明确中止，不改文件、不强杀进程 | 已验证（M4：真实应用运行中沙箱安装退出码 11 且零写入） |
 | T-PAT-08 | 失败回滚：临时写入/重命名失败或备份哈希不符时自动回滚，无半补丁状态 | 待实现 |
-| T-PAT-09 | 配置键回滚：不误删用户原有 `app_storage.json` 键；仅回滚工具引入的键 | 待实现 |
+| T-PAT-09 | 配置键回滚：不误删用户原有 `app_storage.json` 键；仅回滚工具引入的键 | 待实现（`minimal` 模式不改配置键，`configKeysChanged: []`；`full` 模式配置改动待验） |
 
 ### 6.3 官方 zh-CN 启用（L4）
 
 | 用例 | 场景与期望 | 状态 |
 | --- | --- | --- |
-| T-I18N-01 | zh-CN 系统启动后 `html lang="zh-CN"`，主界面/设置页中文，`chrome.i18n.getMessage` 返回中文 | 已验证（PoC） |
-| T-I18N-02 | 设置 → 外观 → 语言（`appearance-language`）可见，显示简体中文并可切换 | 已验证（PoC） |
+| T-I18N-01 | zh-CN 系统启动后 `html lang="zh-CN"`，主界面/设置页中文，`chrome.i18n.getMessage` 返回中文 | 已验证（PoC + M4 真实页面，引导页中文；主界面/设置页见 PoC） |
+| T-I18N-02 | 设置 → 外观 → 语言（`appearance-language`）可见，显示简体中文并可切换 | 已验证（PoC；M4 仅验证注入 hooks 与引导页，隔离 profile 未登录未进入设置页） |
 | T-I18N-03 | 手动选 English 后界面恢复英文；选系统默认按系统语言解析；`agy.locale` 按预期写入/删除 | 待实现 |
 | T-I18N-04 | 自动切换横幅显示中文，关闭/还原行为正常，`agy.i18n.autoLocaleBannerDismissed` 生效 | 待实现（横幅已观察到，交互待验） |
 | T-I18N-05 | 仅注入 `enable-i18n`：不出现开发者设置页/环境信息等副作用 | 已验证（PoC 设计确认）；回归待执行 |
@@ -127,23 +155,25 @@
 
 | 用例 | 场景与期望 | 状态 |
 | --- | --- | --- |
-| T-MENU-01 | 菜单树回读：`File/Edit/View/Window` → `文件/编辑/视图/窗口`，所有可见子项中文 | 已验证（PoC） |
-| T-MENU-02 | role 型菜单项（quit/minimize/zoom/close/togglefullscreen 等）行为保留，accelerator 不变 | 待实现 |
-| T-MENU-03 | 异步追加项（如 WSL 菜单）完成后同样被翻译，无中英混杂残留 | 待实现 |
-| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 待实现 |
+| T-MENU-01 | 菜单树回读：`File/Edit/View/Window` → `文件/编辑/视图/窗口`，所有可见子项中文 | PoC 已验证；正式 `full` 模式尚未实现（待验） |
+| T-MENU-02 | role 型菜单项（quit/minimize/zoom/close/togglefullscreen 等）行为保留，accelerator 不变 | 待实现（`full` 模式） |
+| T-MENU-03 | 异步追加项（如 WSL 菜单）完成后同样被翻译，无中英混杂残留 | 待实现（`full` 模式） |
+| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 待实现（`full` 模式） |
 
 ### 6.5 渲染层 DOM 翻译层（L3/L4）
 
 | 用例 | 场景与期望 | 状态 |
 | --- | --- | --- |
-| T-DOM-01 | 文本节点替换：`Provide Feedback` → `提供反馈` | 已验证（PoC 合成节点） |
-| T-DOM-02 | 属性替换：`placeholder="Code Search"` → `代码搜索`；`title="System Settings"` → `系统设置`；`aria-label`/`alt` 同理 | 已验证（PoC，placeholder/title） |
-| T-DOM-03 | 首尾空白保留：`"  Not connected  "` → `"  未连接  "` | 已验证（PoC） |
-| T-DOM-04 | 跳过规则：`SCRIPT/STYLE/NOSCRIPT/TEXTAREA/CODE/PRE`、`contenteditable="true"`、`[data-agy-i18n-skip]` 不替换 | 已验证（PoC，跳过标记） |
-| T-DOM-05 | 动态渲染：React 后续渲染与提示条被 `MutationObserver` 覆盖；聊天区/输入区/代码块用户内容不被误译 | 待实现 |
+| T-DOM-01 | 文本节点替换：`Provide Feedback` → `提供反馈` | 已验证（PoC 合成节点；M4 真实页面 `Archive Workspace`→`归档工作区`；`tests/runtime-injection.test.mjs`） |
+| T-DOM-02 | 属性替换：`placeholder="Code Search"` → `代码搜索`；`title="System Settings"` → `系统设置`；`aria-label`/`alt` 同理 | 已验证（PoC + M4 真实页面 `placeholder/title` + 合成沙箱） |
+| T-DOM-03 | 首尾空白保留：`"  Not connected  "` → `"  未连接  "` | 已验证（PoC + M4 真实页面 `"  Render failed  "`） |
+| T-DOM-04 | 跳过规则：`SCRIPT/STYLE/NOSCRIPT/TEXTAREA/CODE/PRE`、`contenteditable="true"`、`[data-agy-i18n-skip]` 不替换 | 已验证（M4 真实页面 `data-agy-i18n-skip` 与 `<pre>` + 合成沙箱） |
+| T-DOM-05 | 动态渲染：React 后续渲染与提示条被 `MutationObserver` 覆盖；聊天区/输入区/代码块用户内容不被误译 | 部分：合成沙箱已验证 `MutationObserver`；真实页面动态内容与聊天区未专项验证 |
 | T-DOM-06 | 模板/插值句规则准确匹配，不出现误替换或残留占位符 | 待实现 |
 
-### 6.6 主进程壳与辅助页面（L5，M3/M4）
+### 6.6 主进程壳与辅助页面（L5，M4；依赖 `full` 模式，尚未实现）
+
+`minimal` 模式不改主进程壳，以下用例当前均为**未实现/待执行**；`full` 模式实现后逐项执行。
 
 | 用例 | 覆盖范围 | 状态 |
 | --- | --- | --- |
@@ -159,13 +189,13 @@
 
 | 用例 | 指标或期望 | 状态 |
 | --- | --- | --- |
-| T-PERF-01 | 补丁安装/卸载耗时 ≤30 秒（普通 SSD） | 待执行 |
-| T-PERF-02 | 相对原版启动时间增量 ≤1 秒；常驻内存增量可忽略；安装体积无显著增大（备份除外） | 待执行 |
+| T-PERF-01 | 补丁安装/卸载耗时 ≤30 秒（普通 SSD） | 已验证（沙箱安装 926 ms，卸载约 2 秒，远低于 30 秒） |
+| T-PERF-02 | 相对原版启动时间增量 ≤1 秒；常驻内存增量可忽略；安装体积无显著增大（备份除外） | 部分/未验证：隔离新 profile 启动到稳定中文 8.5～12.3 秒；未做原版对照，增量未测；asar 新增约 58 KB（内联脚本与模块） |
 | T-SAFE-01 | 注入脚本失效时应用仍以英文正常启动，无白屏/崩溃 | 待执行（故障注入） |
-| T-SAFE-02 | 注入不发起外部网络请求，不修改 Cookie/Token/认证数据 | 待执行 |
-| T-SAFE-03 | 工具日志不包含账号/Cookie/Token 等敏感信息 | 待执行 |
+| T-SAFE-02 | 注入不发起外部网络请求，不修改 Cookie/Token/认证数据 | 待执行（未抓包；代码仅处理本机回环 `127.0.0.1` WebSocket 帧） |
+| T-SAFE-03 | 工具日志不包含账号/Cookie/Token 等敏感信息 | 已验证（`tests/runtime-injection.test.mjs` 日志脱敏断言；工具日志仅记录状态与哈希） |
 | T-SAFE-04 | 词库请求失败回退官方 `en`，不白屏 | 待执行 |
-| T-SAFE-05 | 全流程无用户会话/项目数据改动 | 待执行 |
+| T-SAFE-05 | 全流程无用户会话/项目数据改动 | 部分：工具 `minimal` 模式不改用户数据且 M4 真实安装目录哈希未变；但首次沙箱因未隔离 `USERPROFILE` 导致沙箱应用在真实 `.gemini` 留下文件（见 §2.1），用户数据前后全量哈希对比未做 |
 
 ## 7. 验收标准（需求文档 §7.2）
 
