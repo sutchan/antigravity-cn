@@ -11,11 +11,11 @@
 | M0 需求基线 | 应用分析、需求定稿 | 已完成 |
 | M1 可行性验证（PoC） | 官方 zh-CN 启用路径、主进程中文菜单、更新重打流程、注入层词库增强 | 已完成（见 [docs/m1-feasibility.md](docs/m1-feasibility.md)） |
 | M2 词库建设 | 官方词条核对、渲染层缺口清单、主进程/模板词条提取、补充词库与术语定稿 | 已完成（见 [docs/m2-dictionary.md](docs/m2-dictionary.md)，词条 `ai-reviewed` 待人工终审） |
-| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI | 进行中：`patch/src/` 核心模块与 `patch/runtime/` 注入脚本已落地；CLI 入口、适配清单与 `tests/` 待补 |
+| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI | 进行中：`patch/src/` 核心模块、`patch/runtime/` 注入脚本与 `tests/` 基础骨架已落地；CLI 入口与适配清单待补 |
 | M4 回归与发布 | 全量验收回归、使用说明与免责声明定稿 | 规划中 |
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
-**当前仓库尚未形成可安装的补丁工具**（`patch/cli.mjs` 与 `tests/` 待补）。现有代码为 M3 基础模块与运行时注入脚本；当前门禁 `npm run validate` 通过，`npm run check` 因 `tests/` 未建立而失败。任务与接力流程见 [docs/TASKS.md](docs/TASKS.md) 与 [PROMPT.md](PROMPT.md)。
+**当前仓库尚未形成可安装的补丁工具**（`patch/cli.mjs` 与 `manifests/` 待补）。现有代码为 M3 基础模块、运行时注入脚本与测试骨架；全量门禁 `npm run check` 已通过（5 套件 / 16 用例）。任务与接力流程见 [docs/TASKS.md](docs/TASKS.md) 与 [PROMPT.md](PROMPT.md)。
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）
 - 支持平台：Windows 10/11 x64（macOS/Linux 预留架构，不在本期范围）
@@ -66,7 +66,8 @@ antigravity-cn/
 ├─ locales/zh-CN/               # M2 补充词库、术语表与白名单
 ├─ patch/src/                   # M3 补丁核心模块（asar、原子写入、清单、哈希等）
 ├─ patch/runtime/               # M3 运行时注入脚本与翻译核心
-├─ scripts/                     # 词库校验脚本
+├─ scripts/                     # 词库校验脚本与拆分后的校验模块
+├─ tests/                       # 词库、翻译核心与运行时契约测试
 └─ .tmp/                        # 本地临时/取证目录（已 gitignore，不入库）
 ```
 
@@ -75,7 +76,6 @@ antigravity-cn/
 ```text
 patch/cli.mjs  # 补丁器命令行入口（M3）
 manifests/     # 应用版本适配清单（M3）
-tests/         # 词条校验、补丁生命周期与回归测试（M3）
 ```
 
 ## 核心事实速查
