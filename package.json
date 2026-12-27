@@ -15,8 +15,10 @@
     "start": "node patch/cli.mjs",
     "validate": "node scripts/validate-locales.mjs",
     "check:version": "node scripts/check-version.mjs",
+    "check:boundaries": "node scripts/audit-boundaries.mjs",
+    "review:lexicon": "node scripts/review-lexicon.mjs",
     "build:patch": "node scripts/build-patch.mjs",
     "test": "node scripts/run-tests.mjs",
-    "check": "npm run validate && npm run check:version && npm test"
+    "check": "npm run validate && npm run check:version && npm run check:boundaries && npm test"
   }
 }

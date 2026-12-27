@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// patch/cli.mjs v1.1.0
+// patch/cli.mjs v1.2.0
 // antigravity-cn 补丁器命令行入口：install / uninstall / status / diagnose（支持 minimal/full）。
 // 默认指向本机真实安装目录；验证时须通过 --install-dir 与 --data-dir 指向沙箱副本。
 
@@ -41,7 +41,7 @@ const HELP = `agcn v${TOOL_VERSION} — Antigravity 简体中文补丁工具（�
   --data-dir <path>     覆盖补丁工具数据目录（默认 ${getDefaultDataDir()}）
   --baseline <path>     覆盖应用适配基线文件（默认 ${getDefaultBaselineFile()}）
   --mode <minimal|full> 安装模式（默认 minimal；full 含主进程壳层中文汉化）
-  --json                以 JSON 输出命令结果
+  --json                以 JSON 输出命令结果（错误时向 stderr 输出 JSON）
   -h, --help            显示帮助
   -v, --version         显示版本
 
@@ -128,11 +128,23 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
   return EXIT_CODES.OK;
 }
 
+// 统一错误描述与格式化：--json 时输出稳定 JSON（stderr），便于脚本解析退出码与原因
+export function describeError(err) {
+  if (err instanceof PatchError) return { exitCode: err.exitCode, message: err.message };
+  const detail = err && err.message ? err.message : String(err);
+  return { exitCode: EXIT_CODES.INTERNAL, message: `内部错误：${detail}` };
+}
+
+export function formatCliError(err, { json = false } = {}) {
+  const { exitCode, message } = describeError(err);
+  if (json) return JSON.stringify({ error: { exitCode, message } }, null, 2);
+  return `错误：${message}`;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
-    const code = err instanceof PatchError ? err.exitCode : EXIT_CODES.INTERNAL;
-    const message = err instanceof PatchError ? err.message : `内部错误：${err.message}`;
-    console.error(`错误：${message}`);
-    process.exitCode = code;
+    const json = process.argv.slice(2).includes("--json");
+    console.error(formatCliError(err, { json }));
+    process.exitCode = describeError(err).exitCode;
   });
 }

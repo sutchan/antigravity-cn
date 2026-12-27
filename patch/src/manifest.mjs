@@ -1,4 +1,4 @@
-// patch/src/manifest.mjs v1.0.0
+// patch/src/manifest.mjs v1.1.0
 // 补丁清单（manifest）读写与结构校验；清单固定存放于安装目录之外的工具数据目录。
 
 import fs from "node:fs";
@@ -30,21 +30,29 @@ export function validateManifest(manifest) {
   return manifest;
 }
 
-export function readManifest(manifestFile) {
+// 容错读取：清单缺失/损坏不抛异常，由调用方按 state 决定降级策略
+export function readManifestState(manifestFile) {
   let raw;
   try {
     raw = fs.readFileSync(manifestFile, "utf8");
   } catch (err) {
-    if (err && err.code === "ENOENT") return null;
-    throw verifyFailed("无法读取补丁清单");
+    if (err && err.code === "ENOENT") return { state: "missing", manifest: null, error: null };
+    return { state: "invalid", manifest: null, error: "无法读取补丁清单" };
   }
-  let parsed;
   try {
-    parsed = JSON.parse(raw);
-  } catch {
-    throw verifyFailed("补丁清单不是有效 JSON");
+    const parsed = JSON.parse(raw);
+    return { state: "ok", manifest: validateManifest(parsed), error: null };
+  } catch (err) {
+    const message = err && String(err.message || "").startsWith("补丁清单") ? err.message : "补丁清单不是有效 JSON 或结构无效";
+    return { state: "invalid", manifest: null, error: message };
   }
-  return validateManifest(parsed);
+}
+
+export function readManifest(manifestFile) {
+  const result = readManifestState(manifestFile);
+  if (result.state === "ok") return result.manifest;
+  if (result.state === "missing") return null;
+  throw verifyFailed(result.error);
 }
 
 export function writeManifestAtomic(manifestFile, manifest) {

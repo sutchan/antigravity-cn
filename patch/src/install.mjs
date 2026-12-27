@@ -1,4 +1,4 @@
-// patch/src/install.mjs v1.2.1
+// patch/src/install.mjs v1.3.0
 // 安装/重打编排：版本与哈希校验、备份、原子写入、失败回滚与清单更新（支持 minimal/full）。
 // 任何校验失败都必须零写入，不触碰真实安装目录外的用户数据。
 
@@ -9,7 +9,7 @@ import { assertVersionSupported, matchesBaselineAsar } from "./baseline.mjs";
 import { incompatible, usageError, verifyFailed } from "./errors.mjs";
 import { sha256Buffer, sha256File } from "./hash.mjs";
 import { buildPatchedAsar } from "./inject-build.mjs";
-import { buildManifest, readManifest, writeManifestAtomic } from "./manifest.mjs";
+import { buildManifest, readManifestState, writeManifestAtomic } from "./manifest.mjs";
 import { assertAppNotRunning } from "./process-check.mjs";
 
 const MINIMAL_FILES = ["dist/preload.js", "dist/agy-i18n-translator.js", "dist/agy-i18n-core.js"];
@@ -60,18 +60,30 @@ function assertAnchor(asarBuffer, parsed, baseline, mode) {
   }
 }
 
-function writeWithRollback({ installPaths, dataPaths, atomicWrite, removeIfExists }, asarBuffer, patchedBuffer, manifest, oldBackup, oldManifest, logger) {
-  const rollback = () => {
+function rollbackStepsFor({ installPaths, dataPaths, atomicWrite, removeIfExists }, asarBuffer, oldBackup, oldManifest) {
+  // 每个回滚步骤独立执行：前一步失败不阻断后续步骤，失败明细由调用方返回
+  return [
+    ["backup", () => (oldBackup === null ? removeIfExists(dataPaths.backupFile) : atomicWrite(dataPaths.backupFile, oldBackup))],
+    ["asar", () => atomicWrite(installPaths.asarPath, asarBuffer)],
+    ["manifest", () => (oldManifest === null ? removeIfExists(dataPaths.manifestFile) : atomicWrite(dataPaths.manifestFile, oldManifest))],
+  ];
+}
+
+function runRollback(steps, logger) {
+  const failures = [];
+  for (const [name, run] of steps) {
     try {
-      if (oldBackup === null) removeIfExists(dataPaths.backupFile);
-      else atomicWrite(dataPaths.backupFile, oldBackup);
-      atomicWrite(installPaths.asarPath, asarBuffer);
-      if (oldManifest === null) removeIfExists(dataPaths.manifestFile);
-      else atomicWrite(dataPaths.manifestFile, oldManifest);
+      run();
     } catch (err) {
-      logger.error("rollback", "回滚写入失败，请检查备份与权限", { error: err.message });
+      failures.push({ step: name, error: err.message });
+      logger.error("rollback", `回滚步骤失败：${name}`, { step: name, error: err.message });
     }
-  };
+  }
+  return failures;
+}
+
+function writeWithRollback({ installPaths, dataPaths, atomicWrite, removeIfExists }, asarBuffer, patchedBuffer, manifest, oldBackup, oldManifest, logger) {
+  const steps = rollbackStepsFor({ installPaths, dataPaths, atomicWrite, removeIfExists }, asarBuffer, oldBackup, oldManifest);
   try {
     atomicWrite(dataPaths.backupFile, asarBuffer);
     const backupHash = sha256File(dataPaths.backupFile);
@@ -83,7 +95,8 @@ function writeWithRollback({ installPaths, dataPaths, atomicWrite, removeIfExist
     writeManifestAtomic(dataPaths.manifestFile, finalManifest);
     return finalManifest;
   } catch (err) {
-    rollback();
+    const failures = runRollback(steps, logger);
+    if (failures.length) logger.error("rollback", "回滚步骤存在失败，请检查备份与权限", { failures });
     throw err;
   }
 }
@@ -92,7 +105,12 @@ export function runInstall({ installPaths, dataPaths, baseline, options, toolVer
   const checkRunning = deps.assertAppNotRunning || assertAppNotRunning;
   const mode = options.mode || "minimal";
   const currentHash = sha256File(installPaths.asarPath);
-  const oldManifest = readManifest(dataPaths.manifestFile);
+  const manifestState = readManifestState(dataPaths.manifestFile);
+  const oldManifest = manifestState.manifest;
+  if (manifestState.state === "invalid") {
+    // 清单损坏时降级为未安装处理：asar 为基线版本则直接重建清单，否则在下方哈希校验拒绝
+    logger.warn("install", "补丁清单损坏，按未安装处理", { error: manifestState.error });
+  }
   if (oldManifest && oldManifest.patchedSha256 === currentHash) {
     if (oldManifest.mode !== mode) {
       throw usageError(`当前已安装 ${oldManifest.mode} 模式补丁，请先卸载后再以 --mode ${mode} 安装，未做任何写入`);
@@ -117,6 +135,9 @@ export function runInstall({ installPaths, dataPaths, baseline, options, toolVer
 
   const repatch = Boolean(oldManifest);
   if (!repatch && !matchesBaselineAsar(baseline, currentHash)) {
+    if (manifestState.state === "invalid") {
+      throw verifyFailed("补丁清单损坏且 app.asar 与适配基线不一致，无法自动恢复，未做任何写入", { sha256: currentHash });
+    }
     throw incompatible("app.asar 哈希与适配基线不一致，未做任何写入", { sha256: currentHash });
   }
   checkRunning();

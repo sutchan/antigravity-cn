@@ -1,4 +1,4 @@
-// patch/src/asar.mjs v1.0.0
+// patch/src/asar.mjs v1.1.0
 // 纯 Node 的 Electron asar 读写：解析头部、按需读取条目、替换/追加文件后重打包。
 // 仅重写 packed 条目偏移；unpacked 条目保持外部文件不变。
 
@@ -72,6 +72,19 @@ export function listFiles(header) {
   return out;
 }
 
+// 条目偏移/尺寸统一校验：readEntry 与重打包读取原条目共用，避免越界静默截断
+function entryRange(parsed, entry, relPath, bufferLength) {
+  const offset = Number(entry.offset);
+  const size = Number(entry.size);
+  const start = parsed.filesOffset + offset;
+  const end = start + size;
+  const valid = Number.isSafeInteger(offset) && Number.isSafeInteger(size) && offset >= 0 && size >= 0 && Number.isSafeInteger(start) && Number.isSafeInteger(end) && start >= parsed.filesOffset && end <= bufferLength;
+  if (!valid) {
+    throw verifyFailed(`app.asar 条目偏移越界：${relPath}`);
+  }
+  return { start, end };
+}
+
 export function readEntry(buffer, parsed, relPath) {
   const entry = getEntry(parsed.header, relPath);
   if (!entry || entry.files) {
@@ -80,11 +93,7 @@ export function readEntry(buffer, parsed, relPath) {
   if (entry.unpacked) {
     throw verifyFailed(`不支持直接读取 unpacked 文件：${relPath}`);
   }
-  const start = parsed.filesOffset + Number(entry.offset);
-  const end = start + Number(entry.size);
-  if (!Number.isFinite(start) || !Number.isFinite(end) || start < parsed.filesOffset || end > buffer.length) {
-    throw verifyFailed(`app.asar 条目偏移越界：${relPath}`);
-  }
+  const { start, end } = entryRange(parsed, entry, relPath, buffer.length);
   return buffer.subarray(start, end);
 }
 
@@ -154,8 +163,8 @@ export function patchAsarBuffer(originalBuffer, originalParsed, changes = {}) {
       data = newData.get(rel);
     } else {
       const orig = byPath.get(rel);
-      const start = originalParsed.filesOffset + Number(orig.offset);
-      data = originalBuffer.subarray(start, start + Number(orig.size));
+      const { start, end } = entryRange(originalParsed, orig, rel, originalBuffer.length);
+      data = originalBuffer.subarray(start, end);
     }
     outEntry.offset = typeof outEntry.offset === "number" ? offset : String(offset);
     outEntry.size = data.length;

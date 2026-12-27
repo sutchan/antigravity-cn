@@ -172,7 +172,8 @@ describe('注入脚本无风险沙箱验证', () => {
     logger.info('install', 'token=abc\r\n\t shattered', { sha256: 'deadbeef' });
     assert.equal(lines.length, 1);
     assert.doesNotMatch(lines[0], /[\r\n\t]/);
-    assert.match(lines[0], /token=abc/);
+    assert.doesNotMatch(lines[0], /token=abc/);
+    assert.match(lines[0], /token=\[redacted\]/);
     assert.match(lines[0], /"sha256":"deadbeef"/);
     assert.doesNotThrow(() => createNullLogger().error('x', 'y'));
   });

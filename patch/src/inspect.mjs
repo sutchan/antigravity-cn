@@ -1,4 +1,4 @@
-// patch/src/inspect.mjs v1.1.0
+// patch/src/inspect.mjs v1.2.0
 // 只读状态查询与诊断：不修改安装目录、备份与清单，输出经脱敏的路径/哈希/版本信息。
 
 import fs from "node:fs";
@@ -6,7 +6,7 @@ import { parseAsar, readEntry } from "./asar.mjs";
 import { readFileIfExists } from "./atomic.mjs";
 import { loadBaseline } from "./baseline.mjs";
 import { sha256Buffer, sha256File, shortHash } from "./hash.mjs";
-import { readManifest } from "./manifest.mjs";
+import { readManifestState } from "./manifest.mjs";
 import { listRunningAppProcesses } from "./process-check.mjs";
 
 function exists(file) {
@@ -18,13 +18,15 @@ function exists(file) {
 }
 
 export function runStatus({ installPaths, dataPaths }) {
-  const manifest = readManifest(dataPaths.manifestFile);
+  const manifestState = readManifestState(dataPaths.manifestFile);
+  const manifest = manifestState.manifest;
   const asarExists = exists(installPaths.asarPath);
   const currentSha256 = asarExists ? sha256File(installPaths.asarPath) : null;
   const backup = readFileIfExists(dataPaths.backupFile);
   const backupSha256 = backup ? sha256Buffer(backup) : null;
   let status = "not-installed";
-  if (manifest && currentSha256 === manifest.patchedSha256) status = "patched";
+  if (manifestState.state === "invalid") status = "manifest-invalid";
+  else if (manifest && currentSha256 === manifest.patchedSha256) status = "patched";
   else if (manifest) status = "cleanup-only";
   return {
     status,
@@ -37,6 +39,7 @@ export function runStatus({ installPaths, dataPaths }) {
     patchedSha256: manifest?.patchedSha256 ?? null,
     backupIntact: Boolean(manifest && backupSha256 === manifest.backupSha256),
     patchedAt: manifest?.patchedAt ?? null,
+    manifestError: manifestState.error ?? null,
   };
 }
 

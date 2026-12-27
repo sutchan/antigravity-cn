@@ -1,15 +1,44 @@
-// patch/src/logger.mjs v1.0.0
-// 操作日志：写入工具数据目录的 logs/patch.log，仅记录动作/状态/哈希/版本，不含账号与凭据。
+// patch/src/logger.mjs v1.1.0
+// 操作日志：写入工具数据目录的 logs/patch.log，仅记录动作/状态/哈希/版本。
+// 脱敏：去除控制字符，屏蔽常见凭据模式，替换用户目录/用户名为占位符，不记录账号与凭据原文。
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function redactSecrets(text) {
+  return text
+    .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 [redacted]")
+    .replace(/\b(token|password|passwd|secret|api[_-]?key|authorization|cookie)\s*([=:])\s*(?!Bearer\b|Basic\b)([^\s,;&]+)/gi, "$1$2[redacted]")
+    .replace(/([?&](?:token|key|secret|password|sig)=)[^&\s]+/gi, "$1[redacted]");
+}
+
+function redactPaths(text) {
+  let out = text;
+  const home = os.homedir();
+  if (home) {
+    const variants = new Set([home, home.replace(/\\/g, "/")]);
+    for (const variant of variants) {
+      out = out.replace(new RegExp(escapeRegExp(variant), "gi"), "%USERPROFILE%");
+    }
+  }
+  // 兜底：即使日志来自其他机器/其他用户目录，也屏蔽用户名段
+  out = out.replace(/([A-Za-z]:[\\/]Users[\\/])[^\\/\s"'<>|]+/gi, "$1%USER%");
+  out = out.replace(/([\\/](?:home|Users)[\\/])[^\\/\s"'<>|]+/g, "$1%USER%");
+  return out;
+}
+
 function sanitizeText(value, maxLen = 400) {
-  const text = String(value ?? "")
+  const cleaned = String(value ?? "")
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/[\r\n]+/g, " ")
     .trim();
-  return text.length > maxLen ? `${text.slice(0, maxLen)}…` : text;
+  const redacted = redactPaths(redactSecrets(cleaned));
+  return redacted.length > maxLen ? `${redacted.slice(0, maxLen)}…` : redacted;
 }
 
 function sanitizeMeta(meta) {

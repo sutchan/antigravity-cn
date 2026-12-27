@@ -2,9 +2,33 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前正式版本为 `1.0.2`（2026-12-26 发布，标签 `v1.0.2`；`1.0.1` 为构建与发布工作流版本，`1.0.0` 为首个正式版，`0.9.0` 为未对外发布 Release 的预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前正式版本为 `1.0.3`（2026-12-26 发布，标签 `v1.0.3`；`1.0.2` 为高危运行时缺陷修复版本，`1.0.1` 为构建与发布工作流版本，`1.0.0` 为首个正式版，`0.9.0` 为未对外发布 Release 的预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
+
+## [1.0.3] - 2026-12-26
+
+### Added
+
+- 新增加固回归测试：`tests/core-hardening.test.mjs`（asar 越界校验复用、原子写入 `randomBytes`/`wx`/父目录 fsync、日志路径与凭据脱敏）、`tests/cli-hardening.test.mjs`（卸载 `already-original`/`app-updated`/未知哈希区分、清单损坏降级与重建、`--json` 错误输出）、`tests/cli-rollback-resilience.test.mjs`（回滚步骤失败隔离与日志记录）。
+- 词库人工终审工具 `scripts/review-lexicon.mjs`（`npm run review:lexicon`）：按 `--kind/--module/--status/--sample/--seed` 生成可复现抽样的 en/zh 对照表（Markdown/JSON）与审校进度清单，`--out` 可写出文件，服务 T-M2-01。
+- M4 边界静态审计 `scripts/audit-boundaries.mjs`（`npm run check:boundaries`）：核对 8 类系统 UI 词库覆盖（对话框/托盘通知/SSH/远程/设备授权/WSL/辅助页/设置语言）与 13 项主进程注入符号存在性，输出 JSON/文本报告；仅静态检查，不替代真实桌面交互验收；已纳入 `npm run check` 与 CI。
+
+### Fixed
+
+- `patch/src/asar.mjs` v1.1.0：抽出 `entryRange` 统一校验条目偏移/尺寸（整数、非负、不越界），`readEntry` 与 `patchAsarBuffer` 读取未替换原条目共用，避免重打包时越界偏移被 `subarray` 静默截断。
+- `patch/src/atomic.mjs` v1.1.0：临时文件名改用 `crypto.randomBytes(8)`，`openSync(..., "wx")` 独占创建，重命名后尽力 fsync 父目录（不支持目录 fsync 的平台忽略）。
+- `patch/src/install.mjs` v1.3.0：回滚拆分为 backup/asar/manifest 三个独立步骤，任一步失败不阻断后续步骤并记录失败明细；清单 JSON 损坏时降级为未安装处理（基线 `app.asar` 可重建清单，损坏清单且非基线时以退出码 12 拒绝并零写入）。
+- `patch/src/manifest.mjs` v1.1.0 新增 `readManifestState`（`ok`/`missing`/`invalid`）；`patch/src/inspect.mjs` v1.2.0 在清单损坏时返回 `status: "manifest-invalid"` 与 `manifestError` 而不崩溃。
+- `patch/src/uninstall.mjs` v1.1.0：哈希与 `patchedSha256` 不一致时区分三种情况——已是原版哈希（`cleanup-only`，`reason: already-original`）、检测到应用版本变化（`cleanup-only`，`reason: app-updated`）、同版本未知改动（保留备份与清单并以退出码 12 拒绝）；清单损坏时拒绝卸载并保留现场。
+- `patch/src/logger.mjs` v1.1.0：日志脱敏扩展至 `Bearer`/`Basic` 凭据、`token/password/secret/api_key/authorization/cookie` 字段值、URL 查询敏感参数与用户目录路径（`C:\Users\<name>`、`/home/<name>`、`/Users/<name>` 统一替换为 `%USER%`/`%USERPROFILE%`）。
+- `patch/cli.mjs` v1.2.0：`--json` 模式下错误以 JSON（`{ error: { exitCode, message } }`）输出到 stderr；导出 `describeError`/`formatCliError` 供测试复用；`--help` 注明错误 JSON 行为。
+
+### Changed
+
+- 版本升级至 `1.0.3`：`VERSION`、`package.json` 与版本一致性检查覆盖位置同步；测试计数全仓更新为 **24 套件 / 71 用例**。
+- `npm run check` 调整为 `validate → check:version → check:boundaries → test`；`npm run check` 与 CI 增加 M4 边界静态审计门禁。
+- `tests/runtime-injection.test.mjs` 日志脱敏用例同步更新：`token=abc` 期望替换为 `token=[redacted]`。
 
 ## [1.0.2] - 2026-12-26
 
