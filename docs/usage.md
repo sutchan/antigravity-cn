@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/usage.md` |
-| 版本 | v1.5 |
+| 版本 | v1.6 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（`minimal` 与 `full` 模式已可用并经真实应用隔离回归；1.0.2 正式版已发布） |
+| 状态 | 现行（`minimal` 与 `full` 模式已可用并经真实应用隔离回归；1.0.3 正式版已发布） |
 | 关联文档 | `docs/install-deploy.md`、`docs/faq.md`、`docs/glossary.md`、`docs/requirements.md` |
 
-> **当前状态提示**：项目版本 `1.0.2`（2026-12-26；`1.0.1` 构建/发布工作流与 `1.0.0` 首个正式版均已发布 GitHub Release）。补丁工具以 Node.js ESM CLI 形态提供（`patch/cli.mjs`），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式。`minimal` 与 `full` 均已通过真实应用隔离沙箱回归与 asar 副本生命周期验证（`docs/testing.md` §2.1～§2.3）；未逐项验证的手工边界见该文 §2.3 与 §6。
+> **当前状态提示**：项目版本 `1.0.3`（2026-12-26；`1.0.2` 高危运行时修复、`1.0.1` 构建/发布工作流与 `1.0.0` 首个正式版均已发布 GitHub Release）。补丁工具以 Node.js ESM CLI 形态提供（`patch/cli.mjs`），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式。`minimal` 与 `full` 均已通过真实应用隔离沙箱回归与 asar 副本生命周期验证（`docs/testing.md` §2.1～§2.3）；未逐项验证的手工边界见该文 §2.3 与 §6。
 
 ## 1. 适用对象
 
@@ -139,14 +139,14 @@ node patch/cli.mjs status [--json]     # 只读查看安装状态、当前哈希
 node patch/cli.mjs diagnose [--json]   # 只读输出环境、路径、基线、检测版本、锚点、运行中进程与状态
 ```
 
-`diagnose` 输出包含：工具版本、平台、安装目录/数据目录/备份/清单/日志/基线路径、基线是否存在、基线信息、检测到的应用版本、锚点是否正常、运行中进程列表、当前状态与哈希摘要。`--version` 查看工具版本（当前 `1.0.2`），`--help` 查看全部选项与退出码。
+`diagnose` 输出包含：工具版本、平台、安装目录/数据目录/备份/清单/日志/基线路径、基线是否存在、基线信息、检测到的应用版本、锚点是否正常、运行中进程列表、当前状态与哈希摘要。`--version` 查看工具版本（当前 `1.0.3`），`--help` 查看全部选项与退出码。
 
-工具日志位于 `<data-dir>/logs/patch.log`（默认 `%LOCALAPPDATA%\antigravity-cn\logs\patch.log`），不写入应用日志目录；日志仅记录操作与哈希，不记录账号、Cookie、Token。
+`status` 可能返回 `not-installed`、`patched`、`cleanup-only` 或 `manifest-invalid`（清单损坏时附带 `manifestError`，不崩溃）；`--json` 模式下错误以 `{ "error": { "exitCode", "message" } }` JSON 输出到 stderr。卸载时若 `app.asar` 哈希与补丁记录不一致，会区分 `cleanup-only` 的 `already-original`（已是原版）/`app-updated`（版本变化）原因，同版本未知改动则保留备份与清单并以退出码 12 拒绝。工具日志位于 `<data-dir>/logs/patch.log`（默认 `%LOCALAPPDATA%\antigravity-cn\logs\patch.log`），不写入应用日志目录；日志仅记录操作与哈希，不记录账号、Cookie、Token，并对凭据字段与用户目录路径做脱敏（Bearer/Token/密码值替换为 `[redacted]`，用户目录替换为 `%USER%` 占位符）。
 
 ### 5.2 反馈问题时请提供
 
 - Antigravity 版本（当前仅支持 `2.43.1`）与 Windows 版本；
-- 补丁工具版本（`node patch/cli.mjs --version`）与安装模式（当前仅 `minimal`）；
+- 补丁工具版本（`node patch/cli.mjs --version`）与安装模式（`minimal` 或 `full`）；
 - `node patch/cli.mjs diagnose --json` 的脱敏输出或日志片段；
 - 问题现象、复现步骤、期望与实际结果，必要时附截图（隐私信息打码）。
 
