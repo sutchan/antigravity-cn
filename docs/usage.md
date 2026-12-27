@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/usage.md` |
-| 版本 | v1.3 |
+| 版本 | v1.4 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（`minimal` 与 `full` 模式已可用并经真实应用隔离回归；1.0.0 正式版已发布） |
+| 状态 | 现行（`minimal` 与 `full` 模式已可用并经真实应用隔离回归；1.0.1 正式版已发布） |
 | 关联文档 | `docs/install-deploy.md`、`docs/faq.md`、`docs/glossary.md`、`docs/requirements.md` |
 
-> **当前状态提示**：项目版本 `1.0.0`（2026-12-26 首个正式版，已发布 GitHub Release）。补丁工具以 Node.js ESM CLI 形态提供（`patch/cli.mjs`），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式。`minimal` 与 `full` 均已通过真实应用隔离沙箱回归与 asar 副本生命周期验证（`docs/testing.md` §2.1～§2.3）；未逐项验证的手工边界见该文 §2.3 与 §6。
+> **当前状态提示**：项目版本 `1.0.1`（2026-12-26；`1.0.0` 为首个正式版，已发布 GitHub Release）。补丁工具以 Node.js ESM CLI 形态提供（`patch/cli.mjs`），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式。`minimal` 与 `full` 均已通过真实应用隔离沙箱回归与 asar 副本生命周期验证（`docs/testing.md` §2.1～§2.3）；未逐项验证的手工边界见该文 §2.3 与 §6。
 
 ## 1. 适用对象
 

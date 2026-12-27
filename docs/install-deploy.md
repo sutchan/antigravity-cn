@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/install-deploy.md` |
-| 版本 | v1.5 |
+| 版本 | v1.6 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（`minimal` 与 `full` 模式可用并经真实应用隔离回归；1.0.0 正式版已发布） |
+| 状态 | 现行（`minimal` 与 `full` 模式可用并经真实应用隔离回归；1.0.1 正式版已发布） |
 | 关联文档 | `docs/requirements.md`（FR-09/FR-10）、`docs/architecture.md`、`docs/usage.md`、`docs/faq.md`、`docs/testing.md` |
 
-> **当前状态**：项目版本 `1.0.0`（2026-12-26 首个正式版本，已发布 GitHub Release 与标签 `v1.0.0`）。仓库以 Node.js ESM 源码形式提供命令行工具 `patch/cli.mjs`，需本机 Node.js ≥20，当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用，并通过真实应用隔离沙箱回归、合成测试与真实 asar 副本生命周期验证（详见 `docs/testing.md` §2.1～§2.4）。
+> **当前状态**：项目版本 `1.0.1`（2026-12-26；`1.0.0` 为首个正式版本，已发布 GitHub Release 与标签 `v1.0.0`）。仓库以 Node.js ESM 源码形式提供命令行工具 `patch/cli.mjs`，需本机 Node.js ≥20，当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用，并通过真实应用隔离沙箱回归、合成测试与真实 asar 副本生命周期验证（详见 `docs/testing.md` §2.1～§2.4）。
 
 ## 1. 适用范围与部署模型
 
@@ -45,7 +45,7 @@
 
 ```bash
 node patch/cli.mjs --help          # 查看帮助
-node patch/cli.mjs --version       # 查看工具版本（1.0.0）
+node patch/cli.mjs --version       # 查看工具版本（1.0.1）
 node patch/cli.mjs diagnose        # 只读诊断：环境、路径、基线、版本、锚点、运行中进程
 node patch/cli.mjs install         # 检测、备份并安装补丁
 node patch/cli.mjs status          # 只读查询安装状态与哈希
@@ -84,7 +84,7 @@ $ node patch/cli.mjs install --install-dir <沙箱> --data-dir <沙箱数据目�
   "appVersion": "2.43.1",
   "manifest": {
     "schema": 1,
-    "toolVersion": "1.0.0",
+    "toolVersion": "1.0.1",
     "mode": "minimal",
     "appVersion": "2.43.1",
     "originalSha256": "8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2",
@@ -188,19 +188,21 @@ node patch/cli.mjs --help
 - 词库与基线：`locales/zh-CN/`、`manifests/baseline-2.43.1.json`；
 - 运行时注入：`patch/runtime/`（`renderer.js` 入口、`renderer-flags.js`、`renderer-dom.js`、`agy-i18n-core.js`、`translator.js`，以及 `full` 模式主进程壳层 `agy-i18n-main.js`/`main-menu.js`/`main-shell.js`；`patch/src/main-literals.mjs` 负责主进程定点字面量替换）。
 
-## 7. 发布流程（1.0.0 正式版口径）
+## 7. 发布流程（1.0.1 正式版口径）
 
-1. **版本号**：`VERSION` 与 `package.json` 为 `1.0.0`（2026-12-26 首个正式版本；已打标签 `v1.0.0` 并发布 GitHub Release）。
-2. **变更记录**：发布前在 `CHANGELOG.md` 将 `[Unreleased]` 内容归档为对应版本小节（`1.0.0` 已于 2026-12-26 归档为 `[1.0.0]`）。
+1. **版本号**：`VERSION` 与 `package.json` 为 `1.0.1`（2026-12-26；`1.0.0` 为首个正式版本，标签 `v1.0.0` 与发布说明见 GitHub Releases）。
+2. **变更记录**：发布前在 `CHANGELOG.md` 将 `[Unreleased]` 内容归档为对应版本小节（`1.0.1` 已于 2026-12-26 归档为 `[1.0.1]`）。
 3. **发布前门禁**：
    - `npm run check` 全绿（当前 14 套件 / 48 用例，含 `check:version`）；
+   - `npm run build:patch` 全绿（`minimal`/`full` 合成夹具构建校验 + CLI 生命周期验证，输出 `dist/build-report.json` 与源码 zip）；
    - 补丁生命周期全量回归通过（安装/幂等/更新重打/不兼容拒绝/逐字节还原/进程占用中止/cleanup-only）；
    - 真实应用隔离沙箱回归通过并记录证据（`minimal` §2.1、`full` §2.3，asar 副本生命周期 §2.2）；
    - 文档同步更新（本文、`docs/usage.md`、`docs/faq.md` 等）。
-4. **发布物**：仓库源码 / GitHub Release 压缩包（不含 Antigravity 官方文件、不含官方 zh-CN 词条）、发布说明与免责声明。
-5. **许可与渠道（已定稿）**：代码与自译补充词库采用 **MIT** 许可（见根目录 `LICENSE`）；仅通过 **GitHub 仓库/Release** 分发，不发布 npm 公共包。
-6. **支持政策（已定稿）**：仅支持 **Windows 10/11 x64 + Antigravity 2.43.1**；其他版本由工具拒绝并等待适配。
-7. **分发声明**：必须包含「与 Google 无关、不提供破解、仅本地展示层汉化、遵守 Google 条款、不包含官方词条与程序文件」的免责说明。
+4. **自动化**：`.github/workflows/ci.yml` 在 push/PR 时执行门禁与构建验证并上传产物；推送 `v<VERSION>` 标签后 `.github/workflows/release.yml` 校验标签与 `VERSION` 一致，自动创建/更新 Release 并上传 `dist/antigravity-cn-v<版本>-source.zip` 与 `dist/build-report.json`。
+5. **发布物**：仓库源码 / GitHub Release 源码压缩包与构建报告（不含 Antigravity 官方文件、不含官方 zh-CN 词条）、发布说明与免责声明。
+6. **许可与渠道（已定稿）**：代码与自译补充词库采用 **MIT** 许可（见根目录 `LICENSE`）；仅通过 **GitHub 仓库/Release** 分发，不发布 npm 公共包。
+7. **支持政策（已定稿）**：仅支持 **Windows 10/11 x64 + Antigravity 2.43.1**；其他版本由工具拒绝并等待适配。
+8. **分发声明**：必须包含「与 Google 无关、不提供破解、仅本地展示层汉化、遵守 Google 条款、不包含官方词条与程序文件」的免责说明。
 
 ## 8. 升级与回滚策略
 

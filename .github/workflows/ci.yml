@@ -32,3 +32,16 @@ jobs:
 
       - name: 核对 CLI 版本
         run: node patch/cli.mjs --version
+
+      - name: 补丁构建验证（minimal/full 合成夹具 + 生命周期）
+        run: npm run build:patch
+
+      - name: 上传构建产物与报告
+        uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-cn-build-${{ github.run_id }}
+          path: |
+            dist/antigravity-cn-v*-source.zip
+            dist/build-report.json
+          if-no-files-found: error
+          retention-days: 14

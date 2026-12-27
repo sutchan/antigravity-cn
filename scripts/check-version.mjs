@@ -1,4 +1,4 @@
-// scripts/check-version.mjs v1.0.0
+// scripts/check-version.mjs v1.0.1
 // 版本单一来源一致性检查：VERSION 与 package.json 为基准，核对 README 徽章、CHANGELOG 版本小节与关键文档版本口径。
 
 import fs from "node:fs";
@@ -35,6 +35,13 @@ expect(usage.includes(`（当前 \`${version}\`）`), `docs/usage.md --version �
 
 const architecture = read("docs/architecture.md");
 expect(architecture.includes(`"toolVersion": "${version}"`), `docs/architecture.md 清单示例 toolVersion 未同步 ${version}`);
+
+const ci = read(".github/workflows/ci.yml");
+expect(ci.includes("npm run build:patch"), "CI 缺少补丁构建门禁 build:patch");
+expect(ci.includes("actions/upload-artifact@v4"), "CI 缺少构建产物上传步骤");
+
+const release = read(".github/workflows/release.yml");
+expect(release.includes("softprops/action-gh-release@v2"), "标签发布工作流缺少 Release 资产上传步骤");
 
 if (failures.length > 0) {
   for (const message of failures) console.error(`版本一致性失败：${message}`);

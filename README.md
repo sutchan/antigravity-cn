@@ -1,6 +1,6 @@
 # Antigravity 简体中文汉化（antigravity-cn）
 
-[![Version](https://img.shields.io/badge/version-1.0.0-brightgreen.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-1.0.1-brightgreen.svg)](VERSION)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue.svg)](docs/install-deploy.md)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.43.1-blueviolet.svg)](manifests/baseline-2.43.1.json)
@@ -45,13 +45,14 @@ node patch/cli.mjs install         # 安装（默认 minimal 模式；加 --mode
 node patch/cli.mjs status          # 查看安装状态与备份完整性
 node patch/cli.mjs uninstall       # 校验备份并逐字节还原
 npm run check                      # 词库校验 + 版本一致性检查 + 全部自动化测试（14 套件 / 48 用例）
+npm run build:patch                # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
 ```
 
 - 自定义安装/数据目录：`--install-dir <路径>`、`--data-dir <路径>`（默认数据目录 `%LOCALAPPDATA%\antigravity-cn\`）。
 - 机器可读输出：普通命令加 `--json`；退出码 `0/1/2/10/11/12/13/14` 含义见 [`docs/install-deploy.md`](docs/install-deploy.md)。
 - 完整步骤、注意事项与卸载/重打流程见 [`docs/install-deploy.md`](docs/install-deploy.md) 与 [`docs/usage.md`](docs/usage.md)。
 
-## 当前状态（`1.0.0` 正式版）
+## 当前状态（`1.0.1` 正式版）
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
@@ -63,8 +64,8 @@ npm run check                      # 词库校验 + 版本一致性检查 + 全�
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
-- 项目版本：`1.0.0` 正式版（2026-12-26 首个正式发布；标签 `v1.0.0` 与发布说明见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases/tag/v1.0.0)）。
-- 门禁：`npm run check` 全绿（14 套件 / 48 用例，含 `npm run check:version` 版本一致性检查）；GitHub Actions CI（`.github/workflows/ci.yml`）在 push/PR 时于 `windows-latest` / Node 20 运行同一门禁。
+- 项目版本：`1.0.1` 正式版（2026-12-26；`1.0.0` 为首个正式发布，标签与发布说明见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases)）。
+- 门禁：`npm run check` 全绿（14 套件 / 48 用例，含 `npm run check:version` 版本一致性检查）与 `npm run build:patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI（`.github/workflows/ci.yml`）在 push/PR 时于 `windows-latest` / Node 20 运行门禁、补丁构建验证并上传构建产物与报告；推送 `v*` 标签时 `.github/workflows/release.yml` 自动校验版本并发布 Release 资产（源码 zip 与构建报告，不含 Antigravity 官方文件）。
 - 已验证证据：`minimal` 真实应用 CDP 沙箱回归（[`docs/testing.md`](docs/testing.md) §2.1）、`full` 真实 asar 副本沙箱生命周期（§2.2）、真实应用隔离回归（§2.3）与剩余可执行边界（§2.4：回滚用例 T-PAT-08/09、原版/补丁启动耗时对照 T-PERF-02、单词字面量模板静态扫描 T-DOM-06）；已登录设置页交互、系统对话框/托盘点击、故障注入与网络抓包等未验证边界已如实记录，相关手工验收继续列入 T-M4-01。
 
 ## 安全与退出码
@@ -119,17 +120,18 @@ npm run check                      # 词库校验 + 版本一致性检查 + 全�
 antigravity-cn/
 ├─ README.md                     # 项目说明（本文件）
 ├─ LICENSE                       # MIT 许可（不含官方词条与 Antigravity 程序文件）
-├─ VERSION / package.json        # 版本号（1.0.0）与 npm 脚本
+├─ VERSION / package.json        # 版本号（1.0.1）与 npm 脚本
 ├─ PROMPT.md / CHANGELOG.md      # 接力执行指令与版本变更记录
 ├─ patch/cli.mjs                 # 命令行入口（install/uninstall/status/diagnose）
 ├─ patch/src/                    # 补丁核心与命令编排（asar、原子写入、备份、注入构建、编排、诊断等）
 ├─ patch/runtime/                # 运行时注入与主进程壳层脚本、翻译核心
 ├─ locales/zh-CN/                # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist）
 ├─ manifests/                    # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点）
-├─ scripts/                      # 词库静态校验脚本与拆分模块
-├─ tests/                        # 自动化测试（14 套件 / 48 用例）
+├─ scripts/                      # 词库校验、测试入口、版本一致性、补丁构建与源码打包脚本
+├─ tests/                        # 自动化测试（14 套件 / 48 用例）与合成 asar 夹具
 ├─ docs/                         # 项目文档（索引见 docs/README.md）
-├─ .github/                      # CI（workflows/ci.yml）、社区健康文件与 Issue / PR 模板
+├─ dist/                         # 构建产物（源码分发 zip 与 build-report.json，已 gitignore）
+├─ .github/                      # CI（workflows/ci.yml）、标签发布（workflows/release.yml）、社区健康文件与 Issue / PR 模板
 └─ .tmp/                         # 本地临时目录（已 gitignore，不入库）
 ```
 

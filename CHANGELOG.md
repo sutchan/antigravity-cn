@@ -2,12 +2,16 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前正式版本为 `1.0.0`（2026-12-26 发布，标签 `v1.0.0`；`0.9.0` 为未对外发布 Release 的预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前正式版本为 `1.0.1`（2026-12-26 发布，标签 `v1.0.1`；`1.0.0` 为首个正式版，`0.9.0` 为未对外发布 Release 的预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-26
+
 ### Added
 
+- GitHub Actions 构建门禁、产物上传与标签自动发布：`.github/workflows/ci.yml` 在 `npm run check` 与 CLI 版本核对后新增 `npm run build:patch` 门禁，并通过 `actions/upload-artifact@v4` 上传 `dist/antigravity-cn-v*-source.zip` 与 `dist/build-report.json`；新增 `.github/workflows/release.yml`，在 `push tag v*` 时校验标签与 `VERSION` 一致、运行全量门禁与构建，并通过 `softprops/action-gh-release@v2` 自动创建/更新 Release 资产（`permissions: contents: write`）。
+- 补丁构建验证与源码分发打包 `npm run build:patch`：`scripts/build-patch.mjs`、`scripts/build-patch-verify.mjs`、`scripts/zip.mjs` 使用 `tests/helpers/asar-fixture.mjs` 合成夹具（不含 Antigravity 官方文件）构建 `minimal` / `full` 补丁，校验锚点唯一、无 `/*__AGCN_` 残留、全部 JS `vm.Script` 语法合法及 9/3 项必需文件完整，并跑通 CLI `install → status → diagnose → already-patched → uninstall` 逐字节还原生命周期；输出 `dist/build-report.json` 与可复现源码 zip（无第三方依赖 deflate 打包，80 文件）。`scripts/check-version.mjs` 同步校验两项工作流中的构建门禁与发布步骤。
 - GitHub Actions CI（`.github/workflows/ci.yml`）：`push` / `pull_request` 到 `main` / `develop` 时在 `windows-latest` / Node 20 运行 `npm run check` 与 `node patch/cli.mjs --version`（`permissions: contents: read`、concurrency 取消旧运行、timeout 15 分钟）。
 - 版本一致性检查 `scripts/check-version.mjs`（`npm run check:version`）：以 `VERSION` / `package.json` 为基准核对 README 徽章与当前状态标题、`CHANGELOG.md` 版本小节、`docs/install-deploy.md` / `docs/usage.md` / `docs/architecture.md` 关键版本示例；`npm run check` 调整为 `validate → check:version → test`。
 - 安装回滚与配置键保护测试 `tests/cli-rollback.test.mjs`（T-PAT-08/09）：`patch/src/install.mjs` v1.2.1 为 `writeWithRollback` 增加可注入的 `atomicWriteFile` / `removeFileIfExists` 依赖（默认使用真实实现），验证补丁后哈希校验失败自动回滚、备份哈希不符拒绝继续并回滚（退出码 12、无残留）以及安装/卸载不修改 `app_storage.json` 配置键（`configKeysChanged: []`）；`npm run check` 全绿 **14 套件 / 48 用例**。
@@ -16,8 +20,8 @@
 ### Changed
 
 - 测试入口改为 `scripts/run-tests.mjs`（`package.json` 的 `test` 脚本）：收集 `tests/*.test.mjs` 并以显式文件列表调用 `node --test`，修复 GitHub Actions 首轮运行（Node 20，run `52076687249`）不展开带引号 glob 导致 `Could not find 'D:\a\...\tests\*.test.mjs'` 的问题，同时兼容本机 Node 24；修复后远端运行 run `52076913911` 全部步骤 success。
-
 - 文档与测试计数同步为 14 套件 / 48 用例并写入 CI 现状：`README.md`（测试徽章、门禁状态、仓库结构）、`docs/testing.md` v1.4（新增 §2.4 剩余可执行边界记录、§10 改为 CI 已建立现状、用例状态更新）、`docs/README.md` v1.7、`docs/install-deploy.md` v1.5、`docs/development.md` v1.3、`PROMPT.md` v1.5、`docs/TASKS.md` v1.8、`docs/STATE.md` v2.0、`.github/CONTRIBUTING.md`、`.github/pull_request_template.md`。
+- 版本升级至 `1.0.1`：`VERSION`、`package.json` 与上述版本一致性检查覆盖的文档示例、README 徽章/状态标题同步；`.gitignore` 增加 `/dist/` 忽略构建产物目录。
 
 ## [1.0.0] - 2026-12-26
 

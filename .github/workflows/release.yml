@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Windows / Node 20 / Tag Release
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 校验标签与 VERSION 一致
+        run: node -e "const fs=require('fs');const v=fs.readFileSync('VERSION','utf8').trim();const tag=process.env.GITHUB_REF_NAME;if(tag!=='v'+v)throw new Error('标签 '+tag+' 与 VERSION '+v+' 不一致');console.log('标签与版本一致：'+tag)"
+
+      - name: 版本一致性与全量门禁
+        run: npm run check
+
+      - name: 补丁构建验证与源码打包
+        run: npm run build:patch
+
+      - name: 创建或更新 GitHub Release 并上传资产
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/antigravity-cn-v*-source.zip
+            dist/build-report.json
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
