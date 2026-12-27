@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  // patch/runtime/renderer-flags.js v1.0.1
+  // patch/runtime/renderer-flags.js v1.0.2
   // 主世界注入脚本片段 1：仅向本机回环 GetMendelFlags 数据帧补入 enable-i18n。
   // 全程 try/catch 隔离；任何失败保持应用原版行为，不阻塞启动。
 
@@ -32,7 +32,23 @@
         }
       }
 
+      // 仅允许本机回环地址进入实验项注入；远端 WebSocket 直接使用原生实例，避免污染外部数据帧
+      function isLoopbackUrl(url) {
+        if (typeof url !== "string") return false;
+        try {
+          var parsed = new URL(url);
+          if (parsed.protocol !== "ws:" && parsed.protocol !== "wss:") return false;
+          var host = parsed.hostname || "";
+          return host === "127.0.0.1" || host === "::1" || host === "[::1]" || host === "localhost";
+        } catch (_) {
+          return false;
+        }
+      }
+
       function PatchedWebSocket(url, protocols) {
+        if (!isLoopbackUrl(url)) {
+          return protocols === undefined ? new NativeWS(url) : new NativeWS(url, protocols);
+        }
         var ws = protocols === undefined ? new NativeWS(url) : new NativeWS(url, protocols);
         var userHandler = null;
         var listeners = [];

@@ -1,4 +1,4 @@
-// patch/src/inject-build.mjs v1.2.0
+// patch/src/inject-build.mjs v1.2.1
 // 词库与运行时注入脚本构建：把分段子脚本内联为单段 RENDERER_SCRIPT，并生成补丁 asar 变更集。
 // full 模式额外注入主进程壳层模块、锚点调用与定点字面量本地化；仅读取仓库本地词库与脚本，不加载任何远程资源。
 
@@ -74,6 +74,12 @@ export function buildCoreScript({ runtimeDir, localesDir, rendererScript }) {
   return replaceOnce(withRenderer, '/*__AGCN_RENDERER_SCRIPT__*/""', JSON.stringify(rendererScript), "core 主世界脚本");
 }
 
+export function buildTranslatorScript({ runtimeDir }) {
+  const core = readText(path.join(runtimeDir, "translator.js"));
+  const html = readText(path.join(runtimeDir, "translator-html.js"));
+  return replaceOnce(core, "/*__AGCN_TRANSLATOR_HTML__*/", html, "translator HTML 支持");
+}
+
 export function buildPreloadSnippet(rendererScript = "") {
   // preload 运行在 sandbox 模式，不能 require 相对模块，故把主世界脚本字面量直接内联进 preload
   const scriptLiteral = JSON.stringify(String(rendererScript || ""));
@@ -137,7 +143,7 @@ export function buildPatchedAsar({ asarBuffer, parsed, runtimeDir, localesDir, m
   }
   const rendererScript = buildRendererScript({ runtimeDir, localesDir });
   const coreScript = buildCoreScript({ runtimeDir, localesDir, rendererScript });
-  const translatorScript = readText(path.join(runtimeDir, "translator.js"));
+  const translatorScript = buildTranslatorScript({ runtimeDir });
   const replace = {
     "dist/preload.js": Buffer.from(preloadText + buildPreloadSnippet(rendererScript), "utf8"),
   };

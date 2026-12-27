@@ -1,4 +1,4 @@
-// tests/helpers/main-runtime.mjs v1.0.0
+// tests/helpers/main-runtime.mjs v1.0.1
 // 主进程壳层运行时测试夹具：模拟 Electron Menu/Tray/dialog/BrowserWindow/app 与模块加载器。
 // 仅用于合成沙箱测试，不接触真实应用或安装目录。
 
@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { buildMainShellScript } from '../../patch/src/inject-build.mjs';
+import { buildMainShellScript, buildTranslatorScript } from '../../patch/src/inject-build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const RUNTIME = path.join(ROOT, 'patch', 'runtime');
@@ -112,7 +112,7 @@ export function createFakeElectron() {
 
 export function createMainRuntime(electron) {
   const sources = {
-    'agy-i18n-translator.js': fs.readFileSync(path.join(RUNTIME, 'translator.js'), 'utf8'),
+    'agy-i18n-translator.js': buildTranslatorScript({ runtimeDir: RUNTIME }),
     'agy-i18n-main-menu.js': fs.readFileSync(path.join(RUNTIME, 'main-menu.js'), 'utf8'),
     'agy-i18n-main-shell.js': fs.readFileSync(path.join(RUNTIME, 'main-shell.js'), 'utf8'),
     'agy-i18n-main.js': buildMainShellScript({ runtimeDir: RUNTIME, localesDir: LOCALES }),

@@ -1,4 +1,4 @@
-// tests/runtime-injection.test.mjs v1.0.1
+// tests/runtime-injection.test.mjs v1.0.2
 // T-M4-01 无风险自动化部分：在合成 DOM/WebSocket 沙箱验证注入脚本行为与日志脱敏。
 // 真实应用 CDP 断言（T-I18N/T-MENU/T-DOM 真实页面/T-SHELL）不在本文件模拟，保持「未验证」。
 
@@ -97,6 +97,7 @@ function createSandbox(dom, wsEnv) {
     window: win,
     document: dom.document,
     MessageEvent: win.MessageEvent,
+    URL,
     setTimeout,
     console,
   };
@@ -117,6 +118,30 @@ describe('注入脚本无风险沙箱验证', () => {
     const msg = JSON.parse(received);
     assert.ok(msg.payload.experimentConfig.experiments.some((e) => e.keyString === 'enable-i18n' && e.disabled === false));
     assert.ok(!JSON.stringify(msg).includes('devMode'));
+    assert.equal(sandbox.window.__agyI18nExperimentHook, true);
+  });
+
+  it('远端 WebSocket 保持原生实例且不被注入实验项', () => {
+    const wsEnv = makeWebSocketEnv();
+    const sandbox = createSandbox(makeDom([]), wsEnv);
+    vm.runInContext(buildRendererScript({ runtimeDir, localesDir }), sandbox);
+    const frame = JSON.stringify({ type: 'data', payload: { experimentConfig: { experiments: [] } } });
+    for (const url of ['wss://example.com/connect-websocket', 'ws://192.168.1.10:1234/connect-websocket']) {
+      const ws = new sandbox.window.WebSocket(url);
+      assert.equal(ws instanceof wsEnv.NativeWS, true);
+      assert.equal(ws.constructor, wsEnv.NativeWS);
+      assert.equal(ws.onmessage, undefined);
+      // 未被包装：无额外 message 拦截器，也无自定义 onmessage 属性描述符
+      assert.equal(ws.nativeListeners.length, 0);
+      assert.equal(Object.getOwnPropertyDescriptor(ws, 'onmessage'), undefined);
+    }
+    for (const url of ['ws://localhost:1234/connect-websocket', 'ws://[::1]:1234/connect-websocket']) {
+      const ws = new sandbox.window.WebSocket(url);
+      let received = null;
+      ws.onmessage = (evt) => { received = evt.data; };
+      ws.nativeListeners[0]({ data: frame });
+      assert.ok(JSON.parse(received).payload.experimentConfig.experiments.some((e) => e.keyString === 'enable-i18n'));
+    }
     assert.equal(sandbox.window.__agyI18nExperimentHook, true);
   });
 

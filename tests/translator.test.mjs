@@ -1,22 +1,26 @@
-// tests/translator.test.mjs v1.0.2
+// tests/translator.test.mjs v1.0.3
 // 主进程翻译核心纯函数单测（对应 docs/testing.md T-MENU/T-DOM 静态部分）。
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { buildTranslatorScript } from '../patch/src/inject-build.mjs';
 
-// 注入脚本面向 Electron 的 CommonJS 上下文，使用独立 vm 沙箱加载，避免受项目 type=module 影响。
-const require = createRequire(import.meta.url);
+// 注入脚本面向 Electron 的 CommonJS 上下文，使用独立 vm 沙箱加载构建后的自包含单文件。
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const source = fs.readFileSync(path.join(ROOT, 'patch/runtime/translator.js'), 'utf8');
-const sandbox = { module: { exports: {} }, exports: {}, Buffer };
-sandbox.exports = sandbox.module.exports;
-vm.runInNewContext(source, sandbox, { filename: 'patch/runtime/translator.js' });
-const { createTranslator, translateHtml, translateDataUrl } = sandbox.module.exports;
+const source = buildTranslatorScript({ runtimeDir: path.join(ROOT, 'patch/runtime') });
+
+function loadTranslator(env = {}) {
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, ...env };
+  sandbox.exports = sandbox.module.exports;
+  vm.runInNewContext(source, sandbox, { filename: 'dist/agy-i18n-translator.js' });
+  return sandbox.module.exports;
+}
+
+const { createTranslator, translateHtml, translateDataUrl } = loadTranslator();
 
 const translator = createTranslator([
   ['Provide Feedback', '提供反馈'],
@@ -81,5 +85,24 @@ describe('HTML 与 data URL 翻译', () => {
     const out = translateDataUrl(url, translator);
     assert.notEqual(out, url);
     assert.match(decodeURIComponent(out), /提供反馈/);
+  });
+
+  it('base64 data URL 翻译后仍为合法 base64 且中文可还原（无 Buffer 环境同样成立）', () => {
+    const html = '<html><head><meta charset="utf-8"></head><body><p>Provide Feedback</p></body></html>';
+    const url = 'data:text/html;charset=utf-8;base64,' + Buffer.from(html, 'utf8').toString('base64');
+    for (const env of [{}, { Buffer }]) {
+      const impl = loadTranslator(env);
+      const out = impl.translateDataUrl(url, translator);
+      assert.notEqual(out, url);
+      assert.match(out, /^data:text\/html;charset=utf-8;base64,/);
+      const body = out.slice(out.indexOf(',') + 1);
+      const decoded = Buffer.from(body, 'base64').toString('utf8');
+      assert.match(decoded, /提供反馈/);
+      assert.match(decoded, /<meta charset="utf-8">/);
+    }
+    assert.equal(
+      translateDataUrl('data:text/html;base64,!!!not-base64!!!', translator),
+      'data:text/html;base64,!!!not-base64!!!',
+    );
   });
 });

@@ -1,5 +1,5 @@
 "use strict";
-// patch/runtime/main-menu.js v1.0.0
+// patch/runtime/main-menu.js v1.0.1
 // 主进程应用菜单与托盘钩子：按词库翻译 label/sublabel 并在必要时重建菜单。
 // 保留 role/type/id/accelerator/enabled/visible/checked 与 click 行为；
 // 已翻译的菜单项点击时仍向原 click 传入英文 label，避免 updater 等按英文 label 查找的逻辑失效。
@@ -13,7 +13,6 @@ module.exports = function createMenuHooks(tr) {
     togglefullscreen: "Toggle Full Screen", minimize: "Minimize", zoom: "Zoom", close: "Close",
     quit: "Quit",
   };
-
   function roleZh(role) {
     if (typeof role !== "string") return null;
     var en = ROLE_LABELS[role.toLowerCase()];
@@ -24,25 +23,31 @@ module.exports = function createMenuHooks(tr) {
 
   function wrapClick(click, originalLabel) {
     if (typeof click !== "function" || click.__agcnLabel !== undefined) return click;
+    // 直接临时换回英文 label 再恢复，避免 Proxy 包装 Electron 原生 MenuItem 触发 getter Illegal invocation
     var wrapped = function (menuItem, browserWindow, event) {
-      var target = menuItem;
+      var restorable = false, previous = null;
       try {
-        if (menuItem && typeof menuItem === "object" && typeof Proxy === "function") {
-          target = new Proxy(menuItem, {
-            get: function (obj, prop, receiver) {
-              return prop === "label" ? originalLabel : Reflect.get(obj, prop, receiver);
-            },
-          });
+        if (menuItem && typeof menuItem === "object") {
+          previous = menuItem.label;
+          menuItem.label = originalLabel;
+          restorable = true;
         }
       } catch (_) {
-        target = menuItem;
+        restorable = false;
       }
-      return click.call(this, target, browserWindow, event);
+      try {
+        return click.call(this, menuItem, browserWindow, event);
+      } finally {
+        if (restorable) {
+          try {
+            menuItem.label = previous;
+          } catch (_) {}
+        }
+      }
     };
     wrapped.__agcnLabel = originalLabel;
     return wrapped;
   }
-
   function translateTemplate(items) {
     var changed = false;
     var out = items.map(function (item) {
@@ -75,7 +80,6 @@ module.exports = function createMenuHooks(tr) {
     });
     return { items: out, changed: changed };
   }
-
   function itemToTemplate(item) {
     if (!item || typeof item !== "object") return null;
     var t = {};
@@ -92,8 +96,9 @@ module.exports = function createMenuHooks(tr) {
   }
 
   function applyApplicationMenu(Menu, current) {
-    if (!Menu || typeof Menu.setApplicationMenu !== "function") return;
-    if (current && typeof Menu.getApplicationMenu === "function") Menu.setApplicationMenu(current);
+    if (Menu && current && typeof Menu.setApplicationMenu === "function" && typeof Menu.getApplicationMenu === "function") {
+      Menu.setApplicationMenu(current);
+    }
   }
 
   function patchMenu(Menu) {
@@ -163,7 +168,9 @@ module.exports = function createMenuHooks(tr) {
     if (typeof origTip === "function" && !origTip.__agcn) {
       var setTip = function (text) {
         try {
-          return origTip.call(this, tr.translateTooltip(String(text)));
+          // 非字符串入参原样透传，避免 undefined/null 被 String() 变成 "undefined"/"null"
+          if (typeof text !== "string") return origTip.apply(this, arguments);
+          return origTip.call(this, tr.translateTooltip(text));
         } catch (_) {
           return origTip.apply(this, arguments);
         }

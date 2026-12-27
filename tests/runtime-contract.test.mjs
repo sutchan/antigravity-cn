@@ -1,4 +1,4 @@
-// tests/runtime-contract.test.mjs v1.0.2
+// tests/runtime-contract.test.mjs v1.0.3
 // 运行时注入脚本的构建标记与拼接语法契约测试。
 
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { buildCoreScript, buildPreloadSnippet, buildRendererScript } from '../patch/src/inject-build.mjs';
+import { buildCoreScript, buildPreloadSnippet, buildRendererScript, buildTranslatorScript } from '../patch/src/inject-build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUNTIME = path.join(ROOT, 'patch', 'runtime');
@@ -19,6 +19,13 @@ describe('运行时注入构建契约', () => {
     assert.equal((entry.match(/\/\*__AGCN_RENDERER_FLAGS__\*\//g) || []).length, 1);
     assert.equal((entry.match(/\/\*__AGCN_RENDERER_DOM__\*\//g) || []).length, 1);
     assert.ok(entry.split('\n').length <= 20);
+  });
+
+  it('translator.js 保留 HTML 内联标记，展开后语法合法且无占位残留', () => {
+    assert.equal((read('translator.js').match(/\/\*__AGCN_TRANSLATOR_HTML__\*\//g) || []).length, 1);
+    const script = buildTranslatorScript({ runtimeDir: RUNTIME });
+    assert.doesNotMatch(script, /\/\*__AGCN_/);
+    assert.doesNotThrow(() => new vm.Script(script));
   });
 
   it('renderer-dom.js 保留词典与 DOM 开关标记', () => {

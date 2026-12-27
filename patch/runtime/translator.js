@@ -1,7 +1,7 @@
 "use strict";
-// patch/runtime/translator.js v1.1.1
-// 纯函数翻译核心：精确匹配 + 占位符模板匹配（主进程字符串）与 HTML/data URL 文本翻译。
-// HTML 翻译支持含内联标签（如 <b>）的整句词条与属性；注入到应用：dist/agy-i18n-translator.js。
+// patch/runtime/translator.js v1.2.0
+// 纯函数翻译核心：精确匹配 + 占位符模板匹配（主进程字符串）。
+// HTML/data URL 支持由 translator-html.js 在构建期内联，最终注入为单文件 dist/agy-i18n-translator.js。
 
 var PLACEHOLDER_RE = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
 var ASCII_RE = /[A-Za-z]/;
@@ -111,80 +111,7 @@ function createTranslator(pairs) {
   };
 }
 
-var ENTITY_DECODE = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: " " };
-
-function decodeEntities(text) {
-  return String(text).replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, function (all, name) {
-    return Object.prototype.hasOwnProperty.call(ENTITY_DECODE, name) ? ENTITY_DECODE[name] : all;
-  });
-}
-
-function encodeTextEntities(text) {
-  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function encodeAttrEntities(text) {
-  return encodeTextEntities(text).replace(/"/g, "&quot;");
-}
-
-function translateHtml(html, translator) {
-  if (typeof html !== "string" || !html) return html;
-  var out = html.replace(/<html\b([^>]*)>/i, function (all, attrs) {
-    if (/\blang\s*=/i.test(attrs)) {
-      return "<html" + attrs.replace(/\blang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i, 'lang="zh-CN"') + ">";
-    }
-    return "<html lang=\"zh-CN\"" + attrs + ">";
-  });
-  var parts = out.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/i);
-  for (var i = 0; i < parts.length; i += 2) {
-    var seg = parts[i];
-    seg = seg.replace(/>([^<]+)</g, function (all, raw) {
-      if (!ASCII_RE.test(raw)) return all;
-      var decoded = decodeEntities(raw);
-      var translated = translator.translateText(decoded);
-      if (translated === decoded) return all;
-      return ">" + encodeTextEntities(translated) + "<";
-    });
-    seg = seg.replace(/\b(title|placeholder|aria-label|alt|value)\s*=\s*("([^"]*)"|'([^']*)')/gi, function (all, attr, whole, dq, sq) {
-      var quote = dq !== undefined ? '"' : "'";
-      var rawValue = dq !== undefined ? dq : sq;
-      var decoded = decodeEntities(rawValue);
-      var translated = translator.translateText(decoded);
-      if (translated === decoded) return all;
-      return attr + "=" + quote + encodeAttrEntities(translated) + quote;
-    });
-    // 含内联标签的整句词条（如向导说明段落的 <b>Antigravity IDE</b>）按完整 innerHTML 匹配
-    seg = seg.replace(/(<(p|h1|h2|h3|h4|title|button|label|span|div|li|a)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi, function (all, open, tag, inner, close) {
-      if (!ASCII_RE.test(inner)) return all;
-      var translatedInner = translator.translateText(inner);
-      return translatedInner === inner ? all : open + translatedInner + close;
-    });
-    parts[i] = seg;
-  }
-  return parts.join("");
-}
-
-function translateDataUrl(url, translator) {
-  if (typeof url !== "string" || !/^data:text\/html/i.test(url)) return url;
-  var comma = url.indexOf(",");
-  if (comma < 0) return url;
-  var meta = url.slice(0, comma);
-  var body = url.slice(comma + 1);
-  try {
-    var html;
-    if (/;base64/i.test(meta)) {
-      if (typeof Buffer === "undefined") return url;
-      html = Buffer.from(body, "base64").toString("utf8");
-    } else {
-      html = decodeURIComponent(body);
-    }
-    var translated = translateHtml(html, translator);
-    if (translated === html) return url;
-    return meta + "," + encodeURIComponent(translated);
-  } catch (_) {
-    return url;
-  }
-}
+/*__AGCN_TRANSLATOR_HTML__*/
 
 module.exports = {
   createTranslator: createTranslator,

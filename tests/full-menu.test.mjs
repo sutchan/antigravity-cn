@@ -1,4 +1,4 @@
-// tests/full-menu.test.mjs v1.0.0
+// tests/full-menu.test.mjs v1.0.1
 // full 模式主进程菜单与托盘合成测试（T-MENU-01～04、T-SHELL-04）：
 // 中文标签、role/accelerator 保留、click 仍收到英文 label、异步追加翻译、异常降级与托盘提示。
 
