@@ -8,7 +8,7 @@
 | 状态 | 现行（唯一任务清单；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/STATE.md`、`docs/requirements.md`、`docs/testing.md` |
 
-本文件是唯一任务清单，只保留未完成与受阻项。已完成阶段（M0/M1/M2）、M3 全部（`minimal` 与 `full` 模式，含 `full` 主进程壳层合成测试、真实 asar 副本沙箱生命周期验证与真实应用隔离回归，见 `docs/testing.md` §2.2～§2.3）、M4 核心回归、剩余可执行边界（T-PAT-08/09 回滚与配置键用例、T-PERF-02 原版启动对照、T-DOM-06 模板静态扫描，见 §2.4）、GitHub Actions CI（`.github/workflows/ci.yml`）与首个正式版本 `1.0.0` 发布（2026-12-26）的交付物、结论与证据见 `docs/requirements.md` §8、`docs/m1-feasibility.md`、`docs/m2-dictionary.md`、`docs/testing.md` §2.1～§2.4 与 `CHANGELOG.md`，不在本文件重复维护已完成进度。
+本文件是唯一任务清单，只保留未完成与受阻项。已完成阶段（M0/M1/M2）、M3 全部（`minimal` 与 `full` 模式，含 `full` 主进程壳层合成测试、真实 asar 副本沙箱生命周期验证与真实应用隔离回归，见 `docs/testing.md` §2.2～§2.3）、M4 核心回归、剩余可执行边界（T-PAT-08/09 回滚与配置键用例、T-PERF-02 原版启动对照、T-DOM-06 模板静态扫描，见 §2.4）、GitHub Actions CI（`.github/workflows/ci.yml`，run `52076913911` 通过）与首个正式版本 `1.0.0` 发布（2026-12-26）的交付物、结论与证据见 `docs/requirements.md` §8、`docs/m1-feasibility.md`、`docs/m2-dictionary.md`、`docs/testing.md` §2.1～§2.4 与 `CHANGELOG.md`，不在本文件重复维护已完成进度。
 
 ## 1. 未完成且未被阻塞（按执行顺序）
 

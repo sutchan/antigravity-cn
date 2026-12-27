@@ -13,7 +13,7 @@
 
 - 阶段：项目版本 **`1.0.0` 正式版**（`VERSION`/`package.json` 已升级，2026-12-26 打标签 `v1.0.0` 并发布 GitHub Release）。M0/M1/M2/M3 已完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 受阻）；M4 核心回归、剩余可执行边界（T-PAT-08/09、T-PERF-02、T-DOM-06 静态扫描）与 GitHub Actions CI 已完成；仍属人工边界的项与 T-M5-01 保留在 `docs/TASKS.md`。
 - 本轮完成（2026-12-26 CI 与剩余可执行边界）：
-  1. **GitHub Actions CI（本地已提交，待推送核验远端运行）**：新增 `.github/workflows/ci.yml`（`push`/`pull_request` 到 `main`/`develop`，`windows-latest`、Node 20，`permissions: contents: read`，concurrency 取消旧运行，timeout 15 分钟），执行 `npm run check` 与 `node patch/cli.mjs --version`。本地提交 `fd31638`、`46b7c2c` 已创建，但推送时 GitHub 443 经本机代理 TLS 握手失败（`raw.githubusercontent.com` 可达、`github.com`/`api.github.com` 不可达），远端 Actions 运行结果尚未验证。
+  1. **GitHub Actions CI（已推送并远端通过）**：新增 `.github/workflows/ci.yml`（`push`/`pull_request` 到 `main`/`develop`，`windows-latest`、Node 20，`permissions: contents: read`，concurrency 取消旧运行，timeout 15 分钟），执行 `npm run check` 与 `node patch/cli.mjs --version`。推送 `ff9d05b` 后首轮运行 `52076687249` 失败：Node 20 不展开带引号的 `tests/*.test.mjs` glob（`Could not find 'D:\a\...\tests\*.test.mjs'`）；新增 `scripts/run-tests.mjs` 收集测试文件并以显式列表调用 `node --test`（`package.json` 的 `test` 脚本改为 `node scripts/run-tests.mjs`），提交 `436c34f` 推送后运行 `52076913911` 全部步骤 success（版本一致性与全量门禁、核对 CLI 版本均通过）。
   2. **版本一致性检查**：新增 `scripts/check-version.mjs`（`npm run check:version`），以 `VERSION`/`package.json` 为基准核对 README 徽章与当前状态标题、`CHANGELOG.md` 版本小节、`docs/install-deploy.md`/`docs/usage.md`/`docs/architecture.md` 关键版本示例；`npm run check` 改为 `validate → check:version → test`。
   3. **回滚与配置键用例（T-PAT-08/09）**：`patch/src/install.mjs` v1.2.1 为 `writeWithRollback` 增加可注入原子写入/清理依赖（默认真实实现）；新增 `tests/cli-rollback.test.mjs`（3 用例）验证补丁后哈希失败自动回滚、备份哈希不符拒绝继续并回滚、安装/卸载不改 `app_storage.json` 配置键（`configKeysChanged: []`）。
   4. **启动耗时对照（T-PERF-02）**：在 `.tmp/m4-perf/` 沙箱副本对比原版与 `full` 补丁版启动（隔离 `USERPROFILE/HOME/APPDATA/LOCALAPPDATA` + `--user-data-dir` + CDP 轮询至页面文本稳定）：全新 profile 11,550 ms vs 11,160 ms；持久 profile 热启动 4 组 8,814/10,425/9,056/8,690 ms vs 8,178/9,066/8,189/7,765 ms（中位数 8,935 vs 8,184 ms），补丁版未测得更慢，增量 ≤1 秒目标满足（宿主机 CPU 100% 负载，差值视为噪声，不归因于补丁收益）；`app.asar` 8,688,903 → 8,811,522 字节（+122,619 字节，约 +1.41%）；常驻内存增量未单独计量（未验证）。证据见 `docs/testing.md` §2.4。
@@ -68,5 +68,6 @@ $ 模板扫描（T-DOM-06，main.json）
 占位符模板（字面量 ≥4）74 条；单词字面量模板 1 条（tray.menu.openApp: Open {appName}→打开 {appName}）
 
 $ GitHub Actions CI（.github/workflows/ci.yml）
-本地提交 fd31638（CI/脚本/测试）与 46b7c2c（文档）；推送受网络阻碍：github.com:443 经 127.0.0.1:35132 TLS 握手失败（raw.githubusercontent.com 可访问），远端 Actions 运行未验证（待网络恢复后 git push 并核验）
+首轮 run 52076687249（ff9d05b）：failure，步骤 4 `npm run check` 在 Node 20 报 `Could not find '...tests\*.test.mjs'`
+修复：scripts/run-tests.mjs + package.json test 脚本（提交 436c34f）→ run 52076913911：completed success（步骤 4/5 均 success）
 ```
