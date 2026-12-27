@@ -40,10 +40,10 @@
 - **门禁**：提交前必须运行：
 
 ```bash
-npm run check   # = npm run validate && npm test，当前基线 13 套件 / 45 用例
+npm run check   # = npm run validate && npm run check:version && npm test，当前基线 14 套件 / 48 用例
 ```
 
-  仓库当前尚未建立 CI，本地 `npm run check` 通过是合并前提；新增或修复行为必须补充对应测试，失败或跳过的检查不得粉饰为通过。
+  仓库已配置 GitHub Actions CI（[`.github/workflows/ci.yml`](workflows/ci.yml)），push/PR 到 `main`/`develop` 会自动运行同一门禁（含版本一致性检查）；本地 `npm run check` 通过同样是合并前提，新增或修复行为必须补充对应测试，失败或跳过的检查不得粉饰为通过。
 - **代码规范**（完整见 [`docs/development.md`](../docs/development.md) §5）：
   - Node.js ESM 纯 JavaScript（`.mjs`/`.js`），不引入第三方运行时依赖；
   - 单源码文件 ≤200 行，超出按职责拆分且不改变公开 API；

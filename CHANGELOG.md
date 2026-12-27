@@ -6,7 +6,16 @@
 
 ## [Unreleased]
 
-（暂无未发布变更）
+### Added
+
+- GitHub Actions CI（`.github/workflows/ci.yml`）：`push` / `pull_request` 到 `main` / `develop` 时在 `windows-latest` / Node 20 运行 `npm run check` 与 `node patch/cli.mjs --version`（`permissions: contents: read`、concurrency 取消旧运行、timeout 15 分钟）。
+- 版本一致性检查 `scripts/check-version.mjs`（`npm run check:version`）：以 `VERSION` / `package.json` 为基准核对 README 徽章与当前状态标题、`CHANGELOG.md` 版本小节、`docs/install-deploy.md` / `docs/usage.md` / `docs/architecture.md` 关键版本示例；`npm run check` 调整为 `validate → check:version → test`。
+- 安装回滚与配置键保护测试 `tests/cli-rollback.test.mjs`（T-PAT-08/09）：`patch/src/install.mjs` v1.2.1 为 `writeWithRollback` 增加可注入的 `atomicWriteFile` / `removeFileIfExists` 依赖（默认使用真实实现），验证补丁后哈希校验失败自动回滚、备份哈希不符拒绝继续并回滚（退出码 12、无残留）以及安装/卸载不修改 `app_storage.json` 配置键（`configKeysChanged: []`）；`npm run check` 全绿 **14 套件 / 48 用例**。
+- T-M4-01 剩余可执行边界（2026-12-26，证据见 `docs/testing.md` §2.4）：T-PERF-02 原版 vs `full` 补丁版启动耗时对照（全新 profile 11,550 ms vs 11,160 ms；持久 profile 热启动 4 组中位数 8,935 ms vs 8,184 ms，补丁版未测得更慢、增量 ≤1 秒目标满足；`app.asar` 8,688,903 → 8,811,522 字节，+122,619 字节 / 约 +1.41%；常驻内存增量未单独计量）；T-DOM-06 模板静态扫描（`main.json` 270 条中占位符模板 74 条、单词字面量模板仅 `tray.menu.openApp` 1 条且已约束，`renderer-extra.json` 无模板）。
+
+### Changed
+
+- 文档与测试计数同步为 14 套件 / 48 用例并写入 CI 现状：`README.md`（测试徽章、门禁状态、仓库结构）、`docs/testing.md` v1.4（新增 §2.4 剩余可执行边界记录、§10 改为 CI 已建立现状、用例状态更新）、`docs/README.md` v1.7、`docs/install-deploy.md` v1.5、`docs/development.md` v1.3、`PROMPT.md` v1.5、`docs/TASKS.md` v1.8、`docs/STATE.md` v2.0、`.github/CONTRIBUTING.md`、`.github/pull_request_template.md`。
 
 ## [1.0.0] - 2026-12-26
 

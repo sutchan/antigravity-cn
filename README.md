@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue.svg)](docs/install-deploy.md)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.43.1-blueviolet.svg)](manifests/baseline-2.43.1.json)
-[![Tests](https://img.shields.io/badge/tests-13%20suites%20%2F%2045%20cases-brightgreen.svg)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/tests-14%20suites%20%2F%2048%20cases-brightgreen.svg)](docs/testing.md)
 [![Node](https://img.shields.io/badge/Node.js-%E2%89%A520-339933.svg)](package.json)
 
 面向 Windows 版 **Google Antigravity Hub**（Electron 桌面应用）的简体中文汉化项目：通过**可逆的本地补丁工具**与**增量补充词库**，启用应用内置的官方 `zh-CN` 语言包，并补齐 Electron 主进程壳与渲染层硬编码英文的汉化缺口。
@@ -44,7 +44,7 @@ node patch/cli.mjs diagnose        # 只读诊断：环境、路径、基线、�
 node patch/cli.mjs install         # 安装（默认 minimal 模式；加 --mode full 启用主进程壳层汉化）
 node patch/cli.mjs status          # 查看安装状态与备份完整性
 node patch/cli.mjs uninstall       # 校验备份并逐字节还原
-npm run check                      # 词库校验 + 全部自动化测试（13 套件 / 45 用例）
+npm run check                      # 词库校验 + 版本一致性检查 + 全部自动化测试（14 套件 / 48 用例）
 ```
 
 - 自定义安装/数据目录：`--install-dir <路径>`、`--data-dir <路径>`（默认数据目录 `%LOCALAPPDATA%\antigravity-cn\`）。
@@ -64,8 +64,8 @@ npm run check                      # 词库校验 + 全部自动化测试（13 �
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
 - 项目版本：`1.0.0` 正式版（2026-12-26 首个正式发布；标签 `v1.0.0` 与发布说明见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases/tag/v1.0.0)）。
-- 门禁：`npm run check` 全绿（13 套件 / 45 用例）；当前尚未建立 CI。
-- 已验证证据：`minimal` 真实应用 CDP 沙箱回归（[`docs/testing.md`](docs/testing.md) §2.1）、`full` 真实 asar 副本沙箱生命周期（§2.2）与真实应用隔离回归（§2.3：中文菜单树/role/快捷键、加载遮罩、Hub 引导页、主进程辅助页与钩子包装）；已登录设置页交互、托盘点击、故障注入与性能对照等未验证边界已如实记录，相关手工验收继续列入 T-M4-01。
+- 门禁：`npm run check` 全绿（14 套件 / 48 用例，含 `npm run check:version` 版本一致性检查）；GitHub Actions CI（`.github/workflows/ci.yml`）在 push/PR 时于 `windows-latest` / Node 20 运行同一门禁。
+- 已验证证据：`minimal` 真实应用 CDP 沙箱回归（[`docs/testing.md`](docs/testing.md) §2.1）、`full` 真实 asar 副本沙箱生命周期（§2.2）、真实应用隔离回归（§2.3）与剩余可执行边界（§2.4：回滚用例 T-PAT-08/09、原版/补丁启动耗时对照 T-PERF-02、单词字面量模板静态扫描 T-DOM-06）；已登录设置页交互、系统对话框/托盘点击、故障注入与网络抓包等未验证边界已如实记录，相关手工验收继续列入 T-M4-01。
 
 ## 安全与退出码
 
@@ -127,9 +127,9 @@ antigravity-cn/
 ├─ locales/zh-CN/                # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist）
 ├─ manifests/                    # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点）
 ├─ scripts/                      # 词库静态校验脚本与拆分模块
-├─ tests/                        # 自动化测试（13 套件 / 45 用例）
+├─ tests/                        # 自动化测试（14 套件 / 48 用例）
 ├─ docs/                         # 项目文档（索引见 docs/README.md）
-├─ .github/                      # 社区健康文件（贡献/行为准则/安全/支持/治理/CODEOWNERS）与 Issue / PR 模板
+├─ .github/                      # CI（workflows/ci.yml）、社区健康文件与 Issue / PR 模板
 └─ .tmp/                         # 本地临时目录（已 gitignore，不入库）
 ```
 

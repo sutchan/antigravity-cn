@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/development.md` |
-| 版本 | v1.2 |
+| 版本 | v1.3 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行（随 M2/M3 代码落地补充语言与工具链细则） |
 | 关联文档 | `docs/architecture.md`、`docs/testing.md`、`docs/glossary.md`、`docs/README.md` |
@@ -107,7 +107,7 @@ Refs: FR-01
 
 ## 5. 编码规范
 
-- **语言与工具链**：Node.js ESM 纯 JavaScript（`.mjs`/`.js`），无 TypeScript、无第三方运行时依赖；正确捕获异步/Promise 异常；门禁为 `npm run check`（`validate` 词库校验 + `node --test` 测试套件）。
+- **语言与工具链**：Node.js ESM 纯 JavaScript（`.mjs`/`.js`），无 TypeScript、无第三方运行时依赖；正确捕获异步/Promise 异常；门禁为 `npm run check`（`validate` 词库校验 + `check:version` 版本一致性检查 + `node --test` 测试套件）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Node 20 执行同一门禁。
 - **文件规模**：源代码单文件超过 200 行必须按职责拆分（UI/逻辑/工具/类型/常量分离），拆分不改变公开 API；单个函数超过 20 行考虑拆分。
 - **禁止**：`console.log`、`debugger` 留存于提交代码；生产日志统一走日志模块并脱敏。
 - **错误处理**：注入与补丁逻辑必须全量捕获异常并定义降级路径（见 `docs/architecture.md` §6）；不吞掉补丁器关键错误——写操作失败必须回滚并以明确退出码返回。
