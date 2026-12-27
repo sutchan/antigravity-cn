@@ -6,7 +6,7 @@
 
 | 对象 | 支持范围 | 说明 |
 | --- | --- | --- |
-| 补丁工具 antigravity-cn | `1.0.0`（2026-12-26 首个正式版，已发布 GitHub Release） | 仅通过 GitHub 仓库/Release 分发；工具代码与自译词库采用 MIT 许可 |
+| 补丁工具 antigravity-cn | `1.0.1`（2026-12-26；`1.0.0` 为首个正式版，已发布 GitHub Release） | 仅通过 GitHub 仓库/Release 分发；工具代码与自译词库采用 MIT 许可 |
 | Google Antigravity | `2.43.1`（Windows 10/11 x64） | 其他版本由工具以 `incompatible` 零写入拒绝（退出码 `10`） |
 
 不在上表范围的环境/版本上的问题，不承诺修复或适配。

@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/TASKS.md` |
-| 版本 | v1.8 |
+| 版本 | v1.9 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行（唯一任务清单；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/STATE.md`、`docs/requirements.md`、`docs/testing.md` |
 
-本文件是唯一任务清单，只保留未完成与受阻项。已完成阶段（M0/M1/M2）、M3 全部（`minimal` 与 `full` 模式，含 `full` 主进程壳层合成测试、真实 asar 副本沙箱生命周期验证与真实应用隔离回归，见 `docs/testing.md` §2.2～§2.3）、M4 核心回归、剩余可执行边界（T-PAT-08/09 回滚与配置键用例、T-PERF-02 原版启动对照、T-DOM-06 模板静态扫描，见 §2.4）、GitHub Actions CI（`.github/workflows/ci.yml`，run `52076913911` 通过）与首个正式版本 `1.0.0` 发布（2026-12-26）的交付物、结论与证据见 `docs/requirements.md` §8、`docs/m1-feasibility.md`、`docs/m2-dictionary.md`、`docs/testing.md` §2.1～§2.4 与 `CHANGELOG.md`，不在本文件重复维护已完成进度。
+本文件是唯一任务清单，只保留未完成与受阻项。已完成阶段（M0/M1/M2）、M3 全部（`minimal` 与 `full` 模式，含 `full` 主进程壳层合成测试、真实 asar 副本沙箱生命周期验证与真实应用隔离回归，见 `docs/testing.md` §2.2～§2.3）、M4 核心回归、剩余可执行边界（T-PAT-08/09 回滚与配置键用例、T-PERF-02 原版启动对照、T-DOM-06 模板静态扫描，见 §2.4）、GitHub Actions CI（`.github/workflows/ci.yml`，run `52076913911` 通过）、构建门禁与产物上传、`v*` 标签自动发布（`.github/workflows/release.yml`）、`npm run build:patch` 与版本 `1.0.1` 升级（2026-12-26；首个正式版本 `1.0.0` 同日发布）的交付物、结论与证据见 `docs/requirements.md` §8、`docs/m1-feasibility.md`、`docs/m2-dictionary.md`、`docs/testing.md` §2.1～§2.4 与 `CHANGELOG.md`，不在本文件重复维护已完成进度。
 
 ## 1. 未完成且未被阻塞（按执行顺序）
 
@@ -25,6 +25,6 @@
 
 ## 3. 待确认决策（暂停并弹窗，不写死口径）
 
-已确认（2026-12-26，见 `docs/requirements.md` §0 与 §10）：许可 MIT；仅通过 GitHub 仓库/Release 分发（不发布 npm）；支持政策仅 Windows 10/11 x64 + Antigravity 2.43.1；首个正式版本 `1.0.0` 已于 2026-12-26 发布（此前 `0.9.0` 为预发布基线）。
+已确认（2026-12-26，见 `docs/requirements.md` §0 与 §10）：许可 MIT；仅通过 GitHub 仓库/Release 分发（不发布 npm）；支持政策仅 Windows 10/11 x64 + Antigravity 2.43.1；首个正式版本 `1.0.0` 已于 2026-12-26 发布，当前版本 `1.0.1`（此前 `0.9.0` 为预发布基线）。
 
 仍待确认的事项：是否需要图形界面/包装脚本（§10 第 1 条后续）、是否提供守护模式（第 3 条）、词库人工终审责任与流程（第 4 条）。

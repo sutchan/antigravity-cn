@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `PROMPT.md` |
-| 版本 | v1.5 |
+| 版本 | v1.6 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行 |
 | 关联文档 | `docs/TASKS.md`、`docs/STATE.md`、`docs/README.md`、`docs/requirements.md`、`docs/development.md`、`docs/testing.md` |
@@ -53,7 +53,8 @@
 - 每轮必跑（全量门禁，当前实测 14 套件 / 48 用例全绿；GitHub Actions CI 在 push/PR 时运行同一门禁）：
 
 ```bash
-npm run check   # 等价于 npm run validate && npm run check:version && npm test
+npm run check      # 等价于 npm run validate && npm run check:version && npm test
+npm run build:patch # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
 ```
 
 其中 `validate` 校验 `locales/zh-CN/` 四份词库的结构、占位符、术语与白名单，`test` 运行 `tests/*.test.mjs` 的词库校验、翻译核心、运行时构建契约、补丁生命周期（`.tmp/` 沙箱）与注入脚本合成沙箱测试。

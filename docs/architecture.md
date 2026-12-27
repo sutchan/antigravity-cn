@@ -3,13 +3,13 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/architecture.md` |
-| 版本 | v1.4 |
+| 版本 | v1.5 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行（基于 M1 已验证选型；`minimal` 与 `full` 模式均已按本文实现，并通过真实应用隔离回归；实现现状见下方说明） |
 | 关联文档 | `docs/requirements.md`、`docs/m1-feasibility.md`、`docs/application-analysis.md`、`docs/glossary.md` |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
-> **实现现状（1.0.0 正式版，2026-12-26）**：本文部分早期章节仍以「规划/M3 定稿」表述，实际已落地情况如下——① 技术形态：Node.js ESM 命令行工具 `patch/cli.mjs`（无 GUI、无第三方依赖），命令 `install/uninstall/status/diagnose`；② L1/L3（`minimal` 模式）：改写 `dist/preload.js` 追加自包含注入装载（`webFrame.executeJavaScript` 主世界脚本**以 JSON 字面量内联**，因 Electron 默认 sandbox preload 不能 `require` 相对模块），并新增 `dist/agy-i18n-core.js`、`dist/agy-i18n-translator.js`；`minimal` 不改写 `dist/main.js` 与 `app_storage.json`；③ L2（`full` 模式：主进程菜单/对话框/托盘/辅助页面）已在 `dist/main.js` 两处唯一锚点后注入 `dist/agy-i18n-main.js` 的 `install()`/`applyMenu()`，新增 `dist/agy-i18n-main.js`、`agy-i18n-main-menu.js`、`agy-i18n-main-shell.js`，并由 `patch/src/main-literals.mjs` 按 `main.json` 定点替换通知标题与托盘状态字面量（`main.json` 270 条已接入）；未改动 `app_storage.json`；④ 数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14 已由 `patch/src/errors.mjs` 与 `patch/cli.mjs` 定稿；⑤ 词库位于 `locales/zh-CN/`（`renderer-extra.json`、`main.json`、`glossary.json`、`whitelist.json`），渲染层词库由构建脚本内联进注入脚本，不运行时读取外部/远程文件；⑥ 发布决策已定稿：MIT 许可、仅 GitHub 仓库/Release 分发、仅支持 Windows 10/11 x64 + 2.43.1、版本 1.0.0 正式版（2026-12-26 发布）。详细测试证据见 `docs/testing.md` §2.1～§2.3。
+> **实现现状（1.0.1 正式版，2026-12-26）**：本文部分早期章节仍以「规划/M3 定稿」表述，实际已落地情况如下——① 技术形态：Node.js ESM 命令行工具 `patch/cli.mjs`（无 GUI、无第三方依赖），命令 `install/uninstall/status/diagnose`；② L1/L3（`minimal` 模式）：改写 `dist/preload.js` 追加自包含注入装载（`webFrame.executeJavaScript` 主世界脚本**以 JSON 字面量内联**，因 Electron 默认 sandbox preload 不能 `require` 相对模块），并新增 `dist/agy-i18n-core.js`、`dist/agy-i18n-translator.js`；`minimal` 不改写 `dist/main.js` 与 `app_storage.json`；③ L2（`full` 模式：主进程菜单/对话框/托盘/辅助页面）已在 `dist/main.js` 两处唯一锚点后注入 `dist/agy-i18n-main.js` 的 `install()`/`applyMenu()`，新增 `dist/agy-i18n-main.js`、`agy-i18n-main-menu.js`、`agy-i18n-main-shell.js`，并由 `patch/src/main-literals.mjs` 按 `main.json` 定点替换通知标题与托盘状态字面量（`main.json` 270 条已接入）；未改动 `app_storage.json`；④ 数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14 已由 `patch/src/errors.mjs` 与 `patch/cli.mjs` 定稿；⑤ 词库位于 `locales/zh-CN/`（`renderer-extra.json`、`main.json`、`glossary.json`、`whitelist.json`），渲染层词库由构建脚本内联进注入脚本，不运行时读取外部/远程文件；⑥ 发布决策已定稿：MIT 许可、仅 GitHub 仓库/Release 分发、仅支持 Windows 10/11 x64 + 2.43.1、当前版本 1.0.1 正式版（2026-12-26；首个正式版 1.0.0 同日发布）。详细测试证据见 `docs/testing.md` §2.1～§2.4。
 
 ## 1. 设计目标与约束
 
@@ -129,7 +129,7 @@
 ```json
 {
   "schema": 1,
-  "toolVersion": "1.0.0",
+  "toolVersion": "1.0.1",
   "mode": "minimal",
   "appVersion": "2.43.1",
   "originalSha256": "…",
@@ -210,7 +210,7 @@
 
 ## 8. 目录结构与技术栈
 
-**仓库现状（1.0.0 正式版）**：
+**仓库现状（1.0.1 正式版）**：
 
 ```text
 patch/        # 补丁工具源码：cli.mjs 入口 + src/ 编排模块（asar/atomic/baseline/errors/hash/inject-build/inspect/install/logger/manifest/paths/process-check/uninstall）+ runtime/ 注入脚本

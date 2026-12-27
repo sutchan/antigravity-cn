@@ -18,9 +18,10 @@
 ## 验证记录
 
 - [ ] `npm run check` 通过（当前基线 14 套件 / 48 用例；含 `npm run validate` 与 `npm run check:version`）
+- [ ] `npm run build:patch` 通过（minimal/full 合成夹具构建校验与 CLI 生命周期验证）
 - [ ] 涉及补丁/注入改动时，已在 `.tmp/` 沙箱副本完成安装、幂等与卸载还原验证
 - [ ] 真实安装目录 `%LOCALAPPDATA%\Programs\antigravity` 与用户数据未被改动（前后 SHA-256 一致）
-- [ ] 已同步相关文档头版本、`CHANGELOG.md`（未发布变更记入 `[Unreleased]`）与单一来源版本（当前版本 `1.0.0`，未获明确确认不升版）
+- [ ] 已同步相关文档头版本、`CHANGELOG.md`（未发布变更记入 `[Unreleased]`）与单一来源版本（当前版本 `1.0.1`，未获明确确认不升版）
 
 ## 安全红线确认
 

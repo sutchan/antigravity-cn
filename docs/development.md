@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/development.md` |
-| 版本 | v1.3 |
+| 版本 | v1.4 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行（随 M2/M3 代码落地补充语言与工具链细则） |
 | 关联文档 | `docs/architecture.md`、`docs/testing.md`、`docs/glossary.md`、`docs/README.md` |
@@ -28,6 +28,7 @@ locales/     # 补充词库、术语表与校验配置（zh-CN/）
 manifests/   # 应用版本适配基线
 tests/       # 词条校验、翻译核心、运行时契约、生命周期与回归测试
 docs/        # 项目文档（唯一文档目录，索引 docs/README.md）
+dist/        # 构建产物（源码分发 zip 与 build-report.json，已 gitignore）
 .tmp/        # 会话级临时文件（已 gitignore，不入库，任务结束清理）
 ```
 
@@ -99,7 +100,7 @@ Refs: FR-01
 
 ## 4. 版本管理与变更记录
 
-- 项目当前版本 `1.0.0`（2026-12-26 首个正式版本，已打标签 `v1.0.0` 并发布 GitHub Release；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。
+- 项目当前版本 `1.0.1`（2026-12-26；`1.0.0` 为首个正式版本，已打标签 `v1.0.0` 并发布 GitHub Release；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。
 - **文档改动**：每次实质性修改递增对应文档头部版本号，并在 `CHANGELOG.md [Unreleased]` 的 `Added/Changed/Fixed` 等小节登记；纯文档变更不单独发布版本。
 - **代码/交付物改动**（M3 建立版本源后）：每次修改至少递增一次最小版本号（patch）；新增向后兼容功能升 minor；破坏性变更升 major。版本号须同步全部单一来源位置（如 `package.json` 的 `version`、`VERSION`、README/发布说明中的版本标注、页脚展示位、`CHANGELOG.md` 新版本小节；未涉及展示位不更新）。
 - 组件/应用若含版本展示，按项目约定格式 `V<语义版本>· build <10位 yymmddhhmm>` 置于页脚唯一展示位，版本取自单一来源，不得硬编码。
@@ -107,7 +108,7 @@ Refs: FR-01
 
 ## 5. 编码规范
 
-- **语言与工具链**：Node.js ESM 纯 JavaScript（`.mjs`/`.js`），无 TypeScript、无第三方运行时依赖；正确捕获异步/Promise 异常；门禁为 `npm run check`（`validate` 词库校验 + `check:version` 版本一致性检查 + `node --test` 测试套件）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Node 20 执行同一门禁。
+- **语言与工具链**：Node.js ESM 纯 JavaScript（`.mjs`/`.js`），无 TypeScript、无第三方运行时依赖；正确捕获异步/Promise 异常；门禁为 `npm run check`（`validate` 词库校验 + `check:version` 版本一致性检查 + `node --test` 测试套件）与 `npm run build:patch`（合成夹具补丁构建校验 + 源码分发打包，产物写入 `dist/`）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Node 20 执行门禁、构建并上传产物，`.github/workflows/release.yml` 在 `push tag v*` 时自动打包发布。
 - **文件规模**：源代码单文件超过 200 行必须按职责拆分（UI/逻辑/工具/类型/常量分离），拆分不改变公开 API；单个函数超过 20 行考虑拆分。
 - **禁止**：`console.log`、`debugger` 留存于提交代码；生产日志统一走日志模块并脱敏。
 - **错误处理**：注入与补丁逻辑必须全量捕获异常并定义降级路径（见 `docs/architecture.md` §6）；不吞掉补丁器关键错误——写操作失败必须回滚并以明确退出码返回。
