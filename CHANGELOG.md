@@ -2,9 +2,25 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前正式版本为 `1.0.1`（2026-12-26 发布，标签 `v1.0.1`；`1.0.0` 为首个正式版，`0.9.0` 为未对外发布 Release 的预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前正式版本为 `1.0.2`（2026-12-26 发布，标签 `v1.0.2`；`1.0.1` 为构建与发布工作流版本，`1.0.0` 为首个正式版，`0.9.0` 为未对外发布 Release 的预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
+
+## [1.0.2] - 2026-12-26
+
+### Added
+
+- 新增原生对象边界回归测试 `tests/full-menu-native.test.mjs`（2 用例）：受检 `MenuItem` getter/setter 不被跨 receiver 调用、点击后恢复中文标签、托盘 `setToolTip` 非字符串透传；`tests/translator.test.mjs` v1.0.3 增加 base64 data URL 往返用例（含无 `Buffer` 环境），`tests/runtime-contract.test.mjs` v1.0.3 增加 translator 内联标记展开与语法断言，`tests/runtime-injection.test.mjs` v1.0.2 增加远端 WebSocket 不被包装用例；`npm run check` 全绿 **15 套件 / 53 用例**。
+
+### Fixed
+
+- `patch/runtime/translator.js` v1.2.0 + `patch/runtime/translator-html.js` v1.0.1：修复 `translateDataUrl` 对 `;base64` 输入解码后仍写入 percent-encoded 正文导致的乱码，改为纯 JS UTF-8 base64 往返编解码（无 `Buffer` 的渲染层同样生效），无效 base64 原样返回；HTML/data URL 支持拆分为独立子模块，由 `buildTranslatorScript` 构建期内联为单文件 `dist/agy-i18n-translator.js`。
+- `patch/runtime/renderer-flags.js` v1.0.2：WebSocket 包装仅作用于本机回环地址（`127.0.0.1`、`[::1]`、`::1`、`localhost`）的 `ws:`/`wss:` 连接，远端 WebSocket 直接返回原生实例、不再注入 `enable-i18n` 帧。
+- `patch/runtime/main-menu.js` v1.0.1：`wrapClick` 移除 `Proxy` 包装，改为临时换回原英文 `label` 并在 `finally` 恢复，避免 Electron 原生 `MenuItem` getter/setter 触发 `Illegal invocation`；`Tray.setToolTip` 对非字符串入参原样透传，不再产生 `"undefined"`/`"null"`；文件精简至 ≤200 行。
+
+### Changed
+
+- 版本升级至 `1.0.2`：`VERSION`、`package.json` 与版本一致性检查覆盖位置同步；测试计数全仓更新为 15 套件 / 53 用例；同批修复上一轮代码审查中的高危运行时缺陷。
 
 ## [1.0.1] - 2026-12-26
 

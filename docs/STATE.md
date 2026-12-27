@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/STATE.md` |
-| 版本 | v2.1 |
+| 版本 | v2.2 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行（每轮结束更新；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/TASKS.md`、`docs/requirements.md`、`docs/testing.md` |
@@ -11,8 +11,8 @@
 
 ## 1. 当前阶段与上轮停点
 
-- 阶段：项目版本 **`1.0.1` 正式版**（`VERSION`/`package.json` 已升级，2026-12-26；`1.0.0` 为首个正式版，已打标签 `v1.0.0` 并发布 GitHub Release）。M0/M1/M2/M3 已完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 受阻）；M4 核心回归、剩余可执行边界（T-PAT-08/09、T-PERF-02、T-DOM-06 静态扫描）、GitHub Actions CI 与构建/标签发布工作流已完成；仍属人工边界的项与 T-M5-01 保留在 `docs/TASKS.md`。
-- 本轮完成（2026-12-26 CI 与剩余可执行边界）：
+- 阶段：项目版本 **`1.0.2` 正式版**（`VERSION`/`package.json` 已升级，2026-12-26；`1.0.1` 构建/发布工作流与 `1.0.0` 首个正式版已发布 GitHub Release）。M0/M1/M2/M3 已完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 受阻）；M4 核心回归、剩余可执行边界（T-PAT-08/09、T-PERF-02、T-DOM-06 静态扫描）、GitHub Actions CI 与构建/标签发布工作流已完成；仍属人工边界的项与 T-M5-01 保留在 `docs/TASKS.md`。
+- 上一轮（2026-12-26 CI 与剩余可执行边界）：
   1. **GitHub Actions CI（已推送并远端通过）**：新增 `.github/workflows/ci.yml`（`push`/`pull_request` 到 `main`/`develop`，`windows-latest`、Node 20，`permissions: contents: read`，concurrency 取消旧运行，timeout 15 分钟），执行 `npm run check` 与 `node patch/cli.mjs --version`。推送 `ff9d05b` 后首轮运行 `52076687249` 失败：Node 20 不展开带引号的 `tests/*.test.mjs` glob（`Could not find 'D:\a\...\tests\*.test.mjs'`）；新增 `scripts/run-tests.mjs` 收集测试文件并以显式列表调用 `node --test`（`package.json` 的 `test` 脚本改为 `node scripts/run-tests.mjs`），提交 `436c34f` 推送后运行 `52076913911` 全部步骤 success（版本一致性与全量门禁、核对 CLI 版本均通过）。
   2. **版本一致性检查**：新增 `scripts/check-version.mjs`（`npm run check:version`），以 `VERSION`/`package.json` 为基准核对 README 徽章与当前状态标题、`CHANGELOG.md` 版本小节、`docs/install-deploy.md`/`docs/usage.md`/`docs/architecture.md` 关键版本示例；`npm run check` 改为 `validate → check:version → test`。
   3. **回滚与配置键用例（T-PAT-08/09）**：`patch/src/install.mjs` v1.2.1 为 `writeWithRollback` 增加可注入原子写入/清理依赖（默认真实实现）；新增 `tests/cli-rollback.test.mjs`（3 用例）验证补丁后哈希失败自动回滚、备份哈希不符拒绝继续并回滚、安装/卸载不改 `app_storage.json` 配置键（`configKeysChanged: []`）。
@@ -20,8 +20,13 @@
   5. **模板风险静态扫描（T-DOM-06）**：`main.json` 270 条中含 74 条占位符模板（字面量 ≥4），单词字面量模板仅 `tray.menu.openApp`（`Open {appName}`，已受 v1.1.1 约束保护）；`renderer-extra.json` 为精确词典无模板。
   6. **文档同步**：测试计数全仓更新为 **14 套件 / 48 用例**，`README.md`、`docs/testing.md` v1.4（新增 §2.4、重写 §10 CI 现状）、`docs/README.md` v1.7、`docs/install-deploy.md` v1.5、`docs/development.md` v1.3、`PROMPT.md` v1.5、`docs/TASKS.md` v1.8、`docs/STATE.md` v2.0（本文件）、`.github/CONTRIBUTING.md`、`.github/pull_request_template.md`、`CHANGELOG.md [Unreleased]`。
   7. **GitHub 工作流构建与版本升级至 1.0.1**：新增 `scripts/build-patch.mjs`、`scripts/build-patch-verify.mjs`、`scripts/zip.mjs`（`npm run build:patch`），基于合成夹具校验 minimal/full 构建、语法、锚点与 CLI 生命周期并输出 `dist/build-report.json` 与源码 zip；`ci.yml` 增加构建门禁与产物上传，新增 `release.yml` 在 `push tag v*` 时校验版本并自动发布 Release 资产；`VERSION`、`package.json` 与全仓当前版本口径同步 `1.0.1`，`check-version.mjs` 增加工作流门禁校验。提交 `12c9fb5`、`d9cbe48`、`74ac2f0` 与标签 `v1.0.1` 推送远端后，CI run `52130393223` success（artifact `antigravity-cn-build-52130393223`，249671 B），Release run `52130409859` success（Release `v1.0.1` 资产：`antigravity-cn-v1.0.1-source.zip` 253464 B、`build-report.json` 2211 B）。
+- 本轮完成（2026-12-26 高危运行时缺陷修复，1.0.2）：
+  1. **base64 data URL 乱码修复**：`patch/runtime/translator.js` v1.2.0 + 新增 `patch/runtime/translator-html.js` v1.0.1，`translateDataUrl` 的 `;base64` 分支改用纯 JS UTF-8 base64 往返编解码（无 `Buffer` 环境同样生效），HTML 段由 `buildTranslatorScript` 构建期内联；`tests/translator.test.mjs` v1.0.3 与 `tests/runtime-contract.test.mjs` v1.0.3 补回归。
+  2. **WebSocket 仅限回环**：`patch/runtime/renderer-flags.js` v1.0.2 只包装 `127.0.0.1`/`[::1]`/`::1`/`localhost` 的 `ws:`/`wss:`，远端连接直接返回原生实例；`tests/runtime-injection.test.mjs` v1.0.2 补回归。
+  3. **MenuItem Proxy 风险修复**：`patch/runtime/main-menu.js` v1.0.1 移除 `Proxy`，改为临时换回英文 `label` 并在 `finally` 恢复；`setToolTip` 非字符串透传；文件精简至 200 行内；新增 `tests/full-menu-native.test.mjs`（2 用例）。
+  4. **版本与文档同步**：`VERSION`/`package.json` 升至 `1.0.2`，测试计数全仓更新为 **15 套件 / 53 用例**，`CHANGELOG.md` 新增 `[1.0.2]` 小节，`README.md`、`docs/*` 与 `.github/*` 当前版本口径同步。
 - 上一轮（2026-12-26 1.0.0 发布）完成摘要：`full` 模式真实应用隔离回归（Hub `/onboarding` `lang=zh-CN`、中文菜单树与 role/accelerator、加载遮罩、主进程辅助页与钩子包装）、修复 `Open {appName}` 模板误伤 `Open in Code Search`（`translator.js` v1.1.1 + 回归用例）、版本 `1.0.0`、标签 `v1.0.0` 与 GitHub Release 已发布；证据见 `docs/testing.md` §2.1～§2.3。
-- 停点：`1.0.1` 已就绪且 CI 构建门禁、产物上传与标签自动发布已完善；剩余未验证的人工边界（已登录 profile 设置页/横幅、真实系统对话框、托盘点击/通知、SSH/远程/设备授权/计算机使用问答、WSL 菜单项、动态内容抽样、故障注入与网络抓包）已在 `docs/testing.md` §2.3/§2.4/§6 与 `docs/TASKS.md` T-M4-01 如实登记，不宣称全部手工验收通过。`.tmp/release-test/` 与 `.tmp/m4-perf/` 临时脚本与沙箱数据已清理；`.tmp/m3/` 为早期会话取证副本（保留未动）。
+- 停点：`1.0.2` 已修复上一轮审查的三项高危运行时缺陷并补齐回归测试；CI 构建门禁、产物上传与标签自动发布已完善；剩余未验证的人工边界（已登录 profile 设置页/横幅、真实系统对话框、托盘点击/通知、SSH/远程/设备授权/计算机使用问答、WSL 菜单项、动态内容抽样、故障注入与网络抓包）已在 `docs/testing.md` §2.3/§2.4/§6 与 `docs/TASKS.md` T-M4-01 如实登记，不宣称全部手工验收通过。`.tmp/release-test/` 与 `.tmp/m4-perf/` 临时脚本与沙箱数据已清理；`.tmp/m3/` 为早期会话取证副本（保留未动）。
 
 ## 2. 下一步
 
@@ -29,7 +34,7 @@
 
 ## 3. 已知坑与约束
 
-- **验收基线**：`npm run check` 全绿（**14 套件 / 48 用例**，约 5～12 秒；`validate → check:version → test`）；`package.json` 的 `test` 脚本为 `node scripts/run-tests.mjs`（收集 `tests/*.test.mjs` 并以显式文件列表调用 `node --test`，兼容 Node 20：引号 glob 不会被展开，也规避 Node 24 不接受 `node --test tests` 目录参数）；CI 为 `.github/workflows/ci.yml`（`windows-latest` / Node 20）。
+- **验收基线**：`npm run check` 全绿（**15 套件 / 53 用例**，约 5～12 秒；`validate → check:version → test`）；`package.json` 的 `test` 脚本为 `node scripts/run-tests.mjs`（收集 `tests/*.test.mjs` 并以显式文件列表调用 `node --test`，兼容 Node 20：引号 glob 不会被展开，也规避 Node 24 不接受 `node --test tests` 目录参数）；CI 为 `.github/workflows/ci.yml`（`windows-latest` / Node 20）。
 - **版本一致性门禁**：`scripts/check-version.mjs` 校验 `VERSION`/`package.json`、README 徽章 `version-<x>-` 与当前状态标题、`CHANGELOG.md` `## [<x>]`、`docs/install-deploy.md` 的 `"toolVersion"` 与 `查看工具版本（<x>）`、`docs/usage.md` `（当前 \`<x>\`）`、`docs/architecture.md` `"toolVersion"`；改版本或相关文档模板时须同步。
 - **回滚用例注入点**：`patch/src/install.mjs` v1.2.1 支持 `deps.atomicWriteFile` / `deps.removeFileIfExists` 注入（仅测试用于验证写入失败回滚，不增加 CLI 绕过开关）；`tests/cli-rollback.test.mjs` 覆盖 T-PAT-08/09。
 - **性能测量环境**：本机 CPU 持续约 100% 负载（外部工具占用），全新 profile 启动到引导页波动 8.5～27 秒；T-PERF-02 对照改用同一宿主机下持久隔离 profile 热启动（4 组中位数 原版 8,935 ms / 补丁 8,184 ms），计时脚本放 `.tmp/m4-perf/` 已清理。
@@ -47,13 +52,13 @@
 ```text
 $ npm run check
 （validate 通过：renderer-extra 197、main 270、glossary 30 术语 8 约定、whitelist 293 候选；check:version 后继运行）
-ℹ tests 48
-ℹ suites 14
-ℹ pass 48
+ℹ tests 53
+ℹ suites 15
+ℹ pass 53
 ℹ fail 0
 
 $ node patch/cli.mjs --version
-1.0.1
+1.0.2
 
 $ 回滚与配置键用例（tests/cli-rollback.test.mjs）
 ✔ 补丁后哈希校验失败时自动回滚到原版并清理备份/清单（T-PAT-08）
@@ -73,10 +78,10 @@ $ GitHub Actions CI（.github/workflows/ci.yml）
 修复：scripts/run-tests.mjs + package.json test 脚本（提交 436c34f）→ run 52076913911：completed success（步骤 4/5 均 success）
 
 $ npm run build:patch
-补丁构建验证通过：v1.0.1（基线 antigravity-2.43.1-win32-x64）
-  minimal: 1101 B → 89031 B｜检查 6 个 JS｜patchedSha256=5ecb2d74c2b9127aaeced978ab3fa102307c4c37e2e2fea9c70f70aa9bc12a03
-  full: 1101 B → 123708 B｜检查 9 个 JS｜patchedSha256=0a860a29775475a00ba1861d51a2bbb59f386476e0ae617f9b2169728d8eafa2
+补丁构建验证通过：v1.0.2（基线 antigravity-2.43.1-win32-x64）
+  minimal: 1101 B → 92681 B｜检查 6 个 JS｜patchedSha256=acc2582712e45ba8d8acab64cdcd9e2cbee9d7e60ae75226ffac0c8173b11696
+  full: 1101 B → 127704 B｜检查 9 个 JS｜patchedSha256=96e77d74c18f64589cf685bb6b94c89e193a6f814802b240d40bffd2740b2b7e
   生命周期：minimal/full install → status → diagnose → already-patched → uninstall（逐字节还原）通过
-产物：dist/antigravity-cn-v1.0.1-source.zip（81 文件）
+产物：dist/antigravity-cn-v1.0.2-source.zip（83 文件）
 报告：dist/build-report.json
 ```

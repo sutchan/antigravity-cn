@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/install-deploy.md` |
-| 版本 | v1.6 |
+| 版本 | v1.7 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（`minimal` 与 `full` 模式可用并经真实应用隔离回归；1.0.1 正式版已发布） |
+| 状态 | 现行（`minimal` 与 `full` 模式可用并经真实应用隔离回归；1.0.2 正式版已发布） |
 | 关联文档 | `docs/requirements.md`（FR-09/FR-10）、`docs/architecture.md`、`docs/usage.md`、`docs/faq.md`、`docs/testing.md` |
 
-> **当前状态**：项目版本 `1.0.1`（2026-12-26；`1.0.0` 为首个正式版本，已发布 GitHub Release 与标签 `v1.0.0`）。仓库以 Node.js ESM 源码形式提供命令行工具 `patch/cli.mjs`，需本机 Node.js ≥20，当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用，并通过真实应用隔离沙箱回归、合成测试与真实 asar 副本生命周期验证（详见 `docs/testing.md` §2.1～§2.4）。
+> **当前状态**：项目版本 `1.0.2`（2026-12-26；`1.0.1` 构建/发布工作流与 `1.0.0` 首个正式版本均已发布 GitHub Release）。仓库以 Node.js ESM 源码形式提供命令行工具 `patch/cli.mjs`，需本机 Node.js ≥20，当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用，并通过真实应用隔离沙箱回归、合成测试与真实 asar 副本生命周期验证（详见 `docs/testing.md` §2.1～§2.4）。
 
 ## 1. 适用范围与部署模型
 
@@ -45,7 +45,7 @@
 
 ```bash
 node patch/cli.mjs --help          # 查看帮助
-node patch/cli.mjs --version       # 查看工具版本（1.0.1）
+node patch/cli.mjs --version       # 查看工具版本（1.0.2）
 node patch/cli.mjs diagnose        # 只读诊断：环境、路径、基线、版本、锚点、运行中进程
 node patch/cli.mjs install         # 检测、备份并安装补丁
 node patch/cli.mjs status          # 只读查询安装状态与哈希
@@ -84,7 +84,7 @@ $ node patch/cli.mjs install --install-dir <沙箱> --data-dir <沙箱数据目�
   "appVersion": "2.43.1",
   "manifest": {
     "schema": 1,
-    "toolVersion": "1.0.1",
+    "toolVersion": "1.0.2",
     "mode": "minimal",
     "appVersion": "2.43.1",
     "originalSha256": "8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2",
@@ -160,7 +160,7 @@ $ node patch/cli.mjs install --install-dir <沙箱> --data-dir <沙箱数据目�
 
 ```bash
 npm run validate   # 校验 locales/zh-CN/ 四份词库（结构、占位符、术语、白名单）
-npm test           # 运行 tests/*.test.mjs（14 套件 / 48 用例）
+npm test           # 运行 tests/*.test.mjs（15 套件 / 53 用例）
 npm run check      # validate + check:version + test（全量门禁）
 node patch/cli.mjs --help
 ```
@@ -188,12 +188,12 @@ node patch/cli.mjs --help
 - 词库与基线：`locales/zh-CN/`、`manifests/baseline-2.43.1.json`；
 - 运行时注入：`patch/runtime/`（`renderer.js` 入口、`renderer-flags.js`、`renderer-dom.js`、`agy-i18n-core.js`、`translator.js`，以及 `full` 模式主进程壳层 `agy-i18n-main.js`/`main-menu.js`/`main-shell.js`；`patch/src/main-literals.mjs` 负责主进程定点字面量替换）。
 
-## 7. 发布流程（1.0.1 正式版口径）
+## 7. 发布流程（1.0.2 正式版口径）
 
-1. **版本号**：`VERSION` 与 `package.json` 为 `1.0.1`（2026-12-26；`1.0.0` 为首个正式版本，标签 `v1.0.0` 与发布说明见 GitHub Releases）。
-2. **变更记录**：发布前在 `CHANGELOG.md` 将 `[Unreleased]` 内容归档为对应版本小节（`1.0.1` 已于 2026-12-26 归档为 `[1.0.1]`）。
+1. **版本号**：`VERSION` 与 `package.json` 为 `1.0.2`（2026-12-26；`1.0.1` 构建/发布工作流与首个正式版 `1.0.0` 的标签及发布说明见 GitHub Releases）。
+2. **变更记录**：发布前在 `CHANGELOG.md` 将 `[Unreleased]` 内容归档为对应版本小节（`1.0.2` 已于 2026-12-26 归档为 `[1.0.2]`）。
 3. **发布前门禁**：
-   - `npm run check` 全绿（当前 14 套件 / 48 用例，含 `check:version`）；
+   - `npm run check` 全绿（当前 15 套件 / 53 用例，含 `check:version`）；
    - `npm run build:patch` 全绿（`minimal`/`full` 合成夹具构建校验 + CLI 生命周期验证，输出 `dist/build-report.json` 与源码 zip）；
    - 补丁生命周期全量回归通过（安装/幂等/更新重打/不兼容拒绝/逐字节还原/进程占用中止/cleanup-only）；
    - 真实应用隔离沙箱回归通过并记录证据（`minimal` §2.1、`full` §2.3，asar 副本生命周期 §2.2）；
