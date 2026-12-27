@@ -20,7 +20,7 @@
 
 ### Changed
 
-- 版本升级至 `1.0.2`：`VERSION`、`package.json` 与版本一致性检查覆盖位置同步；测试计数全仓更新为 15 套件 / 53 用例；同批修复上一轮代码审查中的高危运行时缺陷。
+- 版本升级至 `1.0.2`：`VERSION`、`package.json` 与版本一致性检查覆盖位置同步；测试计数全仓更新为 15 套件 / 53 用例；同批修复上一轮代码审查中的高危运行时缺陷。推送提交 `205f068`、`778fd23` 与标签 `v1.0.2` 后，远端 CI run `52132110748` success（artifact `antigravity-cn-build-52132110748`，255589 B），Release run `52132136303` success（Release `v1.0.2` 资产：`antigravity-cn-v1.0.2-source.zip` 259460 B、`build-report.json` 2211 B）。
 
 ## [1.0.1] - 2026-12-26
 
