@@ -77,6 +77,6 @@ $ npm run build:patch
   minimal: 1101 B → 89031 B｜检查 6 个 JS｜patchedSha256=5ecb2d74c2b9127aaeced978ab3fa102307c4c37e2e2fea9c70f70aa9bc12a03
   full: 1101 B → 123708 B｜检查 9 个 JS｜patchedSha256=0a860a29775475a00ba1861d51a2bbb59f386476e0ae617f9b2169728d8eafa2
   生命周期：minimal/full install → status → diagnose → already-patched → uninstall（逐字节还原）通过
-产物：dist/antigravity-cn-v1.0.1-source.zip（81 文件，252608 B）
+产物：dist/antigravity-cn-v1.0.1-source.zip（81 文件）
 报告：dist/build-report.json
 ```
