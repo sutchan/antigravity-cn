@@ -28,7 +28,7 @@
 
 ## 3. 已知坑与约束
 
-- **验收基线**：`npm run check` 全绿（**14 套件 / 48 用例**，约 5～12 秒；`validate → check:version → test`）；`package.json` 的 `test` 脚本为 `node --test "tests/*.test.mjs"`，本机 Node 24 不接受 `node --test tests` 目录参数；CI 为 `.github/workflows/ci.yml`（`windows-latest` / Node 20）。
+- **验收基线**：`npm run check` 全绿（**14 套件 / 48 用例**，约 5～12 秒；`validate → check:version → test`）；`package.json` 的 `test` 脚本为 `node scripts/run-tests.mjs`（收集 `tests/*.test.mjs` 并以显式文件列表调用 `node --test`，兼容 Node 20：引号 glob 不会被展开，也规避 Node 24 不接受 `node --test tests` 目录参数）；CI 为 `.github/workflows/ci.yml`（`windows-latest` / Node 20）。
 - **版本一致性门禁**：`scripts/check-version.mjs` 校验 `VERSION`/`package.json`、README 徽章 `version-<x>-` 与当前状态标题、`CHANGELOG.md` `## [<x>]`、`docs/install-deploy.md` 的 `"toolVersion"` 与 `查看工具版本（<x>）`、`docs/usage.md` `（当前 \`<x>\`）`、`docs/architecture.md` `"toolVersion"`；改版本或相关文档模板时须同步。
 - **回滚用例注入点**：`patch/src/install.mjs` v1.2.1 支持 `deps.atomicWriteFile` / `deps.removeFileIfExists` 注入（仅测试用于验证写入失败回滚，不增加 CLI 绕过开关）；`tests/cli-rollback.test.mjs` 覆盖 T-PAT-08/09。
 - **性能测量环境**：本机 CPU 持续约 100% 负载（外部工具占用），全新 profile 启动到引导页波动 8.5～27 秒；T-PERF-02 对照改用同一宿主机下持久隔离 profile 热启动（4 组中位数 原版 8,935 ms / 补丁 8,184 ms），计时脚本放 `.tmp/m4-perf/` 已清理。

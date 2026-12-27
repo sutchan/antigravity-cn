@@ -15,7 +15,7 @@
     "start": "node patch/cli.mjs",
     "validate": "node scripts/validate-locales.mjs",
     "check:version": "node scripts/check-version.mjs",
-    "test": "node --test \"tests/*.test.mjs\"",
+    "test": "node scripts/run-tests.mjs",
     "check": "npm run validate && npm run check:version && npm test"
   }
 }

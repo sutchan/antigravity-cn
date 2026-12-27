@@ -310,7 +310,7 @@
 
 - 运行环境：GitHub Actions `windows-latest` runner（`windows-latest` / Node 20），工作流 `.github/workflows/ci.yml`。
 - 触发与权限：`push` 与 `pull_request` 到 `main` / `develop`；`permissions: contents: read`；`concurrency` 按分支取消过期运行；`timeout-minutes: 15`。
-- 门禁步骤：`actions/checkout@v4` → `actions/setup-node@v4`（Node 20）→ `npm run check`（= `npm run validate` 词库校验 → `npm run check:version` 版本一致性检查 → `node --test "tests/*.test.mjs"` 14 套件 / 48 用例）→ `node patch/cli.mjs --version`。
+- 门禁步骤：`actions/checkout@v4` → `actions/setup-node@v4`（Node 20）→ `npm run check`（= `npm run validate` 词库校验 → `npm run check:version` 版本一致性检查 → `node scripts/run-tests.mjs` 收集 `tests/*.test.mjs` 调用 `node --test`，14 套件 / 48 用例）→ `node patch/cli.mjs --version`。首轮远端运行（run `52076687249`）因 Node 20 不展开带引号的 `tests/*.test.mjs` glob 失败，已改为显式文件列表脚本 `scripts/run-tests.mjs` 修复。
 - 版本一致性检查：`scripts/check-version.mjs` 以 `VERSION` 与 `package.json` 为基准，核对 README 徽章/当前状态标题、`CHANGELOG.md` 对应版本小节与 `docs/install-deploy.md`/`docs/usage.md`/`docs/architecture.md` 关键版本示例。
 - 不依赖真实 Antigravity 安装的用例进入 CI（包括 `cli-rollback.test.mjs` 的回滚/配置键用例）；需要真实应用的沙箱端到端与手工验收（T-I18N/T-MENU/T-DOM 真实页面/T-SHELL/故障注入等）仍在 T-M4-01 跟踪，结果记录在 `docs/testing.md`。
 - 测试产物（报告、覆盖率）写入约定产物目录并 gitignore，不写入仓库根目录。

@@ -15,6 +15,8 @@
 
 ### Changed
 
+- 测试入口改为 `scripts/run-tests.mjs`（`package.json` 的 `test` 脚本）：收集 `tests/*.test.mjs` 并以显式文件列表调用 `node --test`，修复 GitHub Actions 首轮运行（Node 20）不展开带引号 glob 导致 `Could not find 'D:\a\...\tests\*.test.mjs'` 的问题，同时兼容本机 Node 24。
+
 - 文档与测试计数同步为 14 套件 / 48 用例并写入 CI 现状：`README.md`（测试徽章、门禁状态、仓库结构）、`docs/testing.md` v1.4（新增 §2.4 剩余可执行边界记录、§10 改为 CI 已建立现状、用例状态更新）、`docs/README.md` v1.7、`docs/install-deploy.md` v1.5、`docs/development.md` v1.3、`PROMPT.md` v1.5、`docs/TASKS.md` v1.8、`docs/STATE.md` v2.0、`.github/CONTRIBUTING.md`、`.github/pull_request_template.md`。
 
 ## [1.0.0] - 2026-12-26
