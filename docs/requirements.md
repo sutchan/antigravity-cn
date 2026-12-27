@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/requirements.md` |
-| 版本 | v1.7（需求基线 + 2026-12-26 发布决策、full 模式与 1.0.3 同步） |
+| 版本 | v1.8（需求基线 + 发布决策、full 模式与 1.0.4 同步） |
 | 日期 | 2026-12-26 |
-| 状态 | 需求已定稿；M1/M2/M3 已完成（`minimal` 与 `full` 模式均已落地并通过真实应用隔离沙箱回归与 asar 副本验证）；M4 核心回归、发布材料与许可/渠道/支持政策完成，首个正式版 `1.0.0` 已发布（2026-12-26）；未逐项验证的手工边界继续列入 T-M4-01 |
+| 状态 | 需求已定稿；M1～M4 核心已完成（`minimal` 与 `full` 模式均已落地并通过真实应用隔离回归与 asar 副本验证）；未逐项验证的手工边界列入 T-M4-01 |
 | 关联文档 | `docs/application-analysis.md`（应用分析报告，含证据与实测数据）；`docs/m1-feasibility.md`（M1 PoC 记录与最终技术选型）；`docs/m2-dictionary.md`（M2 词库建设报告与校验结果） |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
@@ -19,7 +19,7 @@
 | 词库策略 | **官方词条为主 + 增量自译** | 复用官方 zh-CN 7,577 条词条；仅对未汉化部分增量翻译并统一术语表与审校 |
 | 许可与分发（2026-12-26） | **MIT + 仅 GitHub 仓库/Release** | 代码与自译补充词库采用 MIT 许可；仅经 GitHub 仓库/Release 分发（不含官方文件与官方词条），不发布 npm 公共包 |
 | 支持政策（2026-12-26） | **仅 Windows 10/11 x64 + Antigravity 2.43.1** | 其他版本由工具返回 `incompatible` 并零写入拒绝，适配后另行发布 |
-| 版本编号（2026-12-26） | **1.0.3 正式版** | `VERSION` 与 `package.json` 为 1.0.3（1.0.2 高危运行时修复、1.0.1 构建/发布工作流与首个正式版 1.0.0 已发布 GitHub Release；此前 0.9.0 为预发布基线） |
+| 版本编号（2026-12-26） | **1.0.4** | `VERSION` 与 `package.json` 为 1.0.4；版本历史见 `CHANGELOG.md`（`0.9.0` 为预发布基线） |
 
 ## 1. 背景与目标
 
@@ -221,17 +221,17 @@ antigravity-cn/
 └─ tests/                     词条、翻译核心、运行时契约与补丁生命周期测试
 ```
 
-> 上述目录已按 1.0.0 正式版现状落地；`full` 模式主进程壳层模块（`agy-i18n-main.js`/`main-menu.js`/`main-shell.js` 与 `patch/src/main-literals.mjs`）已接入编排。
+> 上述目录已按 1.0.4 现状落地；`full` 模式主进程壳层模块（`agy-i18n-main.js`/`main-menu.js`/`main-shell.js` 与 `patch/src/main-literals.mjs`）已接入编排。
 
 ### 6.2 关键技术点与备选路径
 
 | 目标 | 推荐路径 | 备选/说明 |
 | --- | --- | --- |
 | 启用官方 zh-CN | 通过补丁注入使 `enable-i18n` 生效。**M1 已验证路径**：`dist/preload.js` 经 `webFrame.executeJavaScript` 在主世界包装 `WebSocket`，仅向本地 `GetMendelFlags` 响应的 `data` 帧补入 `enable-i18n` 实验项；不开启 `devMode`、不注入 `enable-developer-mode`（详见 `docs/m1-feasibility.md` §1） | 仅写 `app_storage.json` 的 `customFlagOverrides` + `agy.locale`（零改动）：需 `enable-developer-mode` 实验生效，否则无效，且开启后会暴露开发者设置；直接写 `localStorage['agy.locale']` 经实测无效 |
-| 渲染层缺口 | 渲染层注入层：补充翻译映射/拦截 `chrome.i18n.getMessage` 与 DOM 文案替换 + `fetch('/i18n/zh-CN.json')` 响应增强（在主进程 preload 或 `session.registerPreloadScript` 中完成） | 不推荐直接替换 `language_server.exe` 内嵌的 `main.js`/`zh-CN.json`（256 MB 二进制、更新频繁、无签名校验保障） |
-| 主进程菜单 | 修改 `app.asar` 中 `dist/menu.js` 与菜单初始化：用中文标签重建菜单/统一翻译默认 Electron 菜单模板，同时修正 `configureEditMenu`/`configureViewZoomMenu` 对英文 label 的依赖 | Electron 默认菜单模板位于 `Antigravity.exe` 内不可改；需在 main 进程创建后替换整个 ApplicationMenu（或基于默认模板重建中文菜单） |
-| 主进程对话框/托盘/模板 | 将 `dist/` 相关文件中的硬编码字符串替换为读取中文词库的 `t(key)`（或由词库生成替换后的 JS 模块），HTML 模板按 locale 选择中文模板与 `<html lang="zh-CN">` | 也可在 main 进程加载前 monkey-patch `dialog` API，但成本与可靠性不如源码级替换 |
-| 词库加载 | 词库位于 `locales/zh-CN/`：渲染层 DOM 注入层读取 `renderer-extra.json`（197 条，`key === en`）；主进程原生文案读取 `main.json`（270 条点分 key）；`glossary.json`（30 术语与约定）供审校/回归对照；`whitelist.json` 记录官方已覆盖、保留英文与排除项（M2 已生成并经 `scripts/validate-locales.mjs` 校验） | 词库随补丁安装到应用数据目录（不写入安装目录），更新应用时由补丁器覆盖/重装；官方 7,577 条词条不随工具分发，运行时读取用户本机原有 `/i18n/zh-CN.json` |
+| 渲染层缺口 | 主世界 DOM 翻译层（`MutationObserver` + 词典 + 跳过规则），由 `dist/preload.js` 内联脚本在加载期注入 | 不推荐直接替换 `language_server.exe` 内嵌的 `main.js`/`zh-CN.json`（256 MB 二进制、更新频繁、无签名校验保障） |
+| 主进程菜单 | 在 `dist/main.js` 锚点注入 `dist/agy-i18n-main.js`，运行时包装 `Menu`/`Tray`/`dialog` 等 API 翻译并重建菜单 | Electron 默认菜单模板位于 `Antigravity.exe` 内不可改；需在 main 进程创建后替换整个 ApplicationMenu（或基于默认模板重建中文菜单） |
+| 主进程对话框/托盘/模板 | 运行时包装 `dialog`/`Tray`/`BrowserWindow` 等 API 翻译；`data:text/html` 辅助页面由词库翻译；通知标题与托盘状态由 `patch/src/main-literals.mjs` 定点替换 | 也可直接替换 `dist/` 源码字符串，但需逐版本维护锚点，成本更高 |
+| 词库加载 | 词库位于 `locales/zh-CN/`：渲染层 DOM 注入层使用 `renderer-extra.json`（197 条，`key === en`）；主进程原生文案使用 `main.json`（270 条点分 key）；`glossary.json`（30 术语与约定）供审校/回归对照；`whitelist.json` 记录官方已覆盖、保留英文与排除项（`scripts/validate-locales.mjs` 校验） | 词库由构建脚本在构建期内联进注入脚本，不运行时读取外部文件；官方 7,577 条词条不随工具分发，运行时读取用户本机原有 `/i18n/zh-CN.json` |
 | 更新兼容 | 补丁器维护 `manifests/`（应用版本 → 支持状态与文件哈希）；安装时记录原始文件备份、SHA-256 与工具版本；更新后检测哈希不匹配并提示重打 | 可选 P1：启动前守护检查 |
 
 ### 6.3 方案对比摘要
@@ -289,8 +289,8 @@ antigravity-cn/
 | M0 需求基线 | 应用分析与需求确认（本轮） | `docs/application-analysis.md`、`docs/requirements.md` |
 | M1 可行性验证（PoC） | 验证：① 启用官方 zh-CN 的最优注入路径；② `app.asar` 主进程中文菜单重建方案；③ 更新后重打流程；④ 注入层词库增强可行性（已完成） | PoC 记录与最终技术选型：`docs/m1-feasibility.md` |
 | M2 词库建设（已完成） | 提取并校验官方词条、整理渲染层缺口清单与白名单、主进程/模板词条提取、增量翻译与审校、术语表定稿 | `locales/zh-CN/`（`renderer-extra.json` 197 条、`main.json` 270 条、`glossary.json` 30 术语、`whitelist.json` 293 候选分类）、`scripts/validate-locales.mjs`、`docs/m2-dictionary.md`；全部词条 `ai-reviewed` 待人工终审 |
-| M3 补丁器实现（已完成） | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具 v1.0（随 1.0.0 发布） |
-| M4 回归与发布（核心回归已完成并发布 1.0.0） | 按第 7 节完成核心验收与多场景回归；整理使用说明与免责声明 | 首个正式版本 `1.0.0`（2026-12-26）与测试记录（`docs/testing.md` §2.1～§2.3；剩余手工边界见 §2.3 与 §6） |
+| M3 补丁器实现（已完成） | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具（当前 1.0.4；`minimal` 与 `full` 模式） |
+| M4 回归与发布（已完成核心回归） | 按第 7 节完成核心验收与多场景回归；整理使用说明与免责声明 | 首个正式版本 `1.0.0` 及后续版本（版本历史见 `CHANGELOG.md`；测试记录见 `docs/testing.md`，剩余手工边界见 T-M4-01） |
 | M5 持续维护 | 跟随 Antigravity 新版本适配词库与注入点 | 版本适配更新 |
 
 ## 9. 风险与缓解
@@ -315,7 +315,7 @@ antigravity-cn/
 4. 词库审校流程与责任人：是否接受 AI 辅助初译 + 人工按术语表审校？是否需要保留术语表外的高频英文（如 `Skill`、`Sidecar`）。
 5. ~~发布与分发渠道、开源许可、以及是否声明“仅支持 Windows + 具体版本区间”的支持政策。~~ **已确认（2026-12-26）**：许可 MIT；仅 GitHub 仓库/Release 分发（不发布 npm）；支持政策仅 Windows 10/11 x64 + Antigravity `2.43.1`；首个正式版本 `1.0.0` 已于 2026-12-26 发布（此前 `0.9.0` 为预发布基线；见 §0 与 `docs/install-deploy.md` §7）。
 
-> 状态说明（2026-12-26）：第 1 项技术栈已按 Node.js ESM CLI 落地（`patch/cli.mjs`，无 GUI，`minimal` 模式可用；是否提供 GUI 未定）；第 2 项已在 `minimal` 模式采用改写 `app.asar` 的方案并经真实应用 CDP 沙箱回归；第 3 项守护模式与第 4 项人工终审责任仍待确认（见 `docs/TASKS.md`）。
+> 状态说明：第 1 项技术栈已按 Node.js ESM CLI 落地（`patch/cli.mjs`，无 GUI；是否提供 GUI 未定）；第 2 项已采用改写 `app.asar` 的方案（`minimal` 与 `full` 模式，并经真实应用隔离回归）；第 3 项守护模式与第 4 项人工终审责任仍待确认（见 `docs/TASKS.md`）。
 
 ## 附录 A：关键路径与配置键速查
 
@@ -331,22 +331,6 @@ antigravity-cn/
 | 关键开关 | Mendel 实验 `enable-i18n`、`enable-developer-mode`；`window.__APP_CONFIG__.devMode` |
 | 更新配置 | `resources\app-update.yml` |
 
-## 附录 B：术语表（以官方 zh-CN 词条为准）
+## 附录 B：术语表
 
-| 英文 | 中文 | 英文 | 中文 |
-| --- | --- | --- | --- |
-| Agent | 智能体 | Subagent | 子智能体 |
-| Workspace | 工作区 | Task | 任务 |
-| Project | 项目 | Command | 命令 |
-| Conversation | 对话 | Workflow | 工作流 |
-| Artifact | 产物 | Side Question | 支线提问 |
-| Terminal | 终端 | Checkpoint | 检查点 |
-| Browser | 浏览器 | Browser Use | 浏览器使用 |
-| Settings | 设置 | Computer Use | 计算机使用 |
-| Plugin | 插件 | Extension | 扩展 |
-| Model | 模型 | Prompt | 提示词（按官方词条上下文统一） |
-| Skill | Skill（保留） | Sidecar | Sidecar（保留） |
-
-> 新增词条若与官方词条同义，必须先在官方 `zh-CN.json` 中检索并沿用其译法；无对应时再按术语表与语境自译并登记。
->
-> **M2 术语定稿补充**（完整 30 条术语与 8 条约定见 `locales/zh-CN/glossary.json` 与 `docs/m2-dictionary.md` §4）：Orchestrator → 编排器（官方个别位置保留英文）；Chief of Staff → 幕僚长；Passkey → 通行密钥；Extension → 扩展程序（本需求正文术语表的「扩展」以本补充为准）；PIN 保留英文（唯一允许译文与英文相同的词条，登记于 `whitelist.json` 的 `sameAsEnAllowed`）；Coordinator → 协调器；Review → 审阅（按语境）；Credits → 点数；Google Drive/Chat/Docs/Sheets、模型名与内部代号保留英文。
+术语与译名统一以 `docs/glossary.md` 与 `locales/zh-CN/glossary.json`（30 术语与 8 条约定）为准，本文不重复维护；新增词条若与官方词条同义，须先在官方 `zh-CN.json` 中检索并沿用其译法。

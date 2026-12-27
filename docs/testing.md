@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v1.7 |
+| 版本 | v1.8 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（自动化测试套件 24 套件 / 71 用例；`minimal` 与 `full` 模式均已完成真实应用隔离沙箱回归，`full` 另完成 asar 副本生命周期验证与剩余可执行边界 §2.4；中低危加固与辅助工具见 §2.6；部分手工边界未逐项验证，见 §2.3 与 §6） |
+| 状态 | 现行（自动化测试套件 24 套件 / 71 用例；当前版本 1.0.4；部分手工边界未逐项验证，见 §2.3 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -18,7 +18,7 @@
 
 ## 2. 当前测试状态
 
-截至 2026-12-26（项目版本 1.0.3 正式版；M1/M2/M3 完成，M4 `minimal` 真实 CDP 沙箱回归、`full` 真实 asar 副本与真实应用隔离回归完成）：
+截至 2026-12-26（项目版本 1.0.4；M1/M2/M3 完成，M4 `minimal` 真实 CDP 沙箱回归、`full` 真实 asar 副本与真实应用隔离回归完成）：
 
 | 项 | 状态 |
 | --- | --- |
@@ -55,7 +55,7 @@
 
 - **沙箱 profile 隔离教训**：仅重定向 `APPDATA`/`LOCALAPPDATA` 与 `--user-data-dir` 不足以隔离应用：其语言服务器以 `--app_data_dir antigravity` 读写了真实 `%USERPROFILE%\.gemini\antigravity`（首次沙箱尝试在真实 `.gemini` 产生 `daemon\hub_41520.json` 等文件；后续运行已同时重定向 `USERPROFILE`/`HOME`）。该残留文件清理待用户确认；沙箱验证规范已补充到 §4.1 与 `docs/install-deploy.md` §6.2。
 - 隔离全新 profile 下界面停留在引导/登录页（`/onboarding`），因此设置页语言切换、自动横幅交互（T-I18N-02/03/04）、已登录主界面与真实 `agy.locale` 持久化未在本次回归覆盖。
-- 本次回归时 `full` 模式尚未实现，主进程菜单/对话框/托盘/辅助页面（T-MENU/T-SHELL）未验收；M3 后续已实现 `full` 模式并通过合成测试与真实 asar 副本沙箱验证（见 §2.2），真实应用界面验收仍待 T-M4-01。
+- 本次回归时 `full` 模式尚未实现，主进程菜单/对话框/托盘/辅助页面（T-MENU/T-SHELL）未在本次验收；其后已在 §2.2/§2.3 补齐 `full` 模式验证，剩余真实界面边界仍归 T-M4-01。
 - 首屏英文闪烁：隔离新 profile 下启动到稳定中文为 8.5～12.3 秒；原版/补丁启动耗时对照已在 §2.4 补齐（补丁版未测得更慢，增量 ≤1 秒目标满足，见 §2.4）。
 - 运行中应用探测 `wsl.exe` 被本机安全策略阻止（应用日志报 `spawn EPERM`），属于测试环境限制，与本补丁无关。
 
@@ -144,28 +144,13 @@
 - `locales/zh-CN/main.json` 270 条中占位符模板（字面量 ≥4）共 74 条；其中单词字面量模板仅 1 条：`tray.menu.openApp`（`Open {appName}` → `打开 {appName}`），已由 `translator.js` v1.1.1 的「占位符值不得以小写单词开头」约束与 `tests/translator.test.mjs` 回归用例覆盖；最长字面量为 153 字符的长句模板；`renderer-extra.json` 仅为精确词典（无占位符模板），不参与模板匹配。
 - 仍待执行：真实页面动态内容与聊天区/代码块抽样（T-DOM-05 与 T-DOM-06 的运行时抽样）、故障注入（T-SAFE-01/04）与网络抓包（T-SAFE-02）。
 
-### 2.5 高危运行时缺陷修复（2026-12-26，1.0.2）
+### 2.5 高危运行时缺陷修复（1.0.2）
 
-针对上一轮代码审查发现的三项高危问题完成修复并补回归测试（均为无需真实应用的自动化验证；真实应用复测仍属 T-M4-01 手工边界）：
+三项高危修复（base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `Proxy` 包装）及对应回归测试已归档至 `CHANGELOG.md` [1.0.2] 与 §6 用例表。
 
-1. **base64 data URL 乱码**：`patch/runtime/translator.js` v1.2.0 + `patch/runtime/translator-html.js` v1.0.1 将 `translateDataUrl` 的 `;base64` 分支改为纯 JS UTF-8 base64 往返编解码（无 `Buffer` 的渲染层同样生效），无效 base64 原样返回；HTML/data URL 段拆分为子模块由 `buildTranslatorScript` 构建期内联单文件；`tests/translator.test.mjs` v1.0.3 新增往返用例（有/无 `Buffer` 两种沙箱），`tests/runtime-contract.test.mjs` v1.0.3 校验内联标记展开与语法。
-2. **WebSocket 回环边界**：`patch/runtime/renderer-flags.js` v1.0.2 仅对回环地址（`127.0.0.1`、`[::1]`、`::1`、`localhost`）的 `ws:`/`wss:` 连接包装注入，远端 URL 直接返回原生实例；`tests/runtime-injection.test.mjs` v1.0.2 新增远端不被包装、回环仍注入用例。
-3. **原生 MenuItem 与托盘边界**：`patch/runtime/main-menu.js` v1.0.1 移除 `wrapClick` 的 `Proxy`，改为临时换回英文 `label` 后于 `finally` 恢复；`Tray.setToolTip` 对非字符串入参原样透传；新增 `tests/full-menu-native.test.mjs`（2 用例）模拟受检 getter/setter 的 `Illegal invocation` 并验证点击后恢复中文标签。
+### 2.6 中低危加固与辅助审计/审校工具（1.0.3）
 
-`npm run check` 全绿：**15 套件 / 53 用例**；`npm run build:patch` 通过（`minimal` 1101 → 92,681 B、`full` 1101 → 127,704 B，源码 zip 83 文件）。
-
-### 2.6 中低危加固与辅助审计/审校工具（2026-12-26，1.0.3）
-
-针对上一轮代码审查中的中/低危问题完成加固，并补齐可自动化的 M4 静态边界与词库终审辅助工具（均为自动化验证，不替代真实桌面交互验收）：
-
-1. **asar 边界校验复用**：`patch/src/asar.mjs` v1.1.0 抽出 `entryRange`（整数/非负/不越界校验），`readEntry` 与 `patchAsarBuffer` 读取未替换原条目共用，越界偏移不再被 `subarray` 静默截断。
-2. **原子写入与日志脱敏**：`patch/src/atomic.mjs` v1.1.0 使用 `crypto.randomBytes(8)` 临时名、`wx` 独占创建与父目录 fsync（不支持平台忽略）；`patch/src/logger.mjs` v1.1.0 扩展脱敏（Bearer/Basic、token/password/secret/api_key/authorization/cookie、URL 查询参数、用户目录替换为 `%USER%`/`%USERPROFILE%`）。
-3. **回滚容错与清单/卸载判定**：`patch/src/install.mjs` v1.3.0 回滚步骤独立执行并记录失败明细，清单损坏降级为未安装处理（基线 asar 可重建）；`patch/src/manifest.mjs` v1.1.0 新增 `readManifestState`；`patch/src/inspect.mjs` v1.2.0 返回 `manifest-invalid` 与 `manifestError`；`patch/src/uninstall.mjs` v1.1.0 区分 `already-original`/`app-updated`/`未知改动拒绝`，损坏清单拒绝卸载并保留现场。
-4. **CLI `--json` 错误输出**：`patch/cli.mjs` v1.2.0 错误时向 stderr 输出 `{ "error": { "exitCode", "message" } }`，导出 `describeError`/`formatCliError`。
-5. **词库人工终审工具**：`scripts/review-lexicon.mjs`（`npm run review:lexicon`）支持 `--kind/--module/--status/--sample/--seed/--format/--out`，按固定种子抽样生成 en/zh 对照表与审校进度清单，服务 T-M2-01。
-6. **M4 边界静态审计**：`scripts/audit-boundaries.mjs`（`npm run check:boundaries`，已纳入 `npm run check` 与 CI）核对 8 类系统 UI 词库覆盖（系统对话框、托盘通知、SSH、远程断连、设备授权/安全、WSL、辅助页、设置/语言静态词条）与 13 项主进程注入符号；报告标注 `static-only`，不宣称真实交互已验收。
-
-回归用例：`tests/core-hardening.test.mjs`（5 用例）、`tests/cli-hardening.test.mjs`（6 用例）、`tests/cli-rollback-resilience.test.mjs`（1 用例）、`tests/lexicon-tools.test.mjs`（6 用例），`tests/runtime-injection.test.mjs` 日志脱敏断言同步为 `token=[redacted]`。`npm run check` 全绿：**24 套件 / 71 用例**。
+中低危加固（asar 边界校验复用、原子写入与日志脱敏、回滚容错与清单/卸载判定、CLI `--json` 错误输出）与辅助工具（`scripts/review-lexicon.mjs` 词库审校、`scripts/audit-boundaries.mjs` M4 边界静态审计）已归档至 `CHANGELOG.md` [1.0.3]，回归用例见 `tests/core-hardening.test.mjs`、`tests/cli-hardening.test.mjs`、`tests/cli-rollback-resilience.test.mjs`、`tests/lexicon-tools.test.mjs`。
 
 ## 3. 测试分层
 
@@ -295,19 +280,9 @@
 | T-SAFE-04 | 词库请求失败回退官方 `en`，不白屏 | 待执行 |
 | T-SAFE-05 | 全流程无用户会话/项目数据改动 | 部分：工具不改用户数据，真实安装目录三文件哈希一致，本轮 `full` 隔离沙箱前后真实 `.gemini` mtime 未变（§2.3）；但首次沙箱因未隔离 `USERPROFILE` 曾留下文件（§2.1），全量哈希对比未做 |
 
-## 7. 验收标准（需求文档 §7.2）
+## 7. 验收标准
 
-| 指标 | 目标 |
-| --- | --- |
-| 官方 zh-CN 词条完整率 | 100%（7,577/7,577 键有译文，0 缺失、0 占位符错误；89 条与英文相同属合理保留） |
-| 范围可见文案汉化覆盖率 | 主进程 UI 文件与清单内渲染层可见文案 100%（白名单除外，抽样复核） |
-| 占位符/变量一致性校验 | 100% 通过 |
-| 备份还原校验 | SHA-256 100% 一致 |
-| 崩溃/白屏回归 | 0 起；登录、发消息、终端、文件操作、设置、更新检查全部通过 |
-| 启动性能增量 | ≤1 秒 |
-| 安装/卸载耗时 | ≤30 秒 |
-
-功能验收按 `docs/requirements.md` §7.1 九项清单逐条确认（官方语言包、主菜单、对话框、辅助页面、托盘、缺口文案、安装/还原、更新兼容、异常安全）。
+指标与功能验收清单以 `docs/requirements.md` §7.1～§7.2 为准（官方词条完整率、占位符一致性、备份还原校验、启动性能增量、安装/卸载耗时等）；本文 §6 记录各用例的验证状态。
 
 ## 8. 测试执行与记录
 
@@ -329,13 +304,11 @@
 
 反馈缺陷时请附 `docs/usage.md` §5.2 所列信息，禁止包含敏感数据。
 
-## 10. CI 配置（已建立）
+## 10. CI 配置
 
-- 运行环境：GitHub Actions `windows-latest` runner（`windows-latest` / Node 20），工作流 `.github/workflows/ci.yml`。
-- 触发与权限：`push` 与 `pull_request` 到 `main` / `develop`；`permissions: contents: read`；`concurrency` 按分支取消过期运行；`timeout-minutes: 15`。
-- 门禁步骤：`actions/checkout@v4` → `actions/setup-node@v4`（Node 20）→ `npm run check`（= `npm run validate` 词库校验 → `npm run check:version` 版本一致性检查 → `npm run check:boundaries` M4 边界静态审计 → `node scripts/run-tests.mjs` 收集 `tests/*.test.mjs` 调用 `node --test`，24 套件 / 71 用例）→ `node patch/cli.mjs --version`。首轮远端运行（run `52076687249`，节点 `ff9d05b`）因 Node 20 不展开带引号的 `tests/*.test.mjs` glob 失败（`Could not find 'D:\a\...\tests\*.test.mjs'`），已改为显式文件列表脚本 `scripts/run-tests.mjs`；修复后 run `52076913911`（节点 `436c34f`）全部步骤 success。
-- 版本一致性检查：`scripts/check-version.mjs` 以 `VERSION` 与 `package.json` 为基准，核对 README 徽章/当前状态标题、`CHANGELOG.md` 对应版本小节与 `docs/install-deploy.md`/`docs/usage.md`/`docs/architecture.md` 关键版本示例。
-- 不依赖真实 Antigravity 安装的用例进入 CI（包括 `cli-rollback.test.mjs` 的回滚/配置键用例）；需要真实应用的沙箱端到端与手工验收（T-I18N/T-MENU/T-DOM 真实页面/T-SHELL/故障注入等）仍在 T-M4-01 跟踪，结果记录在 `docs/testing.md`。
-- 补丁构建门禁（`npm run build:patch`）：`scripts/build-patch.mjs` 以 `tests/helpers/asar-fixture.mjs` 合成夹具验证 `minimal`/`full` 构建（锚点唯一、无 `/*__AGCN_` 残留、全部 JS `vm.Script` 语法合法、必需文件完整）与 CLI 生命周期（安装/状态/诊断/幂等/卸载逐字节还原），产物为 `dist/build-report.json` 与 `dist/antigravity-cn-v<版本>-source.zip`；合成夹具不含 Antigravity 官方文件，产物不可作为真实应用补丁安装。
-- 标签自动发布：`.github/workflows/release.yml` 在 `push tag v*` 时校验标签与 `VERSION` 一致、运行全量门禁与构建，再通过 `softprops/action-gh-release@v2` 上传源码 zip 与构建报告（`permissions: contents: write`）。
-- 测试产物（报告、覆盖率、源码 zip）写入约定产物目录 `dist/` 并 gitignore，不写入仓库根目录。
+- 运行环境：GitHub Actions `windows-latest`（Node 20），工作流 `.github/workflows/ci.yml`；触发为 `push` / `pull_request` 到 `main` / `develop`（`permissions: contents: read`、按分支取消过期运行、15 分钟超时）。
+- 门禁步骤：`actions/checkout@v4` → `actions/setup-node@v4`（Node 20）→ `npm run check`（`validate → check:version → check:boundaries → node scripts/run-tests.mjs`，24 套件 / 71 用例）→ `node patch/cli.mjs --version` → `npm run build:patch` 并上传构建产物与报告。
+- 版本一致性：`scripts/check-version.mjs` 以 `VERSION` 与 `package.json` 为基准，核对 README 徽章/当前状态标题、`CHANGELOG.md` 对应版本小节、关键文档版本示例与工作流步骤。
+- 补丁构建门禁：`npm run build:patch` 以 `tests/helpers/asar-fixture.mjs` 合成夹具验证 `minimal`/`full` 构建与 CLI 生命周期，输出 `dist/build-report.json` 与 `dist/antigravity-cn-v<版本>-source.zip`；产物不含 Antigravity 官方文件，写入 `dist/` 并 gitignore。
+- 标签发布：`.github/workflows/release.yml` 在 `push tag v*` 时校验标签与 `VERSION` 一致、运行全量门禁与构建，通过 `softprops/action-gh-release@v2` 上传源码 zip 与构建报告。
+- 需要真实应用的沙箱端到端与手工验收（T-I18N/T-MENU/T-DOM 真实页面/T-SHELL/故障注入等）不在 CI 执行，由 T-M4-01 跟踪并记录在本文。

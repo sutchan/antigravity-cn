@@ -1,6 +1,6 @@
 # Antigravity 简体中文汉化（antigravity-cn）
 
-[![Version](https://img.shields.io/badge/version-1.0.3-brightgreen.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-1.0.4-brightgreen.svg)](VERSION)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue.svg)](docs/install-deploy.md)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.43.1-blueviolet.svg)](manifests/baseline-2.43.1.json)
@@ -54,21 +54,20 @@ npm run check:boundaries           # M4 边界静态审计（词库覆盖与注�
 - 机器可读输出：普通命令加 `--json`；退出码 `0/1/2/10/11/12/13/14` 含义见 [`docs/install-deploy.md`](docs/install-deploy.md)。
 - 完整步骤、注意事项与卸载/重打流程见 [`docs/install-deploy.md`](docs/install-deploy.md) 与 [`docs/usage.md`](docs/usage.md)。
 
-## 当前状态（`1.0.3` 正式版）
+## 当前状态（`1.0.4` 正式版）
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
 | M0 需求基线 | 应用分析、需求定稿 | 已完成 |
 | M1 可行性验证（PoC） | 官方 zh-CN 启用路径、主进程中文菜单、更新重打流程、注入层词库增强 | 已完成（[`docs/m1-feasibility.md`](docs/m1-feasibility.md)） |
 | M2 词库建设 | 官方词条核对、缺口清单、主进程/模板词条提取、补充词库与术语定稿 | 已完成（[`docs/m2-dictionary.md`](docs/m2-dictionary.md)，词条 `ai-reviewed` 待人工终审） |
-| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI；`minimal` 与 `full` 两种模式 | 已完成（合成测试 + 真实 asar 副本沙箱验证） |
-| M4 回归与发布 | 全量验收回归、使用说明与免责声明定稿 | 已完成核心回归并发布 `1.0.0`（2026-12-26）：`minimal` 真实应用 CDP 沙箱回归（§2.1）、`full` 真实 asar 副本沙箱验证（§2.2）与真实应用隔离回归（§2.3）；尚未执行的手工边界见 `docs/testing.md` §2.3 与 §6 |
+| M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI；`minimal` 与 `full` 两种模式 | 已完成 |
+| M4 回归与发布 | 核心回归、使用说明与免责声明定稿 | 已完成核心回归并发布（详细记录见 [`docs/testing.md`](docs/testing.md)，未验证的手工边界见 §2.3 与 §6） |
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
-- 项目版本：`1.0.3` 正式版（2026-12-26；`1.0.2` 高危运行时修复、`1.0.1` 构建/发布工作流与 `1.0.0` 首个正式发布见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases)）。
-- 门禁：`npm run check` 全绿（24 套件 / 71 用例，含 `npm run check:version` 版本一致性检查与 `npm run check:boundaries` 边界静态审计）与 `npm run build:patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI（`.github/workflows/ci.yml`）在 push/PR 时于 `windows-latest` / Node 20 运行门禁、补丁构建验证并上传构建产物与报告；推送 `v*` 标签时 `.github/workflows/release.yml` 自动校验版本并发布 Release 资产（源码 zip 与构建报告，不含 Antigravity 官方文件）。
-- 已验证证据：`minimal` 真实应用 CDP 沙箱回归（[`docs/testing.md`](docs/testing.md) §2.1）、`full` 真实 asar 副本沙箱生命周期（§2.2）、真实应用隔离回归（§2.3）与剩余可执行边界（§2.4：回滚用例 T-PAT-08/09、原版/补丁启动耗时对照 T-PERF-02、单词字面量模板静态扫描 T-DOM-06）；§2.5 高危运行时修复与 §2.6 中低危加固及辅助工具；已登录设置页交互、系统对话框/托盘点击、故障注入与网络抓包等未验证边界已如实记录，相关手工验收继续列入 T-M4-01。
+- 项目版本：`1.0.4` 正式版（历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）。
+- 门禁：`npm run check` 全绿（24 套件 / 71 用例，含版本一致性与边界静态审计）与 `npm run build:patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产。
 
 ## 安全与退出码
 
@@ -90,13 +89,7 @@ npm run check:boundaries           # M4 边界静态审计（词库覆盖与注�
 
 ## 常见问题
 
-- **为什么界面偶尔先英文再变中文？** 官方 i18n 启用存在等待超时，首屏可能短暂显示英文，随后自动切换中文；详见 [`docs/faq.md`](docs/faq.md)。
-- **Antigravity 更新后怎么办？** 退出应用后重新运行 `node patch/cli.mjs install`，工具会识别新版原版文件并重打；未适配版本会以退出码 `10` 零写入拒绝。
-- **如何还原？** 运行 `node patch/cli.mjs uninstall`，按备份逐字节还原 `app.asar` 并清理工具数据。
-- **需要联网吗？** 不需要；工具不加载远程词库或脚本，也不收集/上传任何数据。
-- **为什么不发布 npm 包？** 项目仅通过 GitHub 仓库/Release 分发（不含 Antigravity 官方文件与官方词条）。
-
-更多问答见 [`docs/faq.md`](docs/faq.md)。
+安装/语言切换、首屏英文闪烁、更新重打、杀软与合规等问题见 [`docs/faq.md`](docs/faq.md)；常用操作见 [`docs/usage.md`](docs/usage.md)。
 
 ## 文档导航
 
@@ -122,7 +115,7 @@ npm run check:boundaries           # M4 边界静态审计（词库覆盖与注�
 antigravity-cn/
 ├─ README.md                     # 项目说明（本文件）
 ├─ LICENSE                       # MIT 许可（不含官方词条与 Antigravity 程序文件）
-├─ VERSION / package.json        # 版本号（1.0.3）与 npm 脚本
+├─ VERSION / package.json        # 版本号（1.0.4）与 npm 脚本
 ├─ PROMPT.md / CHANGELOG.md      # 接力执行指令与版本变更记录
 ├─ patch/cli.mjs                 # 命令行入口（install/uninstall/status/diagnose）
 ├─ patch/src/                    # 补丁核心与命令编排（asar、原子写入、备份、注入构建、编排、诊断等）

@@ -1,8 +1,8 @@
-// patch/src/uninstall.mjs v1.1.0
+// patch/src/uninstall.mjs v1.1.1
 // 卸载还原与更新后清理：仅当当前哈希等于 patchedSha256 才还原；否则区分「已是原版」「应用已更新」「未知改动」三种情况。
 
 import fs from "node:fs";
-import { parseAsar, readEntry } from "./asar.mjs";
+import { parseAsar, readAsarPackageVersion } from "./asar.mjs";
 import { atomicWriteFile, readFileIfExists, removeFileIfExists } from "./atomic.mjs";
 import { notInstalled, verifyFailed } from "./errors.mjs";
 import { sha256Buffer, sha256File } from "./hash.mjs";
@@ -12,9 +12,7 @@ import { assertAppNotRunning } from "./process-check.mjs";
 function readAsarVersion(asarPath) {
   try {
     const buffer = fs.readFileSync(asarPath);
-    const parsed = parseAsar(buffer);
-    const pkg = JSON.parse(readEntry(buffer, parsed, "package.json").toString("utf8"));
-    return typeof pkg.version === "string" && pkg.version ? pkg.version : null;
+    return readAsarPackageVersion(buffer, parseAsar(buffer));
   } catch {
     return null;
   }

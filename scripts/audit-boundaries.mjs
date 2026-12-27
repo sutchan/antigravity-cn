@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// scripts/audit-boundaries.mjs v1.0.0
+// scripts/audit-boundaries.mjs v1.0.1
 // M4 剩余边界静态审计（T-M4-01 可自动化部分）：核对系统 UI 类别词库覆盖与主进程注入符号存在性。
 // 仅静态检查，不代表真实桌面交互验收；剩余人工边界仍以 docs/testing.md 为准。
 // 用法：node scripts/audit-boundaries.mjs [--json] [--out <path>]
@@ -21,7 +21,7 @@ export const CATEGORIES = [
   { id: "settings-language-static", label: "设置/语言/更新类渲染层文案（静态词条）", taskRefs: "T-I18N-02/03/04", dict: "renderer", enPattern: "language|restart|update|setting|sign in|feedback" },
 ];
 
-export const HOOK_NEEDLES = [
+const HOOK_NEEDLES = [
   { id: "dialog-showErrorBox", file: "patch/runtime/main-shell.js", needle: "showErrorBox" },
   { id: "dialog-showMessageBox", file: "patch/runtime/main-shell.js", needle: '"showMessageBox"' },
   { id: "dialog-showMessageBoxSync", file: "patch/runtime/main-shell.js", needle: '"showMessageBoxSync"' },

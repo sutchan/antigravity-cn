@@ -1,4 +1,4 @@
-// patch/src/process-check.mjs v1.0.0
+// patch/src/process-check.mjs v1.0.1
 // 检测 Antigravity 相关进程：运行中必须中止写入，不强杀用户进程。
 
 import { execFileSync } from "node:child_process";
@@ -6,7 +6,7 @@ import { EXIT_CODES, PatchError } from "./errors.mjs";
 
 const TARGET_PROCESS_NAMES = new Set(["antigravity.exe", "language_server.exe"]);
 
-export function parseTasklistOutput(text) {
+function parseTasklistOutput(text) {
   const found = new Set();
   const matches = String(text ?? "").matchAll(/^"([^"]+)"/gm);
   for (const match of matches) {

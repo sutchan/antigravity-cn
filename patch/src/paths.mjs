@@ -1,13 +1,13 @@
-// patch/src/paths.mjs v1.0.0
+// patch/src/paths.mjs v1.0.1
 // 默认安装目录、补丁工具数据目录（安装目录之外）与仓库基线路径解析。
 
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { notInstalled, usageError } from "./errors.mjs";
+import { usageError } from "./errors.mjs";
 
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
-export const PROJECT_ROOT = path.resolve(MODULE_DIR, "..", "..");
+const PROJECT_ROOT = path.resolve(MODULE_DIR, "..", "..");
 
 export function getDefaultInstallDir() {
   if (process.platform === "win32") {
@@ -64,20 +64,4 @@ export function getDefaultLocalesDir() {
 
 export function getDefaultRuntimeDir() {
   return path.join(PROJECT_ROOT, "patch", "runtime");
-}
-
-export function getAppStoragePath() {
-  if (process.platform === "win32") {
-    const appData = process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
-    return path.join(appData, "Antigravity", "app_storage.json");
-  }
-  return path.join(os.homedir(), ".config", "Antigravity", "app_storage.json");
-}
-
-export function assertInstallDirUsable(installDir) {
-  const paths = getInstallPaths(installDir);
-  if (!paths.asarPath || !paths.installDir) {
-    throw notInstalled("未找到安装目录");
-  }
-  return paths;
 }

@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/faq.md` |
-| 版本 | v1.4 |
+| 版本 | v1.5 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；1.0.3 正式版已发布） |
+| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 1.0.4） |
 | 关联文档 | `docs/usage.md`、`docs/install-deploy.md`、`docs/requirements.md`、`docs/m1-feasibility.md` |
 
 ## 一、项目定位与现状
@@ -16,7 +16,7 @@
 
 ### Q2：现在可以下载安装吗？
 
-**已发布首个正式版本 `1.0.0`（2026-12-26，[GitHub Releases](https://github.com/sutchan/antigravity-cn/releases/tag/v1.0.0)），可从 Release 源码包或仓库源码使用**：仓库提供 Node.js ESM 命令行工具 `patch/cli.mjs`（需 Node.js ≥20），`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 与 `full` 均已通过真实应用隔离沙箱回归（`docs/testing.md` §2.1～§2.3）。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
+**当前版本 `1.0.4`，可从 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 源码包或仓库源码使用**：仓库提供 Node.js ESM 命令行工具 `patch/cli.mjs`（需 Node.js ≥20），`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 与 `full` 均已通过真实应用隔离沙箱回归（`docs/testing.md` §2.1～§2.3）。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
 
 ### Q3：支持哪些系统和 Antigravity 版本？
 
@@ -69,7 +69,7 @@
 ### Q12：怎么切回英文或卸载汉化？
 
 - 临时切回英文：设置 → 外观 → 语言 → 选择 `English`（或「系统默认设置」按系统语言解析），无需卸载补丁。
-- 完全移除汉化：退出 Antigravity → 运行补丁工具卸载/还原。工具会校验备份哈希后逐字节还原 `app.asar`，回滚工具引入的配置键，不误删用户原有设置。
+- 完全移除汉化：退出 Antigravity → 运行补丁工具卸载/还原。工具会校验备份哈希后逐字节还原 `app.asar`；不改写 `app_storage.json`，不误删用户原有设置。
 - 卸载保护：若应用已被自动更新替换，工具只清理过期清单与备份，不会用旧备份覆盖新版文件。
 
 ### Q13：自动更新后中文失效了怎么办？
@@ -100,7 +100,7 @@
 
 ### Q18：卸载后文件真的和原来一模一样吗？
 
-是设计要求：还原时先校验备份哈希，再用备份逐字节恢复，恢复后校验 SHA-256 与原始一致；M1 PoC 已验证 `byteIdenticalToBackup: true`。对 `app_storage.json` 只回滚工具引入的键，不删除用户原有设置。
+是设计要求：还原时先校验备份哈希，再用备份逐字节恢复，恢复后校验 SHA-256 与原始一致；M1 PoC 已验证 `byteIdenticalToBackup: true`。工具不改写 `app_storage.json`，用户原有设置保持不变。
 
 ### Q19：正式版工具会如何分发？是否开源？
 

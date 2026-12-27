@@ -1,4 +1,4 @@
-// patch/src/inject-build.mjs v1.2.1
+// patch/src/inject-build.mjs v1.2.2
 // 词库与运行时注入脚本构建：把分段子脚本内联为单段 RENDERER_SCRIPT，并生成补丁 asar 变更集。
 // full 模式额外注入主进程壳层模块、锚点调用与定点字面量本地化；仅读取仓库本地词库与脚本，不加载任何远程资源。
 
@@ -32,7 +32,7 @@ function replaceOnce(text, marker, replacement, label) {
   return parts[0] + replacement + parts[1];
 }
 
-export function buildRendererDict(localesDir) {
+function buildRendererDict(localesDir) {
   const doc = readJson(path.join(localesDir, "renderer-extra.json"));
   const dict = {};
   for (const entry of doc.entries || []) {
@@ -43,7 +43,7 @@ export function buildRendererDict(localesDir) {
   return dict;
 }
 
-export function buildMainPairs(localesDir) {
+function buildMainPairs(localesDir) {
   const doc = readJson(path.join(localesDir, "main.json"));
   const pairs = [];
   for (const entry of doc.entries || []) {

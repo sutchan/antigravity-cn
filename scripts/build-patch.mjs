@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// scripts/build-patch.mjs v1.0.1
+// scripts/build-patch.mjs v1.0.2
 // 补丁构建门禁与源码分发打包：合成夹具验证 minimal/full 构建与生命周期，输出构建报告与源码 zip。
 
 import fs from "node:fs";
@@ -23,7 +23,7 @@ function walk(dir, relPrefix, out) {
   }
 }
 
-export function collectSourcePaths(root = ROOT) {
+function collectSourcePaths(root = ROOT) {
   const files = [...SOURCE_FILES];
   for (const dir of SOURCE_DIRS) walk(path.join(root, dir), dir, files);
   return files.sort();

@@ -2,9 +2,18 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前正式版本为 `1.0.3`（2026-12-26 发布，标签 `v1.0.3`；`1.0.2` 为高危运行时缺陷修复版本，`1.0.1` 为构建与发布工作流版本，`1.0.0` 为首个正式版，`0.9.0` 为未对外发布 Release 的预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前版本为 `1.0.4`（`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
+
+## [1.0.4] - 2026-12-26
+
+### Changed
+
+- 版本升级至 `1.0.4`：`VERSION`、`package.json`、版本一致性检查覆盖位置与全仓当前版本口径同步。
+- 精简项目文档：删除重复与过时内容（`docs/STATE.md` 重写为精简交接状态、`docs/TASKS.md` 历史摘要压缩、`docs/testing.md` 重复的缺陷修复/验收指标改为引用 `CHANGELOG.md` 与需求文档、README 与需求文档去重），修正过时表述（架构 `Proxy` 与 `app_storage.json`、术语表 M1 遗留命名与数据目录、FAQ 版本与配置键口径、安装部署模式说明）。
+- 清理冗余代码：移除未使用的 `ioFailed`、`readManifest`、`getAppStoragePath`、`assertInstallDirUsable`，将仅内部使用的辅助函数取消导出；抽取 `readAsarPackageVersion` 供 `install`/`inspect`/`uninstall` 复用。
+- 清理冗余文件：删除 `.tmp/` 会话临时文件与 `dist/` 旧版本构建产物。
 
 ## [1.0.3] - 2026-12-26
 

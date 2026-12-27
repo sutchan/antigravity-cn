@@ -1,4 +1,4 @@
-// scripts/locale-utils.mjs v1.0.1
+// scripts/locale-utils.mjs v1.0.2
 // 词库校验的公共常量与工具函数，供 locale-checks / whitelist-checks / validate-locales 复用。
 
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ export const FILES = {
 export const HAN_RE = /\p{Script=Han}/u;
 export const PLACEHOLDER_RE = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
 // C0 控制字符（保留 \t \n \r）与双向覆盖/隔离控制符
-export const FORBIDDEN_CTRL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
+const FORBIDDEN_CTRL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
 export const KEY_RE = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9]+)+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const DICT_STATUS = new Set(['ai-reviewed', 'reviewed']);
@@ -33,7 +33,7 @@ export function loadJson(localeDir, file, fail) {
   }
 }
 
-export function placeholderSet(text) {
+function placeholderSet(text) {
   const set = new Set();
   for (const m of text.matchAll(PLACEHOLDER_RE)) set.add(m[1]);
   return [...set].sort();

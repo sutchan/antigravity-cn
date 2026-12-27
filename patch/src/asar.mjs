@@ -1,4 +1,4 @@
-// patch/src/asar.mjs v1.1.0
+// patch/src/asar.mjs v1.1.1
 // 纯 Node 的 Electron asar 读写：解析头部、按需读取条目、替换/追加文件后重打包。
 // 仅重写 packed 条目偏移；unpacked 条目保持外部文件不变。
 
@@ -20,13 +20,9 @@ export function parseAsar(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 16) {
     throw verifyFailed("app.asar 文件过短或已损坏");
   }
-  if (buffer.readUInt32LE(0) !== 4) {
-    throw verifyFailed("app.asar 头部格式无效（缺少尺寸前缀）");
-  }
+  if (buffer.readUInt32LE(0) !== 4) throw verifyFailed("app.asar 头部格式无效（缺少尺寸前缀）");
   const headerPickleSize = buffer.readUInt32LE(4);
-  if (headerPickleSize < 8 || 8 + headerPickleSize > buffer.length) {
-    throw verifyFailed("app.asar 头部长度越界");
-  }
+  if (headerPickleSize < 8 || 8 + headerPickleSize > buffer.length) throw verifyFailed("app.asar 头部长度越界");
   const payloadSize = buffer.readUInt32LE(8);
   const strLen = buffer.readUInt32LE(12);
   if (headerPickleSize !== 4 + payloadSize || strLen > payloadSize - 4) {
@@ -44,7 +40,7 @@ export function parseAsar(buffer) {
   return { header, filesOffset: 8 + headerPickleSize };
 }
 
-export function getEntry(header, relPath) {
+function getEntry(header, relPath) {
   const parts = normalizeRel(relPath).split("/");
   let node = header;
   for (const part of parts) {
@@ -83,6 +79,13 @@ function entryRange(parsed, entry, relPath, bufferLength) {
     throw verifyFailed(`app.asar 条目偏移越界：${relPath}`);
   }
   return { start, end };
+}
+
+export function readAsarPackageVersion(buffer, parsed) {
+  try {
+    const pkg = JSON.parse(readEntry(buffer, parsed, "package.json").toString("utf8"));
+    return typeof pkg.version === "string" && pkg.version ? pkg.version : null;
+  } catch { return null; }
 }
 
 export function readEntry(buffer, parsed, relPath) {

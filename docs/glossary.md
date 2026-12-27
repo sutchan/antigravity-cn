@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/glossary.md` |
-| 版本 | v1.1 |
+| 版本 | v1.2 |
 | 日期 | 2026-12-26 |
 | 状态 | 现行 |
 | 关联文档 | `docs/requirements.md` 附录 B、`docs/application-analysis.md`、`docs/architecture.md` |
 
-本表用于统一项目文档、代码、词库与界面文案中的术语。**界面译名以官方 zh-CN 词条为准**（本表译名摘自需求文档附录 B 与官方词条抽样）；新增术语先在本表登记再使用。
+本表用于统一项目文档、代码、词库与界面文案中的术语。**界面译名以官方 zh-CN 词条为准**（本表译名摘自官方词条抽样与 `locales/zh-CN/glossary.json`）；新增术语先在本表登记再使用。
 
 ## 1. 产品与界面术语
 
@@ -100,7 +100,7 @@
 | --- | --- |
 | 应用安装目录 | `%LOCALAPPDATA%\Programs\antigravity` |
 | 主进程包 | `resources\app.asar`（入口 `dist/main.js`、菜单 `dist/menu.js`、托盘 `dist/tray.js`、更新 `dist/updater.js`、预加载 `dist/preload.js`） |
-| 新增菜单模块 | `dist/agy-i18n-menu.js`（M1 PoC 命名，正式名在 M3 定稿，如 `dist/agy-i18n.js`） |
+| 新增注入模块 | `dist/agy-i18n-core.js`、`dist/agy-i18n-translator.js`（`minimal`）；`dist/agy-i18n-main.js`、`dist/agy-i18n-main-menu.js`、`dist/agy-i18n-main-shell.js`（`full`） |
 | 内嵌 UI 服务 | `resources\bin\language_server.exe`（`/main.js`、`/i18n/<locale>.json` 等；不修改） |
 | 应用存储 | `%APPDATA%\Antigravity\app_storage.json` |
 | 语言偏好键 | `agy.locale`（字符串如 `"zh-CN"`；缺省/删除 = 跟随系统） |
@@ -108,5 +108,5 @@
 | 自定义 flag 覆盖键 | `jetski.developer.customFlagOverrides`（本项目**不使用**该路径） |
 | 发现信息 | `%USERPROFILE%\.gemini\antigravity\daemon\hub_<port>.json`（`httpPort`、`csrfToken`、`lsVersion`） |
 | 更新配置 | `resources\app-update.yml` |
-| 工具数据目录 | 备份/清单计划放安装目录之外（M1 建议 `%LOCALAPPDATA%\antigravity-cn\`，最终路径 M3 定稿） |
+| 工具数据目录 | 默认 `%LOCALAPPDATA%\antigravity-cn\`（含 `backup\app.asar`、`manifest.json`、`logs\patch.log`），位于安装目录之外 |
 | 临时目录 | `.tmp/`（仓库根下，已 gitignore，不入库、任务结束清理） |

@@ -1,4 +1,4 @@
-// patch/src/errors.mjs v1.0.0
+// patch/src/errors.mjs v1.0.1
 // 统一退出码与可预期错误类型；命令层据此输出脱敏信息并决定进程退出状态。
 
 export const EXIT_CODES = Object.freeze({
@@ -31,10 +31,6 @@ export function incompatible(message, details) {
 
 export function verifyFailed(message, details) {
   return new PatchError(EXIT_CODES.VERIFY_FAILED, message, details);
-}
-
-export function ioFailed(message, details) {
-  return new PatchError(EXIT_CODES.IO_FAILED, message, details);
 }
 
 export function notInstalled(message, details) {

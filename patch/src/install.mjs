@@ -1,9 +1,9 @@
-// patch/src/install.mjs v1.3.0
+// patch/src/install.mjs v1.3.1
 // 安装/重打编排：版本与哈希校验、备份、原子写入、失败回滚与清单更新（支持 minimal/full）。
 // 任何校验失败都必须零写入，不触碰真实安装目录外的用户数据。
 
 import fs from "node:fs";
-import { parseAsar, readEntry } from "./asar.mjs";
+import { parseAsar, readAsarPackageVersion, readEntry } from "./asar.mjs";
 import { atomicWriteFile, readFileIfExists, removeFileIfExists } from "./atomic.mjs";
 import { assertVersionSupported, matchesBaselineAsar } from "./baseline.mjs";
 import { incompatible, usageError, verifyFailed } from "./errors.mjs";
@@ -24,12 +24,9 @@ const FULL_FILES = [
 ];
 
 function readAppVersion(asarBuffer, parsed) {
-  try {
-    const pkg = JSON.parse(readEntry(asarBuffer, parsed, "package.json").toString("utf8"));
-    if (typeof pkg.version === "string" && pkg.version) return pkg.version;
-  } catch {
-    // 缺少 package.json 时按不兼容处理，不猜测版本
-  }
+  // 缺少 package.json 时按不兼容处理，不猜测版本
+  const version = readAsarPackageVersion(asarBuffer, parsed);
+  if (version) return version;
   throw incompatible("app.asar 中缺少可识别的 package.json 版本，未做任何写入");
 }
 

@@ -120,7 +120,7 @@
 1. **改写对象**：仅 `resources/app.asar`（保留原文件备份）：
    - `dist/preload.js`：追加主世界注入装载（`webFrame.executeJavaScript`）+ 原样保留全部原有逻辑；
    - `dist/main.js`：在 `(0, menu_1.setupApplicationMenu)(url);` 后调用新增模块；
-   - 新增 `dist/agy-i18n-menu.js`（正式名待定，如 `dist/agy-i18n.js`）：菜单重建 + 后续主进程词条工具；
+   - 新增 `dist/agy-i18n-menu.js`（PoC 临时命名；正式实现见 `docs/architecture.md` 的 `dist/agy-i18n-main*.js`）：菜单重建 + 后续主进程词条工具；
    - M2/M3 按词库对 `dist/menu.js`、`dist/tray.js`、`dist/updater.js` 等主进程字面量做定点替换（锚点式，失败即拒绝）。
 2. **启用官方中文**：preload → 主世界包装 `WebSocket` → 仅在 `GetMendelFlags` 数据帧补 `enable-i18n`；不注入 `enable-developer-mode`；不开启 `devMode`；不改 `language_server.exe`。
 3. **缺口补齐**：同一主世界脚本内的 DOM 词典层；词库文件由补丁器安装到工具目录并由 preload 读取/内嵌（实现时确定打包方式）；运行时禁止远程加载。

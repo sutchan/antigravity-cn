@@ -1,8 +1,8 @@
-// patch/src/inspect.mjs v1.2.0
+// patch/src/inspect.mjs v1.2.1
 // 只读状态查询与诊断：不修改安装目录、备份与清单，输出经脱敏的路径/哈希/版本信息。
 
 import fs from "node:fs";
-import { parseAsar, readEntry } from "./asar.mjs";
+import { parseAsar, readAsarPackageVersion, readEntry } from "./asar.mjs";
 import { readFileIfExists } from "./atomic.mjs";
 import { loadBaseline } from "./baseline.mjs";
 import { sha256Buffer, sha256File, shortHash } from "./hash.mjs";
@@ -65,7 +65,7 @@ export function runDiagnose({ installPaths, dataPaths, baselineFile, toolVersion
     try {
       const buffer = fs.readFileSync(installPaths.asarPath);
       const parsed = parseAsar(buffer);
-      detectedVersion = JSON.parse(readEntry(buffer, parsed, "package.json").toString("utf8")).version ?? null;
+      detectedVersion = readAsarPackageVersion(buffer, parsed);
       const preload = readEntry(buffer, parsed, "dist/preload.js").toString("utf8");
       anchorsOk = preload.includes("webFrame");
       if (anchorsOk && status.mode === "full") {

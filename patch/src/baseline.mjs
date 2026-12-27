@@ -1,4 +1,4 @@
-// patch/src/baseline.mjs v1.0.0
+// patch/src/baseline.mjs v1.0.1
 // 应用版本适配基线（manifests/*.json）：版本范围、基线哈希与注入锚点。
 
 import fs from "node:fs";
@@ -27,7 +27,7 @@ export function loadBaseline(baselineFile) {
   return { ...baseline, _versionRegex: regex, _file: baselineFile };
 }
 
-export function isVersionSupported(baseline, appVersion) {
+function isVersionSupported(baseline, appVersion) {
   if (typeof appVersion !== "string" || !appVersion) return false;
   return baseline._versionRegex.test(appVersion);
 }

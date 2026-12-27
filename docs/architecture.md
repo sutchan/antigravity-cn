@@ -3,13 +3,13 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/architecture.md` |
-| 版本 | v1.7 |
+| 版本 | v1.8 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（基于 M1 已验证选型；`minimal` 与 `full` 模式均已按本文实现，并通过真实应用隔离回归；实现现状见下方说明） |
+| 状态 | 现行（`minimal` 与 `full` 模式均已按本文实现；当前版本 1.0.4） |
 | 关联文档 | `docs/requirements.md`、`docs/m1-feasibility.md`、`docs/application-analysis.md`、`docs/glossary.md` |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
-> **实现现状（1.0.3 正式版，2026-12-26）**：本文部分早期章节仍以「规划/M3 定稿」表述，实际已落地情况如下——① 技术形态：Node.js ESM 命令行工具 `patch/cli.mjs`（无 GUI、无第三方依赖），命令 `install/uninstall/status/diagnose`；② L1/L3（`minimal` 模式）：改写 `dist/preload.js` 追加自包含注入装载（`webFrame.executeJavaScript` 主世界脚本**以 JSON 字面量内联**，因 Electron 默认 sandbox preload 不能 `require` 相对模块），并新增 `dist/agy-i18n-core.js`、`dist/agy-i18n-translator.js`；`minimal` 不改写 `dist/main.js` 与 `app_storage.json`；③ L2（`full` 模式：主进程菜单/对话框/托盘/辅助页面）已在 `dist/main.js` 两处唯一锚点后注入 `dist/agy-i18n-main.js` 的 `install()`/`applyMenu()`，新增 `dist/agy-i18n-main.js`、`agy-i18n-main-menu.js`、`agy-i18n-main-shell.js`，并由 `patch/src/main-literals.mjs` 按 `main.json` 定点替换通知标题与托盘状态字面量（`main.json` 270 条已接入）；未改动 `app_storage.json`；④ 数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14 已由 `patch/src/errors.mjs` 与 `patch/cli.mjs` 定稿；⑤ 词库位于 `locales/zh-CN/`（`renderer-extra.json`、`main.json`、`glossary.json`、`whitelist.json`），渲染层词库由构建脚本内联进注入脚本，不运行时读取外部/远程文件；⑥ 发布决策已定稿：MIT 许可、仅 GitHub 仓库/Release 分发、仅支持 Windows 10/11 x64 + 2.43.1、当前版本 1.0.3 正式版（2026-12-26；`1.0.2` 高危运行时修复、`1.0.1` 构建/发布工作流与首个正式版 `1.0.0` 同日发布）。详细测试证据见 `docs/testing.md` §2.1～§2.6。
+> **实现摘要（1.0.4）**：Node.js ESM CLI `patch/cli.mjs`（无第三方依赖，命令 `install/uninstall/status/diagnose`）；`minimal` 改写 `dist/preload.js` 并新增 `dist/agy-i18n-core.js`/`agy-i18n-translator.js`，`full` 另在 `dist/main.js` 两处锚点注入 `dist/agy-i18n-main.js` 并新增 `main-menu.js`/`main-shell.js`，由 `patch/src/main-literals.mjs` 定点替换通知标题与托盘状态字面量；不改写 `app_storage.json`。数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14；词库 `locales/zh-CN/` 在构建期内联进注入脚本，不远程加载。测试证据见 `docs/testing.md`。
 
 ## 1. 设计目标与约束
 
@@ -79,7 +79,7 @@
 | `resources\app.asar` | **是（唯一改写对象）** | 主进程与 preload 所在，包小（约 8.69 MB），适合锚点式改写并可备份还原 |
 | `resources\bin\language_server.exe` | 否 | 约 256 MB Go 单文件，内嵌 UI 与后端；内嵌资源为非标准拼接压缩包（EOCD 后仍残留约 27 MB，标准库无法直接枚举/替换条目，解包重写链路不可靠），叠加更新频繁、改写风险高、杀软敏感，故不改（实证见 `docs/application-analysis.md` §1.3.1） |
 | `Antigravity.exe` | 否 | Electron 主程序约 246.7 MB，默认菜单标签硬编码其中，但改二进制风险过高；改由主进程运行时重建菜单 |
-| `app_storage.json` | 仅按约定处理必要键 | 保留用户所有既有键；不写入 `customFlagOverrides` 路径（见 §3.2） |
+| `app_storage.json` | 否 | 不改写用户配置、不写入 `customFlagOverrides` 与 `agy.locale`（见 §3.2） |
 | 用户会话/项目数据（`%USERPROFILE%\.gemini\`） | 否 | 汉化不触碰会话、项目与登录态 |
 
 ### 3.2 官方 zh-CN 启用（L1）
@@ -100,7 +100,7 @@
 
 - **菜单与托盘（M3 已实现）**：`patch/runtime/main-menu.js` 包装 `Menu.buildFromTemplate`、`Menu.setApplicationMenu`、`Tray.prototype.setToolTip`、`Tray.prototype.setContextMenu`。
   - `applyMenu()` 读取当前应用菜单并递归转为模板，翻译 `label`/`sublabel` 后 `Menu.buildFromTemplate` + `Menu.setApplicationMenu` 重建；仅 role 无 label 项按 `ROLE_LABELS` 翻译并保留 `role/enabled`；
-  - 保留 `type/id/accelerator/icon/enabled/visible/checked/click/submenu`；已翻译项点击时经 `Proxy` 向原 `click` 传入英文 `label`，避免依赖英文 label 查找的逻辑失效；
+  - 保留 `type/id/accelerator/icon/enabled/visible/checked/click/submenu`；已翻译项点击时临时换回英文 `label` 并在 `finally` 恢复，避免依赖英文 label 查找的逻辑失效，同时避免 `Proxy` 包装 Electron 原生 `MenuItem` 触发 `Illegal invocation`；
   - `setApplicationMenu` 重入保护与异常回退（失败保留官方原菜单）；`buildFromTemplate` 对异步追加项（如 WSL 菜单）同样生效；
   - 托盘提示按 `tray.tooltip.format` 括号模板翻译，上下文菜单原地翻译 `label`/`sublabel`。
 - **对话框与辅助页面（M3 已实现）**：`patch/runtime/main-shell.js` 包装 `dialog.showErrorBox/showMessageBox/showMessageBoxSync/showOpenDialog/showSaveDialog`，翻译 `title/message/detail/buttonLabel/buttons` 并保留 `defaultId/cancelId/properties` 等语义（不修改调用方原对象）；对 `BrowserWindow.prototype.loadURL`、`web-contents-created` 与 `webContents.getAllWebContents()` 的 `data:text/html` 页面按词库翻译 HTML 文本/属性并写入 `<html lang="zh-CN">`（保留 `<style>`/`<script>`）；包装 `webContents.executeJavaScript` 翻译预配浮层写入 `#status` 的动态状态文本。
@@ -129,7 +129,7 @@
 ```json
 {
   "schema": 1,
-  "toolVersion": "1.0.3",
+  "toolVersion": "1.0.4",
   "mode": "minimal",
   "appVersion": "2.43.1",
   "originalSha256": "…",
@@ -160,12 +160,12 @@
 
 ### 4.3 写入与备份安全
 
-- **备份与清单位置**：必须放在安装目录之外（M1 建议 `%LOCALAPPDATA%\antigravity-cn\`，最终路径 M3 定稿），避免自动更新整体替换安装目录时丢失。
+- **备份与清单位置**：位于安装目录之外（默认 `%LOCALAPPDATA%\antigravity-cn\`），避免自动更新整体替换安装目录时丢失。
 - **原子写入**：临时文件 → 校验 → rename 替换；任意步骤失败自动回滚，不产生半补丁状态。
 - **哈希校验**：安装前校验原始文件哈希与适配表；还原前校验备份哈希；还原后校验 SHA-256 与原始一致。
 - **锚点策略**：仅依赖少量稳定锚点（`dist/main.js` 的 `setupApplicationMenu(url)` 调用、`dist/preload.js` 末尾追加、新增独立模块），不做大段压缩代码逐字匹配；锚点缺失即 `incompatible`。
 - **幂等**：重复安装/卸载不累加修改、不破坏备份；二次安装前先校验原备份完好。
-- **日志与退出码**：日志写入工具自身目录/临时目录（不写应用日志目录、不含敏感信息）；退出码区分成功、版本不支持、文件占用、校验失败等（具体码表 M3 定稿）。
+- **日志与退出码**：日志写入工具数据目录（`logs\patch.log`，脱敏，不写应用日志目录）；退出码定义见 `patch/src/errors.mjs` 与 `patch/cli.mjs --help`（0 成功；1 用法；2 内部错误；10 不兼容；11 应用运行中；12 校验失败；13 IO 失败；14 未安装）。
 
 ## 5. 补充词库结构（M2 已落地）
 
@@ -210,7 +210,7 @@
 
 ## 8. 目录结构与技术栈
 
-**仓库现状（1.0.3 正式版）**：
+**仓库现状（1.0.4）**：
 
 ```text
 patch/        # 补丁工具源码：cli.mjs 入口 + src/ 编排模块（asar/atomic/baseline/errors/hash/inject-build/inspect/install/logger/manifest/paths/process-check/uninstall）+ runtime/ 注入脚本
@@ -253,9 +253,8 @@ docs/         # 项目文档
 
 以下事项尚未拍板（见 `docs/requirements.md` §10），实现前需由项目负责人确认，本文不擅自写死：
 
-1. 补丁工具最终技术栈与形态：已按 Node.js ESM CLI（`patch/cli.mjs`）落地 `minimal` 与 `full` 模式，无 GUI；是否需要图形界面/包装脚本仍可后续确认。
-2. 改写 `app.asar`：`minimal` 模式已采用（仅改 `preload.js` 并新增模块，已通过真实副本 CDP 回归）；「不改 `app.asar` 的轻量运行时模式」未采用。
-3. 是否提供常驻/启动前自动检查的守护模式（P1，默认关闭或安装时可选）：待定。
-4. 词库审校流程与责任人（AI 辅助初译 + 人工按术语表审校；高频英文保留策略）：待定（见 `docs/TASKS.md` T-M2-01）。
-5. ~~发布与分发渠道、开源许可与支持政策~~：**已定稿（2026-12-26）**——MIT 许可；仅 GitHub 仓库/Release；仅支持 Windows 10/11 x64 + Antigravity 2.43.1；首个正式版本 1.0.0 已于 2026-12-26 发布。
-6. 工具数据目录、清单 schema、词库文件名与退出码码表：**已定稿**（`patch/src/paths.mjs`、`manifest.mjs`、`errors.mjs`、`locales/zh-CN/`；见上方「实现现状」）。
+1. 是否需要图形界面/包装脚本（当前已按 Node.js ESM CLI 落地 `minimal` 与 `full` 模式，无 GUI）。
+2. 是否提供常驻/启动前自动检查的守护模式（P1，默认关闭或安装时可选）。
+3. 词库审校流程与责任人（AI 辅助初译 + 人工按术语表审校；高频英文保留策略，见 `docs/TASKS.md` T-M2-01）。
+
+已定稿事项（发布与分发渠道、许可、支持政策、工具数据目录、清单 schema、词库文件名与退出码）见 `docs/requirements.md` §0 与上方实现摘要。

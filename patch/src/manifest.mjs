@@ -1,16 +1,16 @@
-// patch/src/manifest.mjs v1.1.0
+// patch/src/manifest.mjs v1.1.1
 // 补丁清单（manifest）读写与结构校验；清单固定存放于安装目录之外的工具数据目录。
 
 import fs from "node:fs";
 import { atomicWriteFile } from "./atomic.mjs";
 import { verifyFailed } from "./errors.mjs";
 
-export const MANIFEST_SCHEMA = 1;
+const MANIFEST_SCHEMA = 1;
 
 const HEX64 = /^[a-f0-9]{64}$/;
 const MODES = new Set(["minimal", "full"]);
 
-export function validateManifest(manifest) {
+function validateManifest(manifest) {
   const fail = (why) => {
     throw verifyFailed(`补丁清单无效：${why}`);
   };
@@ -46,13 +46,6 @@ export function readManifestState(manifestFile) {
     const message = err && String(err.message || "").startsWith("补丁清单") ? err.message : "补丁清单不是有效 JSON 或结构无效";
     return { state: "invalid", manifest: null, error: message };
   }
-}
-
-export function readManifest(manifestFile) {
-  const result = readManifestState(manifestFile);
-  if (result.state === "ok") return result.manifest;
-  if (result.state === "missing") return null;
-  throw verifyFailed(result.error);
 }
 
 export function writeManifestAtomic(manifestFile, manifest) {
