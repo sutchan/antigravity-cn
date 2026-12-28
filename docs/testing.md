@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v1.8 |
-| 日期 | 2026-12-26 |
-| 状态 | 现行（自动化测试套件 24 套件 / 71 用例；当前版本 1.0.4；部分手工边界未逐项验证，见 §2.3 与 §6） |
+| 版本 | v1.9 |
+| 日期 | 2026-12-28 |
+| 状态 | 现行（自动化测试套件 24 套件 / 71 用例；当前版本 1.0.5；部分手工边界未逐项验证，见 §2.3、§2.7 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -18,7 +18,7 @@
 
 ## 2. 当前测试状态
 
-截至 2026-12-26（项目版本 1.0.4；M1/M2/M3 完成，M4 `minimal` 真实 CDP 沙箱回归、`full` 真实 asar 副本与真实应用隔离回归完成）：
+截至 2026-12-28（项目版本 1.0.5；M1/M2/M3 完成，M4 `minimal` 真实 CDP 沙箱回归、`full` 真实 asar 副本与真实应用隔离回归完成，并补齐故障注入、网络抓包与真实引导页运行时 DOM 抽样）：
 
 | 项 | 状态 |
 | --- | --- |
@@ -29,8 +29,11 @@
 | M4 真实应用 CDP 沙箱回归（`minimal`） | 已完成（2026-12-26）：真实 2.43.1 安装目录复制到 `.tmp/` 沙箱，隔离 profile 启动沙箱 `Antigravity.exe`，CDP 断言 lang=zh-CN、`chrome.i18n.getMessage=语言`、页面中文、DOM 翻译与跳过规则全部通过，真实目录哈希前后一致（详见 §2.1） |
 | `full` 模式真实 asar 副本沙箱验证（M3） | 已完成（2026-12-26）：真实 2.43.1 `app.asar` 复制到 `.tmp/` 副本执行 `install --mode full` / 重复安装 / `diagnose` / `uninstall`，9 项 `modifiedFiles`、两处锚点注入与 3 个模块无占位残留、字面量替换生效、卸载逐字节还原，真实安装目录哈希前后一致（详见 §2.2） |
 | M4 `full` 真实应用隔离回归 | 已完成（2026-12-26）：隔离沙箱启动真实应用，加载遮罩、Hub 引导页（`lang=zh-CN`/中文文案/i18n/hooks/DOM 探针）、主进程菜单树与 role/accelerator、辅助页均通过；发现并修复 `Open {appName}` 模板误伤；详见 §2.3 |
-| 真实安装目录复核 | M4 与发版前回归前后复核一致：`app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ecaae62e…c5bca2cf`、`language_server.exe` `4983d9bd…7b58152674` 未变化；真实 `.gemini` 本轮未被改动 |
-| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；已登录真实 profile 的设置页/横幅/菜单点击；系统对话框、托盘点击与系统通知弹出；SSH/远程/设备授权/计算机使用问答；`full` 下故障注入降级与网络抓包（详见 §2.3、§2.4 与 §6） |
+| 故障注入与降级（1.0.5） | 已完成（2026-12-28）：隔离沙箱注入三类变体启动真实应用：注入脚本抛错（T-SAFE-01）应用回退英文正常启动、无白屏/崩溃；词典清空（T-SAFE-04 变体）保持官方中文、DOM 扩展停用、无异常；停用实验注入并清空词典回退官方 `en`、无白屏、辅助页仍 `zh-CN`；真实 `zh-CN.json` 请求失败拦截因本轮高负载环境未取得有效证据，T-SAFE-04 标「部分」（详见 §2.7） |
+| 网络抓包与存储核对（1.0.5） | 已完成（2026-12-28）：原版/补丁/故障场景请求主机集合一致（仅本机回环 `127.0.0.1` 与 `fonts.googleapis.com`/`fonts.gstatic.com` 加载字体），WebSocket 仅回环 `connect-websocket`，`enable-i18n` 帧为 0；`document.cookie` 为空、叠加 Cookie 0 个、`localStorage` 仅官方 `agy_session_csrf_token`、`sessionStorage` 空；运行时脚本静态审计无网络/存储 API（详见 §2.7） |
+| 运行时 DOM 动态抽样（1.0.5） | 已完成（2026-12-28）：真实引导页 `Runtime.evaluate` 执行 19 项断言全部通过（动态插入文本、`placeholder/title/aria-label` 变更、`characterData`、`replaceChildren`、`PRE`/`code`/`contenteditable`/`data-agy-i18n-skip`/`TEXTAREA`/嵌套跳过、整句/半句/中英混合/路径/品牌/模板 `Open {appName}` 不变、首尾空白保留），见 §2.7 |
+| 真实安装目录复核 | M4 与发版前回归前后复核一致：`app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ecaae62e…c5bca2cf`、`language_server.exe` `4983d9bd…7b58152674` 未变化；真实 `.gemini` 本轮未被改动（mtime 仍为 2026-08-12T15:38:59Z）；1.0.5 沙箱回归后复核仍一致 |
+| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；已登录真实 profile 的设置页/横幅/菜单点击与聊天区 DOM 抽样；系统对话框、托盘点击与系统通知弹出；SSH/远程/设备授权/计算机使用问答；真实 `zh-CN.json` 请求失败回退（T-SAFE-04 部分，§2.7）；主进程菜单钩子抛错降级（T-MENU-04 变体已生成未运行）；T-SAFE-05 全量哈希对比；T-LOC-06 未实现（详见 §2.3、§2.4、§2.7 与 §6） |
 
 ### 2.1 M4 真实应用 CDP 沙箱回归记录（2026-12-26）
 
@@ -99,7 +102,7 @@
 
 **本轮发现并修复（Minor，已闭环）**：主进程翻译模板 `Open {appName}`（`tray.menu.openApp`）是单词字面量模板，会把主进程辅助页（仅加载 `main.json`）中的 `Open in Code Search` 误匹配为 `打开 in Code Search`。修复：`patch/runtime/translator.js` v1.1.1 对单词字面量模板增加约束（占位符值不得以小写单词开头），`tests/translator.test.mjs` v1.0.2 新增回归用例（`Open Antigravity`→`打开 Antigravity`、`Open in Code Search` 与 `Open settings` 不误译、精确词条优先）；该轮 `npm run check` 13 套件 / 45 用例全绿（本轮加入回滚用例后为 14 套件 / 48 用例），沙箱重装后真实辅助页复核 `openIn: "Open in Code Search"`。
 
-**未验证边界**：隔离新 profile 处于未登录引导流程，未进入设置页与已登录主界面（T-I18N-02/03/04、菜单点击行为、T-DOM-05 聊天区/动态内容）；未触发真实系统对话框（T-SHELL-01/02/03）、托盘点击/系统通知弹出（T-SHELL-04）、SSH/远程/设备授权/计算机使用问答（T-SHELL-06/07）；WSL 菜单项因本机安全策略阻止 `wsl.exe` 未真实触发（T-MENU-03）；故障注入（T-SAFE-01/04）与网络抓包（T-SAFE-02）未执行；第二轮加载遮罩探针因页面尚未就绪出现 `documentElement` 空值（临时脚本时序，非产品错误），加载遮罩结论以首轮有效探针为准。回滚用例 T-PAT-08/09、启动耗时对照 T-PERF-02 与模板静态扫描 T-DOM-06 已于 §2.4 补齐。
+**未验证边界**：隔离新 profile 处于未登录引导流程，未进入设置页与已登录主界面（T-I18N-02/03/04、菜单点击行为、T-DOM-05 聊天区/动态内容）；未触发真实系统对话框（T-SHELL-01/02/03）、托盘点击/系统通知弹出（T-SHELL-04）、SSH/远程/设备授权/计算机使用问答（T-SHELL-06/07）；WSL 菜单项因本机安全策略阻止 `wsl.exe` 未真实触发（T-MENU-03）；故障注入（T-SAFE-01/04）与网络抓包（T-SAFE-02）在本轮（§2.3）未执行，已于 §2.7 补齐（真实 `zh-CN.json` 请求失败拦截未取得有效证据，T-SAFE-04 仍为部分）；第二轮加载遮罩探针因页面尚未就绪出现 `documentElement` 空值（临时脚本时序，非产品错误），加载遮罩结论以首轮有效探针为准。回滚用例 T-PAT-08/09、启动耗时对照 T-PERF-02 与模板静态扫描 T-DOM-06 已于 §2.4 补齐。
 
 **已由 M1 PoC 实证的用例**（后续须转为可重复自动化或纳入手工验收记录）：
 
@@ -142,7 +145,7 @@
 **3. 单词字面量模板风险扫描（T-DOM-06，静态 + 单测）**
 
 - `locales/zh-CN/main.json` 270 条中占位符模板（字面量 ≥4）共 74 条；其中单词字面量模板仅 1 条：`tray.menu.openApp`（`Open {appName}` → `打开 {appName}`），已由 `translator.js` v1.1.1 的「占位符值不得以小写单词开头」约束与 `tests/translator.test.mjs` 回归用例覆盖；最长字面量为 153 字符的长句模板；`renderer-extra.json` 仅为精确词典（无占位符模板），不参与模板匹配。
-- 仍待执行：真实页面动态内容与聊天区/代码块抽样（T-DOM-05 与 T-DOM-06 的运行时抽样）、故障注入（T-SAFE-01/04）与网络抓包（T-SAFE-02）。
+- 仍待执行：真实页面的聊天区/已登录主界面动态内容抽样（T-DOM-05 与 T-DOM-06 的引导页运行时段已于 §2.7 补齐，19/19 通过）；故障注入（T-SAFE-01/04）与网络抓包（T-SAFE-02）已于 §2.7 补齐（T-SAFE-04 真实请求失败部分未取得有效证据）。
 
 ### 2.5 高危运行时缺陷修复（1.0.2）
 
@@ -151,6 +154,55 @@
 ### 2.6 中低危加固与辅助审计/审校工具（1.0.3）
 
 中低危加固（asar 边界校验复用、原子写入与日志脱敏、回滚容错与清单/卸载判定、CLI `--json` 错误输出）与辅助工具（`scripts/review-lexicon.mjs` 词库审校、`scripts/audit-boundaries.mjs` M4 边界静态审计）已归档至 `CHANGELOG.md` [1.0.3]，回归用例见 `tests/core-hardening.test.mjs`、`tests/cli-hardening.test.mjs`、`tests/cli-rollback-resilience.test.mjs`、`tests/lexicon-tools.test.mjs`。
+
+### 2.7 故障注入、网络抓包与运行时 DOM 抽样（1.0.5，2026-12-28）
+
+**环境与沙箱**：Windows 11 IoT Enterprise LTSC 2024 x64；Node v24.24.0；真实安装目录 `%LOCALAPPDATA%\Programs\antigravity`（真实 `app.asar` SHA-256 `8f9bc53c…7703d2`，测试结束时无残留 Antigravity/language_server 进程，E 盘可用空间已恢复）。因本轮 E 盘临时空间一度耗尽，沙箱改置于系统临时目录 `C:\Users\Admin\AppData\Local\Temp\agcn-safety`（`robocopy` 完整复制安装目录，退出码 1，7.5 秒；内含 `original.asar`、`patched.asar`、`variants\`、各场景独立 `profiles\`/`homes\` 与 `out\*.json` 证据），会话结束后整目录删除；真实安装目录与真实 `%USERPROFILE%\.gemini` 全程未触碰（`.gemini` mtime 前后均为 `2026-08-12T15:38:59.0727954Z`）。
+
+**沙箱与采集方式**：每个场景独立 `USERPROFILE`/`HOME`/`APPDATA`/`LOCALAPPDATA` + `--user-data-dir` + `--remote-debugging-port` + `--remote-allow-origins=*`，启动前清除代理环境变量；CDP 开启 `Runtime/Page/Network`，采集 `Network.requestWillBeSent`、`webSocketCreated/FrameSent/FrameReceived`、`loadingFailed`、`Runtime.exceptionThrown`、`Network.getAllCookies`、页面 `document.cookie` 与 `localStorage`/`sessionStorage`（值仅记录长度与 SHA-256，不落盘明文）；按命令行含沙箱路径前缀清理进程。本次 `full` 补丁产物 `patched.asar` 为 8,815,518 字节、SHA-256 `02ff0676f97c83aeffb1c00f3bfedfb831929ced4ab37ca23307bbed5138c0cf`。**环境限制**：测试时段宿主机 CPU 持续 100% 负载（外部工具占用），无头隔离 profile 启动耗时 30～105 秒，个别场景应用在页面稳定后以退出码 `4294967295` 或 `0` 退出；期间 `powershell`/`tasklist`/`wsl.exe` 子进程被安全策略拦截（`spawn EPERM`），属测试环境噪声。
+
+**故障变体**（由 `patch/src/asar.mjs` 在 `patched.asar` 基础上生成，仅用于沙箱）：
+
+| 变体 | 构造 | 大小（字节） |
+| --- | --- | --- |
+| `v1-fault-all.asar` | `dist/preload.js` 内联主世界脚本替换为 `throw new Error("agcn-fault-injection-renderer")`；`dist/agy-i18n-main.js` 整体替换为 `throw new Error("agcn-fault-injection-main")` | 8,769,596 |
+| `v2-dict-empty.asar` | 主世界脚本文本内 `var __agcnDict = {...}` 置为 `{}`；`agy-i18n-main.js` 的 `MAIN_PAIRS` 置为 `[]` | 8,781,657 |
+| `v3-fallback-en.asar` | 主世界脚本仅保留 `renderer-dom.js` 段（去掉 flags/WebSocket 包装，即不注入 `enable-i18n`）且词典清空；`MAIN_PAIRS=[]` | 8,775,989 |
+| `v4-menu-fault.asar` | `dist/agy-i18n-main-menu.js` 替换为 `patchMenu`/`patchTray`/`applyApplicationMenu` 均 throw 的模块（**已生成未运行**） | 8,808,550 |
+
+**场景实测结果**：
+
+| 场景 | 注入内容 | 稳定耗时 | 页面结果 | hooks（ws/dom） | 异常 | i18n 请求 | 结论 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 原版全新 profile | `original.asar` | 39,939 ms（退出码 `4294967295`） | `/onboarding` `lang=en`，英文引导页 | false / false | 0 | `/i18n/en.json?v=ab5ba791` | 基线 |
+| 2 补丁全新 profile + DOM 探针 | `patched.asar` | 38,694 ms | `/onboarding` `lang=zh-CN`，中文引导页「欢迎使用 Antigravity / 使用 Google 账号继续 / 使用企业 SSO / 遇到问题？请告诉我们」；加载遮罩页 `lang=zh-CN` | true / true | 0 | `/i18n/zh-CN.json?v=ab5ba791` | 通过 |
+| 3 补丁独立新 profile | `patched.asar` | 45,047 ms | 同场景 2 | true / true | 0 | `/i18n/zh-CN.json` | 通过 |
+| 4 全量注入抛错 | `v1-fault-all.asar` | 64,151 ms | `/onboarding` `lang=en`，英文引导页，无白屏 | false / false | 1（`Error: agcn-fault-injection-renderer`） | `/i18n/en.json` | T-SAFE-01 通过：注入失败回退英文正常启动 |
+| 5 词典清空 | `v2-dict-empty.asar` | 68,665 ms | `/onboarding` `lang=zh-CN`，中文引导页（官方中文词库生效） | true / false（词典为空故 DOM 层未启用） | 0 | `/i18n/zh-CN.json` | T-SAFE-04 变体通过：无异常、无白屏 |
+| 6 停用实验注入 + 清空词典 | `v3-fallback-en.asar` | 105,271 ms（退出码 `4294967295`，清理终止 2 进程） | `/onboarding` `lang=en`，英文引导页，无白屏；加载遮罩页仍 `lang=zh-CN`（主进程辅助页钩子未故障） | false / false | 0 | `/i18n/en.json` | T-SAFE-04 变体通过：回退官方 en |
+| 7 / 7b 拦截 `zh-CN.json` 请求失败 | `patched.asar` + CDP `Fetch.failRequest`（仅匹配 `*zh-CN.json*`） | 103,410 ms / 308,089 ms，`stable:false` | 首轮无页面无请求；7b 仅 Document `http://127.0.0.1:49057/`，未发起 `/auth` 与 `/i18n/zh-CN.json`，页面 `lang=en` 正文长度为 0 | `/` 页 true / true | 1（`Uncaught (in promise) Error: Missing LS CSRF token cookie`） | 无（未发起） | **未取得有效证据**：应用本地服务未就绪，不计为通过 |
+
+**网络抓包与存储核对（T-SAFE-02）**：
+
+- 原版、补丁版与故障场景的请求主机集合一致：仅本机回环 `127.0.0.1:<port>` 与 `fonts.googleapis.com`、`fonts.gstatic.com`；无任何新增外部主机或第三方上报。
+- WebSocket 均为本机回环 `ws://127.0.0.1:<port>/connect-websocket`；场景 2/3 帧统计为 sent 23～24 / received 39～41，**含 `enable-i18n` 的帧为 0**（原版 23/39，同样为 0）。
+- `document.cookie` 为空（长度 0，SHA-256 `e3b0c442…`）、CDP 叠加 Cookie 0 个；`localStorage` 仅官方 `agy_session_csrf_token`（长度 36，各 profile 哈希不同属预期）、`sessionStorage` 空；补丁未新增任何存储键，未发现认证数据被改写。
+- 运行时脚本静态审计（`patch/runtime/`）无 `XMLHttpRequest`、`fetch(`、`sendBeacon`、`document.cookie`、`localStorage`、`sessionStorage`、`indexedDB`、`Authorization`、`Bearer` 及 `http(s)://` 外链；仅 `renderer-flags.js` 对 `window.WebSocket` 做包装且 `isLoopbackUrl` 仅放行 `127.0.0.1`/`::1`/`localhost`。
+
+**运行时 DOM 动态抽样（T-DOM-05/06，真实引导页 19/19 通过）**：通过 CDP `Runtime.evaluate` 在 `/onboarding` 页面执行合成与动态探针：
+
+- 动态插入文本 `p1-insert-text` → `归档工作区`；属性 `p3-attr-placeholder` `System Settings` → `系统设置`、`p3-attr-title` `Open in Code Search` → `在代码搜索中打开`、`p3-attr-aria-label` → `归档工作区`；`p2-characterData`（`data` 赋值）`Render failed` → `渲染失败`；`p10-replaceChildren` → `复制轨迹 ID`（`MutationObserver` 覆盖 React 后续渲染）。
+- 跳过规则均保持英文：`p4-pre-skip`、`p5-contenteditable-skip`、`p6-attr-skip`（`data-agy-i18n-skip`）、`p7-textarea-skip`、`p9-nested-skip` 保持 `Archive Workspace`；`p8-code-skip` 保持 `Render failed`。
+- 不误译：`p11-sentence-unchanged`（整句未命中不改写）、`p12-partial-unchanged`（`Archive Workspace extra` 整节点不半翻译）、`p13-cjk-mixed-unchanged`（`我正在使用 Archive Workspace 工具` 中英混合不改）、`p14-template-unchanged`（`Open {appName}` 模板不误替换）、`p15-path-unchanged`（`C:\Users\Example\Archive Workspace` 路径不改）、`p16-brand-unchanged`（`Antigravity` 品牌名不改）。
+- `p17-whitespace-preserved`：`  渲染失败  ` 首尾空白保留。
+
+**真实目录与收尾核对**：测试后复核真实 `app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ecaae62e…c5bca2cf`、`resources\bin\language_server.exe` `4983d9bd…7b58152674` 哈希未变，真实 `.gemini` mtime 未变；沙箱进程清理后无残留 Antigravity/language_server 进程；系统临时目录沙箱已整目录删除。
+
+**结论与剩余边界**：
+
+- T-SAFE-01 **已验证**（v1 全量注入抛错回退英文、无白屏/崩溃）；T-SAFE-02 **已验证**（抓包 + Cookie/存储不变 + 静态审计）；T-DOM-05/06 的**引导页运行时段**已验证（19/19），聊天区/已登录主界面动态内容仍待登录态；
+- T-SAFE-04 **部分**：v2（词典清空）与 v3（停用实验注入并清空词典回退官方 `en`）两个变体均无白屏/异常，但真实 `zh-CN.json` 请求失败拦截场景（7/7b）因宿主机 100% 负载下应用本地服务未就绪未取得有效回退证据，待低负载环境复验（或标注未验证）；
+- T-MENU-04 的 `v4-menu-fault.asar` 已生成但未运行（本轮未做菜单钩子抛错的真实应用降级验证）；T-SAFE-05 仍为部分（未做全量哈希对比，仅关键文件与 `.gemini` mtime 复核）。
 
 ## 3. 测试分层
 
@@ -168,7 +220,7 @@
 ### 4.1 环境要求
 
 - Windows 10/11 x64；基线 Antigravity `2.43.1`（Electron `44.9.1`）；
-- 独立沙箱目录（`.tmp/` 下），完整复制安装目录，禁止在真实 `%LOCALAPPDATA%\Programs\antigravity` 上执行写操作测试；
+- 独立沙箱目录（`.tmp/` 下；若仓库所在磁盘空间不足，可临时改放系统临时目录下的独立目录并在当轮整目录删除，如 §2.7 的 1.0.5 回归），完整复制安装目录，禁止在真实 `%LOCALAPPDATA%\Programs\antigravity` 上执行写操作测试；
 - 沙箱使用独立 profile，**必须同时重定向 `USERPROFILE`、`HOME`、`APPDATA`、`LOCALAPPDATA` 并传 `--user-data-dir`**，否则应用语言服务器会读写真实 `%USERPROFILE%\.gemini\antigravity`（M4 已踩坑，见 §2.1）；避免污染真实登录态与会话（隔离新 profile 无登录态，应用停在校验/引导页；M1 沙箱启动到中文稳定耗时 8–17 秒，M4 实测 8.5～12.3 秒）；
 - 记录真实安装目录关键文件（`app.asar` 等）的 SHA-256，测试结束复核未变化；
 - 测试完毕清理 `.tmp/`；需长期保留的证据摘要写入文档或断言。
@@ -241,7 +293,7 @@
 | T-MENU-01 | 菜单树回读：`File/Edit/View/Window` → `文件/编辑/视图/窗口`，所有可见子项中文 | 已验证（合成测试 `tests/full-menu.test.mjs` + 真实应用主进程菜单树，见 §2.3） |
 | T-MENU-02 | role 型菜单项（quit/minimize/zoom/close/togglefullscreen 等）行为保留，accelerator 不变 | 已验证（合成测试 + 真实应用菜单树 role/accelerator 保留、9 个钩子包装，见 §2.3；真实点击触发未执行） |
 | T-MENU-03 | 异步追加项（如 WSL 菜单）完成后同样被翻译，无中英混杂残留 | 部分：合成测试已验证（异步追加 WSL 菜单项重译）；真实应用 WSL 菜单未触发（本机安全策略阻止 `wsl.exe`） |
-| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 合成测试已验证（重建异常回退原菜单）；真实应用故障注入未执行 |
+| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 部分：合成测试已验证（重建异常回退原菜单）；真实应用故障变体 `v4-menu-fault.asar` 已生成但未运行（§2.7） |
 
 ### 6.5 渲染层 DOM 翻译层（L3/L4）
 
@@ -251,8 +303,8 @@
 | T-DOM-02 | 属性替换：`placeholder="Code Search"` → `代码搜索`；`title="System Settings"` → `系统设置`；`aria-label`/`alt` 同理 | 已验证（PoC + M4 真实页面 `placeholder/title` + 合成沙箱） |
 | T-DOM-03 | 首尾空白保留：`"  Not connected  "` → `"  未连接  "` | 已验证（PoC + M4 真实页面 `"  Render failed  "`） |
 | T-DOM-04 | 跳过规则：`SCRIPT/STYLE/NOSCRIPT/TEXTAREA/CODE/PRE`、`contenteditable="true"`、`[data-agy-i18n-skip]` 不替换 | 已验证（M4 真实页面 `data-agy-i18n-skip` 与 `<pre>` + 合成沙箱） |
-| T-DOM-05 | 动态渲染：React 后续渲染与提示条被 `MutationObserver` 覆盖；聊天区/输入区/代码块用户内容不被误译 | 部分：合成沙箱已验证 `MutationObserver`；真实页面动态内容与聊天区未专项验证 |
-| T-DOM-06 | 模板/插值句规则准确匹配，不出现误替换或残留占位符 | 部分：已修复 `Open {appName}` 模板误伤 `Open in Code Search` 并加回归单测（§2.3）；静态扫描 `main.json` 74 条模板中仅 1 条单词字面量模板（已加约束），渲染层词典无模板（§2.4）；真实页面动态内容抽样仍待执行 |
+| T-DOM-05 | 动态渲染：React 后续渲染与提示条被 `MutationObserver` 覆盖；聊天区/输入区/代码块用户内容不被误译 | 已验证（引导页运行时段）：合成沙箱 + 真实引导页 19 项动态探针全部通过（动态插入、`characterData`、`replaceChildren`、跳过规则、中英混合不误译，§2.7）；聊天区/已登录主界面仍待登录态抽样 |
+| T-DOM-06 | 模板/插值句规则准确匹配，不出现误替换或残留占位符 | 已验证（引导页运行时段 + 静态）：已修复 `Open {appName}` 模板误伤 `Open in Code Search` 并加回归单测（§2.3）；静态扫描 `main.json` 74 条模板中仅 1 条单词字面量模板（已加约束），渲染层词典无模板（§2.4）；真实引导页模板 `Open {appName}`/整句/半句/路径/品牌不误替换，19/19 通过（§2.7）；聊天区/已登录主界面仍待登录态抽样 |
 
 ### 6.6 主进程壳与辅助页面（L5，M4；`full` 模式已实现）
 
@@ -274,11 +326,11 @@
 | --- | --- | --- |
 | T-PERF-01 | 补丁安装/卸载耗时 ≤30 秒（普通 SSD） | 已验证（沙箱安装 926 ms，卸载约 2 秒，远低于 30 秒） |
 | T-PERF-02 | 相对原版启动时间增量 ≤1 秒；常驻内存增量可忽略；安装体积无显著增大（备份除外） | 已验证（条件通过，§2.4）：同一宿主机对照原版与 `full` 补丁版沙箱，全新 profile 稳定耗时 11,550 ms vs 11,160 ms，持久 profile 热启动 4 组中位数 8,935 ms vs 8,184 ms，补丁版未测得更慢（增量 ≤1 秒满足，差值受 CPU 100% 高负载噪声影响不归因于补丁）；常驻内存增量未单独计量（未验证）；`app.asar` 8,688,903 → 8,811,522 字节（+122,619 字节，约 +1.41%） |
-| T-SAFE-01 | 注入脚本失效时应用仍以英文正常启动，无白屏/崩溃 | 待执行（故障注入） |
-| T-SAFE-02 | 注入不发起外部网络请求，不修改 Cookie/Token/认证数据 | 待执行（未抓包；代码仅处理本机回环 `127.0.0.1` WebSocket 帧） |
+| T-SAFE-01 | 注入脚本失效时应用仍以英文正常启动，无白屏/崩溃 | 已验证（§2.7：`v1-fault-all` 主世界与 main 注入均抛错，应用以 `lang=en` 稳定进入英文引导页，无白屏，仅 1 条预期注入异常） |
+| T-SAFE-02 | 注入不发起外部网络请求，不修改 Cookie/Token/认证数据 | 已验证（§2.7：CDP 抓包原版/补丁/故障场景请求主机一致，仅回环与 `fonts.googleapis.com`/`fonts.gstatic.com`；WS 仅回环、含 `enable-i18n` 帧 0；Cookie 为空、叠层 0 个、`localStorage` 仅官方 `agy_session_csrf_token`、无新增键；运行时脚本静态审计无网络/存储 API） |
 | T-SAFE-03 | 工具日志不包含账号/Cookie/Token 等敏感信息 | 已验证（`tests/runtime-injection.test.mjs` 日志脱敏断言；工具日志仅记录状态与哈希） |
-| T-SAFE-04 | 词库请求失败回退官方 `en`，不白屏 | 待执行 |
-| T-SAFE-05 | 全流程无用户会话/项目数据改动 | 部分：工具不改用户数据，真实安装目录三文件哈希一致，本轮 `full` 隔离沙箱前后真实 `.gemini` mtime 未变（§2.3）；但首次沙箱因未隔离 `USERPROFILE` 曾留下文件（§2.1），全量哈希对比未做 |
+| T-SAFE-04 | 词库请求失败回退官方 `en`，不白屏 | 部分（§2.7）：变体 `v2-dict-empty`（官方中文正常、DOM 扩展停用、无异常）与 `v3-fallback-en`（停用实验注入并清空词典，回退官方 `en`、无白屏）通过；真实 `zh-CN.json` 请求失败拦截（7/7b）因高负载下应用本地服务未就绪未取得有效证据，待低负载复验 |
+| T-SAFE-05 | 全流程无用户会话/项目数据改动 | 部分：工具不改用户数据，真实安装目录三文件哈希一致，`full` 隔离沙箱前后真实 `.gemini` mtime 未变（§2.3、§2.7）；但首次沙箱因未隔离 `USERPROFILE` 曾留下文件（§2.1），全量哈希对比未做 |
 
 ## 7. 验收标准
 

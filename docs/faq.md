@@ -5,7 +5,7 @@
 | 文档路径 | `docs/faq.md` |
 | 版本 | v1.5 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 1.0.4） |
+| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 1.0.5） |
 | 关联文档 | `docs/usage.md`、`docs/install-deploy.md`、`docs/requirements.md`、`docs/m1-feasibility.md` |
 
 ## 一、项目定位与现状
@@ -16,7 +16,7 @@
 
 ### Q2：现在可以下载安装吗？
 
-**当前版本 `1.0.4`，可从 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 源码包或仓库源码使用**：仓库提供 Node.js ESM 命令行工具 `patch/cli.mjs`（需 Node.js ≥20），`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 与 `full` 均已通过真实应用隔离沙箱回归（`docs/testing.md` §2.1～§2.3）。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
+**当前版本 `1.0.5`，可从 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 源码包或仓库源码使用**：仓库提供 Node.js ESM 命令行工具 `patch/cli.mjs`（需 Node.js ≥20），`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 与 `full` 均已通过真实应用隔离沙箱回归（`docs/testing.md` §2.1～§2.3）。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
 
 ### Q3：支持哪些系统和 Antigravity 版本？
 

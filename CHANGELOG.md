@@ -2,9 +2,21 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前版本为 `1.0.4`（`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前版本为 `1.0.5`（`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
+
+## [1.0.5] - 2026-12-28
+
+### Added
+
+- 真实应用隔离沙箱补齐 M4 剩余可执行边界（证据见 `docs/testing.md` §2.7）：T-SAFE-01 故障注入（`full` 补丁 asar 变体中 preload 内联脚本与 `agy-i18n-main.js` 同时抛错，应用以官方英文正常启动、无白屏/崩溃）；T-SAFE-02 网络抓包与存储核对（原版与补丁版请求主机集合一致：仅本机回环与 `fonts.googleapis.com`/`fonts.gstatic.com`；WS 仅回环 `connect-websocket`；无 Cookie、无新增存储键，运行时脚本静态审计无 fetch/XHR/Cookie/localStorage 等 API）；T-SAFE-04 故障变体（词典清空时官方 zh-CN 正常显示且 DOM 扩展停用；停用实验注入并清空词典后回退官方 en 无白屏；真实 `/i18n/zh-CN.json` 请求失败拦截因宿主机 CPU 100% 负载未取得有效结果，标为部分）；T-DOM-05/06 真实引导页运行时动态内容抽样 19/19 通过（MutationObserver 动态插入/属性/characterData/replaceChildren、跳过规则、未知整句/半句/中英混合/路径/品牌/模板与空白保留）。
+- 确认三项遗留决策（`docs/requirements.md` §10、`docs/TASKS.md` §3）：补丁工具维持 CLI（不提供图形界面/包装脚本）、不提供守护模式、T-M2-01 词库人工终审采用「抽查确认后统一改标 `reviewed`」流程。
+
+### Changed
+
+- 版本升级至 `1.0.5`：`VERSION`、`package.json`、版本一致性检查覆盖位置与全仓当前版本口径同步；T-M4-01 剩余项收敛为需登录态或桌面交互的边界。
+- 复核真实安装目录三文件哈希与真实 `%USERPROFILE%\.gemini` 修改时间在沙箱验证前后一致；本轮沙箱因 E 盘临时空间不足置于系统临时目录并在完成后清理，真实安装目录与用户数据未被改动。
 
 ## [1.0.4] - 2026-12-26
 

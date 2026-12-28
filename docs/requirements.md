@@ -3,8 +3,8 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/requirements.md` |
-| 版本 | v1.8（需求基线 + 发布决策、full 模式与 1.0.4 同步） |
-| 日期 | 2026-12-26 |
+| 版本 | v1.9（需求基线 + 发布决策、full 模式与 1.0.5 同步） |
+| 日期 | 2026-12-28 |
 | 状态 | 需求已定稿；M1～M4 核心已完成（`minimal` 与 `full` 模式均已落地并通过真实应用隔离回归与 asar 副本验证）；未逐项验证的手工边界列入 T-M4-01 |
 | 关联文档 | `docs/application-analysis.md`（应用分析报告，含证据与实测数据）；`docs/m1-feasibility.md`（M1 PoC 记录与最终技术选型）；`docs/m2-dictionary.md`（M2 词库建设报告与校验结果） |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
@@ -19,7 +19,10 @@
 | 词库策略 | **官方词条为主 + 增量自译** | 复用官方 zh-CN 7,577 条词条；仅对未汉化部分增量翻译并统一术语表与审校 |
 | 许可与分发（2026-12-26） | **MIT + 仅 GitHub 仓库/Release** | 代码与自译补充词库采用 MIT 许可；仅经 GitHub 仓库/Release 分发（不含官方文件与官方词条），不发布 npm 公共包 |
 | 支持政策（2026-12-26） | **仅 Windows 10/11 x64 + Antigravity 2.43.1** | 其他版本由工具返回 `incompatible` 并零写入拒绝，适配后另行发布 |
-| 版本编号（2026-12-26） | **1.0.4** | `VERSION` 与 `package.json` 为 1.0.4；版本历史见 `CHANGELOG.md`（`0.9.0` 为预发布基线） |
+| 版本编号（2026-12-28） | **1.0.5** | `VERSION` 与 `package.json` 为 1.0.5；版本历史见 `CHANGELOG.md`（`0.9.0` 为预发布基线） |
+| 工具形态（2026-12-28） | **仅 CLI，不提供 GUI/包装脚本** | 维持 `patch/cli.mjs` 命令行与 npm scripts，不提供图形界面或 `.cmd`/`.ps1` 双击包装，降低维护面 |
+| 守护模式（2026-12-28） | **不提供** | 不设常驻守护/自动重打；应用更新后由用户手动运行 `install`（已有 `repatch-after-update` 检测与提示） |
+| 词库人工终审（2026-12-28） | **抽查确认后统一改标 `reviewed`** | 接受 AI 辅助初译；由用户按 `npm run review:lexicon` 对照表抽查并确认，再将词条状态统一由 `ai-reviewed` 改标 `reviewed` |
 
 ## 1. 背景与目标
 
@@ -221,7 +224,7 @@ antigravity-cn/
 └─ tests/                     词条、翻译核心、运行时契约与补丁生命周期测试
 ```
 
-> 上述目录已按 1.0.4 现状落地；`full` 模式主进程壳层模块（`agy-i18n-main.js`/`main-menu.js`/`main-shell.js` 与 `patch/src/main-literals.mjs`）已接入编排。
+> 上述目录已按 1.0.5 现状落地；`full` 模式主进程壳层模块（`agy-i18n-main.js`/`main-menu.js`/`main-shell.js` 与 `patch/src/main-literals.mjs`）已接入编排。
 
 ### 6.2 关键技术点与备选路径
 
@@ -289,7 +292,7 @@ antigravity-cn/
 | M0 需求基线 | 应用分析与需求确认（本轮） | `docs/application-analysis.md`、`docs/requirements.md` |
 | M1 可行性验证（PoC） | 验证：① 启用官方 zh-CN 的最优注入路径；② `app.asar` 主进程中文菜单重建方案；③ 更新后重打流程；④ 注入层词库增强可行性（已完成） | PoC 记录与最终技术选型：`docs/m1-feasibility.md` |
 | M2 词库建设（已完成） | 提取并校验官方词条、整理渲染层缺口清单与白名单、主进程/模板词条提取、增量翻译与审校、术语表定稿 | `locales/zh-CN/`（`renderer-extra.json` 197 条、`main.json` 270 条、`glossary.json` 30 术语、`whitelist.json` 293 候选分类）、`scripts/validate-locales.mjs`、`docs/m2-dictionary.md`；全部词条 `ai-reviewed` 待人工终审 |
-| M3 补丁器实现（已完成） | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具（当前 1.0.4；`minimal` 与 `full` 模式） |
+| M3 补丁器实现（已完成） | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具（当前 1.0.5；`minimal` 与 `full` 模式） |
 | M4 回归与发布（已完成核心回归） | 按第 7 节完成核心验收与多场景回归；整理使用说明与免责声明 | 首个正式版本 `1.0.0` 及后续版本（版本历史见 `CHANGELOG.md`；测试记录见 `docs/testing.md`，剩余手工边界见 T-M4-01） |
 | M5 持续维护 | 跟随 Antigravity 新版本适配词库与注入点 | 版本适配更新 |
 
@@ -309,13 +312,13 @@ antigravity-cn/
 
 ## 10. 待确认事项（设计阶段细化）
 
-1. ~~补丁工具的最终技术栈与形态：Node.js/TypeScript 脚本包 + `.cmd/.ps1` 包装，还是原生 PowerShell/Go 单文件？是否需要图形界面？~~ **已确认（2026-12-26）**：Node.js ESM 纯 JavaScript CLI（`patch/cli.mjs`，无第三方依赖、无 GUI；是否提供 GUI 未定）。
+1. ~~补丁工具的最终技术栈与形态：Node.js/TypeScript 脚本包 + `.cmd/.ps1` 包装，还是原生 PowerShell/Go 单文件？是否需要图形界面？~~ **已确认（2026-12-26）**：Node.js ESM 纯 JavaScript CLI（`patch/cli.mjs`，无第三方依赖）。**补充确认（2026-12-28）**：维持 CLI，不提供图形界面，也不提供 `.cmd`/`.ps1` 包装脚本。
 2. 是否接受将主进程改动落在 `app.asar`（需要用户目录写入/可能触发 UAC）？在策略允许的前提下，是否进一步探索“不改 `app.asar` 的运行时替换主进程菜单/弹窗”方案作为轻量模式？
-3. 是否计划提供常驻/启动前自动检查更新的守护模式（P1）？默认关闭还是安装时可选？
-4. 词库审校流程与责任人：是否接受 AI 辅助初译 + 人工按术语表审校？是否需要保留术语表外的高频英文（如 `Skill`、`Sidecar`）。
+3. ~~是否计划提供常驻/启动前自动检查更新的守护模式（P1）？默认关闭还是安装时可选？~~ **已确认（2026-12-28）**：不提供守护模式；应用更新后由用户手动运行 `install`（已有 `repatch-after-update` 检测与提示）。
+4. ~~词库审校流程与责任人：是否接受 AI 辅助初译 + 人工按术语表审校？是否需要保留术语表外的高频英文（如 `Skill`、`Sidecar`）。~~ **已确认（2026-12-28）**：接受 AI 辅助初译（当前词条均为 `ai-reviewed`），人工终审采用「抽查确认后统一改标 `reviewed`」流程；由用户按 `npm run review:lexicon -- --out <文件>` 生成的对照表抽查并确认后，再统一将词条状态改为 `reviewed`。
 5. ~~发布与分发渠道、开源许可、以及是否声明“仅支持 Windows + 具体版本区间”的支持政策。~~ **已确认（2026-12-26）**：许可 MIT；仅 GitHub 仓库/Release 分发（不发布 npm）；支持政策仅 Windows 10/11 x64 + Antigravity `2.43.1`；首个正式版本 `1.0.0` 已于 2026-12-26 发布（此前 `0.9.0` 为预发布基线；见 §0 与 `docs/install-deploy.md` §7）。
 
-> 状态说明：第 1 项技术栈已按 Node.js ESM CLI 落地（`patch/cli.mjs`，无 GUI；是否提供 GUI 未定）；第 2 项已采用改写 `app.asar` 的方案（`minimal` 与 `full` 模式，并经真实应用隔离回归）；第 3 项守护模式与第 4 项人工终审责任仍待确认（见 `docs/TASKS.md`）。
+> 状态说明：第 1 项技术栈已按 Node.js ESM CLI 落地（2026-12-28 补充确认维持 CLI，不提供 GUI/包装脚本）；第 2 项已采用改写 `app.asar` 的方案（`minimal` 与 `full` 模式，并经真实应用隔离回归）；第 3 项已确认不提供守护模式；第 4 项已确认「抽查确认后统一改标 `reviewed`」流程，当前等待用户抽查并确认（见 `docs/TASKS.md`）。
 
 ## 附录 A：关键路径与配置键速查
 

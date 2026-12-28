@@ -5,11 +5,11 @@
 | 文档路径 | `docs/architecture.md` |
 | 版本 | v1.8 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（`minimal` 与 `full` 模式均已按本文实现；当前版本 1.0.4） |
+| 状态 | 现行（`minimal` 与 `full` 模式均已按本文实现；当前版本 1.0.5） |
 | 关联文档 | `docs/requirements.md`、`docs/m1-feasibility.md`、`docs/application-analysis.md`、`docs/glossary.md` |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
-> **实现摘要（1.0.4）**：Node.js ESM CLI `patch/cli.mjs`（无第三方依赖，命令 `install/uninstall/status/diagnose`）；`minimal` 改写 `dist/preload.js` 并新增 `dist/agy-i18n-core.js`/`agy-i18n-translator.js`，`full` 另在 `dist/main.js` 两处锚点注入 `dist/agy-i18n-main.js` 并新增 `main-menu.js`/`main-shell.js`，由 `patch/src/main-literals.mjs` 定点替换通知标题与托盘状态字面量；不改写 `app_storage.json`。数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14；词库 `locales/zh-CN/` 在构建期内联进注入脚本，不远程加载。测试证据见 `docs/testing.md`。
+> **实现摘要（1.0.5）**：Node.js ESM CLI `patch/cli.mjs`（无第三方依赖，命令 `install/uninstall/status/diagnose`）；`minimal` 改写 `dist/preload.js` 并新增 `dist/agy-i18n-core.js`/`agy-i18n-translator.js`，`full` 另在 `dist/main.js` 两处锚点注入 `dist/agy-i18n-main.js` 并新增 `main-menu.js`/`main-shell.js`，由 `patch/src/main-literals.mjs` 定点替换通知标题与托盘状态字面量；不改写 `app_storage.json`。数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14；词库 `locales/zh-CN/` 在构建期内联进注入脚本，不远程加载。测试证据见 `docs/testing.md`。
 
 ## 1. 设计目标与约束
 
@@ -129,7 +129,7 @@
 ```json
 {
   "schema": 1,
-  "toolVersion": "1.0.4",
+  "toolVersion": "1.0.5",
   "mode": "minimal",
   "appVersion": "2.43.1",
   "originalSha256": "…",
@@ -210,7 +210,7 @@
 
 ## 8. 目录结构与技术栈
 
-**仓库现状（1.0.4）**：
+**仓库现状（1.0.5）**：
 
 ```text
 patch/        # 补丁工具源码：cli.mjs 入口 + src/ 编排模块（asar/atomic/baseline/errors/hash/inject-build/inspect/install/logger/manifest/paths/process-check/uninstall）+ runtime/ 注入脚本
@@ -251,10 +251,10 @@ docs/         # 项目文档
 
 ## 11. 待定决策
 
-以下事项尚未拍板（见 `docs/requirements.md` §10），实现前需由项目负责人确认，本文不擅自写死：
+~~以下事项尚未拍板~~ **2026-12-28 已全部确认**（见 `docs/requirements.md` §0 与 §10）：
 
-1. 是否需要图形界面/包装脚本（当前已按 Node.js ESM CLI 落地 `minimal` 与 `full` 模式，无 GUI）。
-2. 是否提供常驻/启动前自动检查的守护模式（P1，默认关闭或安装时可选）。
-3. 词库审校流程与责任人（AI 辅助初译 + 人工按术语表审校；高频英文保留策略，见 `docs/TASKS.md` T-M2-01）。
+1. 图形界面/包装脚本：**不提供**，维持 Node.js ESM CLI（`patch/cli.mjs`）。
+2. 守护模式：**不提供**，更新后由用户手动运行 `install`（已有 `repatch-after-update` 检测与提示）。
+3. 词库审校流程与责任人：采用「抽查确认后统一改标 `reviewed`」流程，待用户完成抽查确认（见 `docs/TASKS.md` T-M2-01）。
 
 已定稿事项（发布与分发渠道、许可、支持政策、工具数据目录、清单 schema、词库文件名与退出码）见 `docs/requirements.md` §0 与上方实现摘要。
