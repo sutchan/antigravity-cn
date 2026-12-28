@@ -13,7 +13,7 @@
 - 版本升级至 `1.0.4`：`VERSION`、`package.json`、版本一致性检查覆盖位置与全仓当前版本口径同步。
 - 精简项目文档：删除重复与过时内容（`docs/STATE.md` 重写为精简交接状态、`docs/TASKS.md` 历史摘要压缩、`docs/testing.md` 重复的缺陷修复/验收指标改为引用 `CHANGELOG.md` 与需求文档、README 与需求文档去重），修正过时表述（架构 `Proxy` 与 `app_storage.json`、术语表 M1 遗留命名与数据目录、FAQ 版本与配置键口径、安装部署模式说明）。
 - 清理冗余代码：移除未使用的 `ioFailed`、`readManifest`、`getAppStoragePath`、`assertInstallDirUsable`，将仅内部使用的辅助函数取消导出；抽取 `readAsarPackageVersion` 供 `install`/`inspect`/`uninstall` 复用。
-- 清理冗余文件：删除 `.tmp/` 会话临时文件与 `dist/` 旧版本构建产物。
+- 清理冗余文件：删除 `.tmp/` 会话临时文件与 `dist/` 旧版本构建产物。推送提交 `a4814ce` 与标签 `v1.0.4` 后，远端 CI run `52296979498` success（artifact `antigravity-cn-build-52296979498`，266593 B），Release run `52296979558` success（Release `v1.0.4` 资产：`antigravity-cn-v1.0.4-source.zip` 271016 B、`build-report.json` 2211 B）。
 
 ## [1.0.3] - 2026-12-26
 
@@ -37,6 +37,7 @@
 
 - 版本升级至 `1.0.3`：`VERSION`、`package.json` 与版本一致性检查覆盖位置同步；测试计数全仓更新为 **24 套件 / 71 用例**。
 - `npm run check` 调整为 `validate → check:version → check:boundaries → test`；`npm run check` 与 CI 增加 M4 边界静态审计门禁。
+- 推送提交 `dd6a2e6`、`110815b` 与标签 `v1.0.3` 后，远端 Release run `52296979840` success（Release `v1.0.3` 资产：`antigravity-cn-v1.0.3-source.zip` 280065 B、`build-report.json` 2211 B）。
 - `tests/runtime-injection.test.mjs` 日志脱敏用例同步更新：`token=abc` 期望替换为 `token=[redacted]`。
 
 ## [1.0.2] - 2026-12-26

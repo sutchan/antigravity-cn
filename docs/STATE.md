@@ -46,3 +46,5 @@ $ node patch/cli.mjs --version
 $ npm run build:patch
 v1.0.4 构建验证通过（minimal / full），生命周期与源码打包通过
 ```
+
+推送提交 `a4814ce`、标签 `v1.0.3`/`v1.0.4` 后远端核验：CI run `52296979498` success（artifact `antigravity-cn-build-52296979498`，266593 B），Release run `52296979840`（`v1.0.3`）与 `52296979558`（`v1.0.4`）均 success，Release 资产 `antigravity-cn-v1.0.3-source.zip`（280065 B）、`antigravity-cn-v1.0.4-source.zip`（271016 B）与各 `build-report.json`（2211 B）。
