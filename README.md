@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue.svg)](docs/install-deploy.md)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.43.1-blueviolet.svg)](manifests/baseline-2.43.1.json)
-[![Tests](https://img.shields.io/badge/tests-24%20suites%20%2F%2071%20cases-brightgreen.svg)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/tests-25%20suites%20%2F%2074%20cases-brightgreen.svg)](docs/testing.md)
 [![Node](https://img.shields.io/badge/Node.js-%E2%89%A520-339933.svg)](package.json)
 
 面向 Windows 版 **Google Antigravity Hub**（Electron 桌面应用）的简体中文汉化项目：通过**可逆的本地补丁工具**与**增量补充词库**，启用应用内置的官方 `zh-CN` 语言包，并补齐 Electron 主进程壳与渲染层硬编码英文的汉化缺口。
@@ -44,7 +44,7 @@ node patch/cli.mjs diagnose        # 只读诊断：环境、路径、基线、�
 node patch/cli.mjs install         # 安装（默认 minimal 模式；加 --mode full 启用主进程壳层汉化）
 node patch/cli.mjs status          # 查看安装状态与备份完整性
 node patch/cli.mjs uninstall       # 校验备份并逐字节还原
-npm run check                      # 词库校验 + 版本一致性 + 边界静态审计 + 全部自动化测试（24 套件 / 71 用例）
+npm run check                      # 词库校验 + 版本一致性 + 边界静态审计 + 全部自动化测试（25 套件 / 74 用例）
 npm run build:patch                # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
 npm run review:lexicon             # 词库人工终审对照表（支持 --kind/--module/--status/--sample/--seed/--format/--out）
 npm run check:boundaries           # M4 边界静态审计（词库覆盖与注入符号，仅静态检查）
@@ -67,7 +67,7 @@ npm run check:boundaries           # M4 边界静态审计（词库覆盖与注�
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
 - 项目版本：`1.0.6` 正式版（历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
-- 门禁：`npm run check` 全绿（24 套件 / 71 用例，含版本一致性与边界静态审计）与 `npm run build:patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产。
+- 门禁：`npm run check` 全绿（25 套件 / 74 用例，含版本一致性与边界静态审计）与 `npm run build:patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产。
 
 ## 安全与退出码
 
