@@ -5,10 +5,10 @@
 | 文档路径 | `docs/install-deploy.md` |
 | 版本 | v1.9 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（当前版本 1.0.5；`minimal` 与 `full` 模式均可用） |
+| 状态 | 现行（当前版本 1.0.6；`minimal` 与 `full` 模式均可用） |
 | 关联文档 | `docs/requirements.md`（FR-09/FR-10）、`docs/architecture.md`、`docs/usage.md`、`docs/faq.md`、`docs/testing.md` |
 
-> **当前状态**：项目版本 `1.0.5`。仓库以 Node.js ESM 源码形式提供命令行工具 `patch/cli.mjs`，需本机 Node.js ≥20，当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用并完成真实应用隔离回归；测试证据见 `docs/testing.md` §2.1～§2.4，版本历史见 `CHANGELOG.md`。
+> **当前状态**：项目版本 `1.0.6`。仓库以 Node.js ESM 源码形式提供命令行工具 `patch/cli.mjs`，需本机 Node.js ≥20，当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用并完成真实应用隔离回归；测试证据见 `docs/testing.md` §2.1～§2.4，版本历史见 `CHANGELOG.md`。
 
 ## 1. 适用范围与部署模型
 
@@ -45,7 +45,7 @@
 
 ```bash
 node patch/cli.mjs --help          # 查看帮助
-node patch/cli.mjs --version       # 查看工具版本（1.0.5）
+node patch/cli.mjs --version       # 查看工具版本（1.0.6）
 node patch/cli.mjs diagnose        # 只读诊断：环境、路径、基线、版本、锚点、运行中进程
 node patch/cli.mjs install         # 检测、备份并安装补丁
 node patch/cli.mjs status          # 只读查询安装状态与哈希
@@ -84,7 +84,7 @@ $ node patch/cli.mjs install --install-dir <沙箱> --data-dir <沙箱数据目�
   "appVersion": "2.43.1",
   "manifest": {
     "schema": 1,
-    "toolVersion": "1.0.5",
+    "toolVersion": "1.0.6",
     "mode": "minimal",
     "appVersion": "2.43.1",
     "originalSha256": "8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2",
@@ -188,9 +188,9 @@ node patch/cli.mjs --help
 - 词库与基线：`locales/zh-CN/`、`manifests/baseline-2.43.1.json`；
 - 运行时注入：`patch/runtime/`（`renderer.js` 入口、`renderer-flags.js`、`renderer-dom.js`、`agy-i18n-core.js`、`translator.js`，以及 `full` 模式主进程壳层 `agy-i18n-main.js`/`main-menu.js`/`main-shell.js`；`patch/src/main-literals.mjs` 负责主进程定点字面量替换）。
 
-## 7. 发布流程（当前 1.0.5 口径）
+## 7. 发布流程（当前 1.0.6 口径）
 
-1. **版本号**：`VERSION` 与 `package.json` 为 `1.0.5`（历史版本的标签与发布说明见 GitHub Releases）。
+1. **版本号**：`VERSION` 与 `package.json` 为 `1.0.6`（历史版本的标签与发布说明见 GitHub Releases）。
 2. **变更记录**：发布前在 `CHANGELOG.md` 将 `[Unreleased]` 内容归档为对应版本小节（`[1.0.3]` 及更早小节保留）。
 3. **发布前门禁**：
    - `npm run check` 全绿（当前 24 套件 / 71 用例，含 `check:version` 与 `check:boundaries`）；
@@ -224,3 +224,12 @@ node patch/cli.mjs --help
 - [ ] 安装后 `status` 为 `patched` 且 `backupIntact: true`
 - [ ] 安装后应用可正常启动，页面为简体中文，登录/会话/更新检查正常
 - [ ] 无需保留汉化时可按 §4.2 完整还原至逐字节一致
+
+## 10. 落地页部署（Vercel）
+
+项目根目录的 `vercel.json` 将 `landing/` 指定为静态输出目录，无需构建命令与外部依赖。
+
+1. 在 Vercel 导入本仓库，Framework Preset 选择 **Other**，`Root Directory` 保持仓库根；`Output Directory` 由 `vercel.json` 自动设为 `landing`，无需设置 Build Command。
+2. 或使用 CLI 在仓库根执行 `vercel --prod` 部署。
+3. 落地页为纯静态资源（`index.html`、`styles.css`、`app.js`），不加载外部脚本/字体/CDN；页面展示的版本号随 `VERSION` 同步更新（当前 `1.0.6`）。
+4. `npm test` 中的 `tests/landing.test.mjs` 检查部署配置、版本口径、关键命令与无外部资源依赖。

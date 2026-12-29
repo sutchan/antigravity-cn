@@ -10,7 +10,7 @@
 
 ## 1. 当前阶段与上轮停点
 
-- 阶段：项目版本 **`1.0.5`**（`VERSION`/`package.json` 已同步）。M0～M4 核心完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 待用户抽查确认）；版本历史与各版本修复见 `CHANGELOG.md`，测试证据见 `docs/testing.md`。
+- 阶段：项目版本 **`1.0.6`**（`VERSION`/`package.json` 已同步，新增 Vercel 静态落地页 `landing/` 与 `vercel.json`）。M0～M4 核心完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 待用户抽查确认）；版本历史与各版本修复见 `CHANGELOG.md`，测试证据见 `docs/testing.md`。
 - 上一轮（2026-12-28，1.0.4 → 1.0.5）：在隔离沙箱（因 E 盘临时空间耗尽改置系统临时目录 `C:\Users\Admin\AppData\Local\Temp\agcn-safety`，结束后整目录删除）启动真实 2.43.1 应用完成三项实测并写入 `docs/testing.md` §2.7：① 故障注入（T-SAFE-01 通过：`v1-fault-all` 主世界与 main 注入抛错回退英文、无白屏；T-SAFE-04 变体 `v2-dict-empty`/`v3-fallback-en` 通过，真实 `zh-CN.json` 请求失败拦截因高负载下应用本地服务未就绪未取得有效证据，标「部分」；`v4-menu-fault.asar` 已生成未运行）；② 网络抓包与存储核对（T-SAFE-02 通过：请求主机仅回环 + `fonts.googleapis.com`/`fonts.gstatic.com`，WS 仅回环 `connect-websocket`，含 `enable-i18n` 帧 0，Cookie 空、无新增存储键，运行时静态审计无网络/存储 API）；③ 真实引导页运行时 DOM 动态抽样 19/19（T-DOM-05/06 引导页段）。同时用户确认三项决策（维持 CLI 不提供 GUI/包装脚本、不提供守护模式、词库抽查确认后统一改标 `reviewed`），并同步升级版本与文档。
 - 停点：`npm run check` 全绿（24 套件 / 71 用例）与 `npm run build:patch`（v1.0.5）通过；1.0.5 改动尚未提交/推送。剩余人工边界（已登录 profile 设置页/横幅、真实系统对话框、托盘点击/通知、SSH/远程/设备授权/计算机使用问答、WSL 菜单项、聊天区 DOM、T-SAFE-04 低负载复验）保留在 `docs/TASKS.md` T-M4-01，不宣称全部手工验收通过。
 

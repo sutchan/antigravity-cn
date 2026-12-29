@@ -1,0 +1,257 @@
+<!-- landing/index.html v1.0.6 -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="antigravity-cn：面向 Windows 版 Google Antigravity Hub 的非官方简体中文汉化补丁工具，可逆、离线、零远程加载。">
+  <meta name="theme-color" content="#0b1020">
+  <title>antigravity-cn · 让 Antigravity 说中文</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="antigravity-cn 首页">
+        <span class="brand-mark" aria-hidden="true">汉</span>
+        <span class="brand-text">antigravity<span class="brand-accent">-cn</span></span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links" id="nav-links" aria-label="主导航">
+        <a href="#features">核心特性</a>
+        <a href="#modes">模式对比</a>
+        <a href="#quickstart">快速开始</a>
+        <a href="#safety">安全设计</a>
+        <a href="#faq">常见问题</a>
+        <a class="btn btn-sm btn-primary" href="https://github.com/sutchan/antigravity-cn" rel="noopener noreferrer">GitHub 仓库</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> 非官方开源工具 · MIT 许可 · v1.0.6</p>
+        <h1>让 <span class="gradient-text">Antigravity</span><br>用简体中文与你对话</h1>
+        <p class="lead">启用应用内置官方 <code>zh-CN</code> 语言包，补齐主进程菜单、对话框与渲染层硬编码英文缺口。只改一个 <code>app.asar</code>，备份可逐字节还原，全程离线、零远程加载。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#quickstart">开始安装</a>
+          <a class="btn btn-ghost" href="https://github.com/sutchan/antigravity-cn/releases" rel="noopener noreferrer">查看 Releases</a>
+        </div>
+
+        <div class="terminal" role="region" aria-label="快速安装命令">
+          <div class="terminal-bar">
+            <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="terminal-title">PowerShell / CMD</span>
+            <button class="copy-btn" type="button" data-copy="node patch/cli.mjs diagnose&#10;node patch/cli.mjs install --mode full">复制命令</button>
+          </div>
+          <pre><code><span class="prompt">$</span> node patch/cli.mjs diagnose
+<span class="prompt">$</span> node patch/cli.mjs install --mode full</code></pre>
+        </div>
+
+        <dl class="stats" aria-label="项目数据">
+          <div><dt>7,577</dt><dd>官方 zh-CN 词条复用</dd></div>
+          <div><dt>197 + 270</dt><dd>渲染层 / 主进程补充词条</dd></div>
+          <div><dt>24 / 71</dt><dd>测试套件 / 自动化用例</dd></div>
+          <div><dt>0</dt><dd>远程词条请求与账号改动</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">为什么选择它</p>
+          <h2>把汉化做成一次可逆的本地补丁</h2>
+          <p class="section-sub">不破解、不联网、不碰账号数据；安装前校验，失败自动回退。</p>
+        </div>
+        <div class="grid cards">
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">01</span>
+            <h3>官方词条优先</h3>
+            <p>直接启用应用内置 7,577 条官方简体中文词条，只对未汉化缺口增量补充并统一术语。</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">02</span>
+            <h3>完全可逆</h3>
+            <p>写入前备份原版 <code>app.asar</code> 并记录 SHA-256，卸载前校验哈希后逐字节还原。</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">03</span>
+            <h3>零远程加载</h3>
+            <p>词库与注入脚本全部本地内联，不联网拉取词条，也不触碰 Cookie、Token 与会话数据。</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">04</span>
+            <h3>失败静默降级</h3>
+            <p>注入与钩子异常时自动回退官方英文界面，不会白屏或导致应用启动失败。</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">05</span>
+            <h3>更新可重打</h3>
+            <p>识别应用自动更新后的新版原版文件，给出 <code>repatch-after-update</code> 提示并支持重新打补丁。</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true">06</span>
+            <h3>只读诊断</h3>
+            <p><code>diagnose</code> 与 <code>status</code> 只读检查路径、基线、锚点、哈希与备份完整性，先看清再动手。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="modes">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">两种模式</p>
+          <h2>按需选择汉化范围</h2>
+          <p class="section-sub">默认 <code>minimal</code> 轻量稳妥；需要主进程菜单与托盘中文时切换到 <code>full</code>。</p>
+        </div>
+        <div class="table-wrap">
+          <table class="compare">
+            <thead>
+              <tr><th scope="col">能力</th><th scope="col">minimal</th><th scope="col">full</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>启用官方 <code>zh-CN</code> 语言包（不开启开发者模式）</td><td class="yes">支持</td><td class="yes">支持</td></tr>
+              <tr><td>渲染层缺口 DOM 翻译（197 条）</td><td class="yes">支持</td><td class="yes">支持</td></tr>
+              <tr><td>主进程菜单 / 托盘 / 对话框 / 辅助页面（270 条）</td><td class="no">—</td><td class="yes">支持</td></tr>
+              <tr><td>主进程通知标题与托盘状态字面量替换</td><td class="no">—</td><td class="yes">支持</td></tr>
+              <tr><td>改写 <code>dist/preload.js</code> 并内联翻译核心</td><td class="yes">支持</td><td class="yes">支持</td></tr>
+              <tr><td>改写 <code>dist/main.js</code> 并注入主进程壳层</td><td class="no">—</td><td class="yes">支持</td></tr>
+              <tr><td>不改动 <code>Antigravity.exe</code>、<code>language_server.exe</code>、用户数据</td><td class="yes">支持</td><td class="yes">支持</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">快速开始</p>
+          <h2>四步完成本地汉化</h2>
+          <p class="section-sub">支持 Windows 10/11 x64 + Antigravity <code>2.43.1</code>，需 Node.js ≥ 20。</p>
+        </div>
+        <div class="notice" role="note">
+          <strong>开始前：</strong>请完全退出 Antigravity；检测到应用进程运行时补丁器会中止写入（退出码 <code>11</code>），不会强杀进程。其他应用版本会被零写入拒绝（退出码 <code>10</code>）。
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>获取源码</h3>
+            <p>从 GitHub 仓库或 Release 下载源码，在项目根目录打开终端。</p>
+            <div class="code-row"><pre><code>git clone https://github.com/sutchan/antigravity-cn.git</code></pre><button class="copy-btn" type="button" data-copy="git clone https://github.com/sutchan/antigravity-cn.git">复制</button></div>
+          </li>
+          <li>
+            <h3>只读诊断</h3>
+            <p>确认安装目录、基线哈希、注入锚点与运行状态。</p>
+            <div class="code-row"><pre><code>node patch/cli.mjs diagnose</code></pre><button class="copy-btn" type="button" data-copy="node patch/cli.mjs diagnose">复制</button></div>
+          </li>
+          <li>
+            <h3>安装补丁</h3>
+            <p>默认安装 <code>minimal</code>，加 <code>--mode full</code> 启用主进程壳层汉化。</p>
+            <div class="code-row"><pre><code>node patch/cli.mjs install --mode full</code></pre><button class="copy-btn" type="button" data-copy="node patch/cli.mjs install --mode full">复制</button></div>
+          </li>
+          <li>
+            <h3>查看状态 / 随时还原</h3>
+            <p>随时检查安装状态与备份完整性，或卸载逐字节还原原版。</p>
+            <div class="code-row"><pre><code>node patch/cli.mjs status&#10;node patch/cli.mjs uninstall</code></pre><button class="copy-btn" type="button" data-copy="node patch/cli.mjs status&#10;node patch/cli.mjs uninstall">复制</button></div>
+          </li>
+        </ol>
+        <p class="footnote">自定义安装目录可传 <code>--install-dir</code> 与 <code>--data-dir</code>；所有命令支持 <code>--json</code> 机器可读输出。完整步骤见 <a href="https://github.com/sutchan/antigravity-cn/blob/main/docs/install-deploy.md" rel="noopener noreferrer">安装部署指南</a>。</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="safety">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">安全边界</p>
+          <h2>只动该动的那一个文件</h2>
+          <p class="section-sub">唯一补丁面为 <code>resources\app.asar</code>，写入前后都有校验与兜底。</p>
+        </div>
+        <div class="safety-grid">
+          <div class="safety-card">
+            <h3>补丁面最小化</h3>
+            <p>不改写 <code>Antigravity.exe</code>、<code>language_server.exe</code>、<code>app_storage.json</code> 以及账号、会话与项目数据。</p>
+          </div>
+          <div class="safety-card">
+            <h3>原子写入与回滚</h3>
+            <p>校验基线版本、哈希与锚点后才写入；原子替换失败时自动回滚备份，不留半写入状态。</p>
+          </div>
+          <div class="safety-card">
+            <h3>更新安全</h3>
+            <p>应用更新后旧备份不会覆盖新版原版文件，仅清理过期清单与备份并提示重打。</p>
+          </div>
+          <div class="safety-card">
+            <h3>退出码清晰</h3>
+            <p><code>10</code> 不兼容 · <code>11</code> 应用运行中 · <code>12</code> 校验失败 · <code>13</code> IO 失败 · <code>14</code> 未安装。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container container-narrow">
+        <div class="section-head">
+          <p class="section-kicker">常见问题</p>
+          <h2>安装前你可能想知道</h2>
+        </div>
+        <div class="faq-list">
+          <details>
+            <summary>这是 Google 官方项目吗？</summary>
+            <p>不是。本项目为个人/社区非官方本地化工具，与 Google 无任何关联，未获认可或授权；不提供账号破解、去限制或绕过授权功能。</p>
+          </details>
+          <details>
+            <summary>会不会把账号、Cookie 或代码上传到外部？</summary>
+            <p>不会。词库与注入脚本随本地构建内联，运行时不加载远程词条，也不读写账号/Cookie/Token 与会话数据。真实应用隔离沙箱抓包显示请求主机与官方原版一致。</p>
+          </details>
+          <details>
+            <summary>为什么提示版本不兼容或应用正在运行？</summary>
+            <p>为保证安全，补丁器仅支持 Antigravity <code>2.43.1</code>，其他版本零写入拒绝（退出码 <code>10</code>）；安装/卸载前必须完全退出应用（退出码 <code>11</code>）。</p>
+          </details>
+          <details>
+            <summary>应用自动更新后怎么办？</summary>
+            <p>更新会替换 <code>app.asar</code>。运行 <code>node patch/cli.mjs status</code> 查看提示，确认新版仍为支持基线后重跑 <code>install</code> 即可；旧备份不会错误覆盖新版文件。</p>
+          </details>
+          <details>
+            <summary>出现英文界面或首屏短暂英文怎么办？</summary>
+            <p>首屏加载阶段可能有短暂英文闪烁；若注入或钩子异常，补丁会静默回退官方英文界面，应用仍可正常使用。可运行 <code>diagnose --json</code> 收集脱敏信息后提交 Issue。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="container cta-inner">
+        <div>
+          <h2>准备好给 Antigravity 换上中文界面了吗？</h2>
+          <p>开源、可逆、可审计。先只读诊断，再决定是否安装。</p>
+        </div>
+        <a class="btn btn-light" href="https://github.com/sutchan/antigravity-cn" rel="noopener noreferrer">在 GitHub 查看源码</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-brand">antigravity-cn <span>v1.0.6</span></p>
+        <p class="disclaimer">非官方社区本地化工具，与 Google 无任何关联。项目代码与自译补充词库采用 MIT 许可；不包含 Antigravity 官方程序文件与官方 <code>zh-CN</code> 词条，其权利归 Google 所有。</p>
+      </div>
+      <nav aria-label="页脚导航" class="footer-links">
+        <a href="https://github.com/sutchan/antigravity-cn" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/sutchan/antigravity-cn/releases" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/sutchan/antigravity-cn/blob/main/docs/faq.md" rel="noopener noreferrer">文档</a>
+        <a href="https://github.com/sutchan/antigravity-cn/blob/main/.github/SECURITY.md" rel="noopener noreferrer">安全说明</a>
+      </nav>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -9,7 +9,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 # 额外 CLI 参数以 JSON 数组传入，避免 PowerShell 将 --install-dir 误判为脚本参数。
-$extraArgs = @(ConvertFrom-Json $ExtraArgsJson)
+$parsedExtraArgs = ConvertFrom-Json $ExtraArgsJson
+$extraArgs = @($parsedExtraArgs)
 $root = Split-Path -Parent $PSScriptRoot
 $cli = Join-Path $root 'patch\cli.mjs'
 $exitCodes = @{
@@ -37,9 +38,8 @@ function Test-NodeRuntime {
 }
 
 function Invoke-Agcn {
-    param([string[]]$CliArgs)
-    # 直接输出到 stdout（--json 可被脚本解析），退出码写入脚本作用域，避免返回值混入 CLI 输出。
-    & node @($cli) @CliArgs
+    # 使用脚本作用域数组逐个传参，直接输出 CLI 到 stdout（--json 可被解析）；退出码单独记录。
+    & node @($cli) @($script:agcnArgs)
     $script:LAST_AGCN_CODE = $LASTEXITCODE
     $desc = if ($exitCodes.ContainsKey($script:LAST_AGCN_CODE)) { $exitCodes[$script:LAST_AGCN_CODE] } else { '未知错误' }
     $color = if ($script:LAST_AGCN_CODE -eq 0) { 'Green' } else { 'Red' }
@@ -59,8 +59,14 @@ if (-not (Test-NodeRuntime)) {
     exit 1
 }
 
+function Start-AgcnAction {
+    param([string]$Name)
+    $script:agcnArgs = @($actionMap[$Name]) + @($extraArgs)
+    Invoke-Agcn
+}
+
 if ($Action -ne 'menu') {
-    Invoke-Agcn ($actionMap[$Action] + $extraArgs)
+    Start-AgcnAction $Action
     if (-not $NoPause) { Read-Host '按回车关闭' | Out-Null }
     exit $script:LAST_AGCN_CODE
 }
@@ -86,6 +92,6 @@ if (-not $mapped) {
     if (-not $NoPause) { Read-Host '按回车关闭' | Out-Null }
     exit 0
 }
-Invoke-Agcn ($actionMap[$mapped] + $extraArgs)
+Start-AgcnAction $mapped
 if (-not $NoPause) { Read-Host '按回车关闭' | Out-Null }
 exit $script:LAST_AGCN_CODE

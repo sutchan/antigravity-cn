@@ -1,6 +1,6 @@
 # Antigravity 简体中文汉化（antigravity-cn）
 
-[![Version](https://img.shields.io/badge/version-1.0.5-brightgreen.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-1.0.6-brightgreen.svg)](VERSION)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue.svg)](docs/install-deploy.md)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.43.1-blueviolet.svg)](manifests/baseline-2.43.1.json)
@@ -54,7 +54,7 @@ npm run check:boundaries           # M4 边界静态审计（词库覆盖与注�
 - 机器可读输出：普通命令加 `--json`；退出码 `0/1/2/10/11/12/13/14` 含义见 [`docs/install-deploy.md`](docs/install-deploy.md)。
 - 完整步骤、注意事项与卸载/重打流程见 [`docs/install-deploy.md`](docs/install-deploy.md) 与 [`docs/usage.md`](docs/usage.md)。
 
-## 当前状态（`1.0.5` 正式版）
+## 当前状态（`1.0.6` 正式版）
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ npm run check:boundaries           # M4 边界静态审计（词库覆盖与注�
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
-- 项目版本：`1.0.5` 正式版（历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）。
+- 项目版本：`1.0.6` 正式版（历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
 - 门禁：`npm run check` 全绿（24 套件 / 71 用例，含版本一致性与边界静态审计）与 `npm run build:patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产。
 
 ## 安全与退出码
@@ -115,7 +115,8 @@ npm run check:boundaries           # M4 边界静态审计（词库覆盖与注�
 antigravity-cn/
 ├─ README.md                     # 项目说明（本文件）
 ├─ LICENSE                       # MIT 许可（不含官方词条与 Antigravity 程序文件）
-├─ VERSION / package.json        # 版本号（1.0.5）与 npm 脚本
+├─ VERSION / package.json        # 版本号（1.0.6）与 npm 脚本
+├─ vercel.json / landing/        # Vercel 静态落地页部署配置与页面资源
 ├─ PROMPT.md / CHANGELOG.md      # 接力执行指令与版本变更记录
 ├─ patch/cli.mjs                 # 命令行入口（install/uninstall/status/diagnose）
 ├─ patch/src/                    # 补丁核心与命令编排（asar、原子写入、备份、注入构建、编排、诊断等）

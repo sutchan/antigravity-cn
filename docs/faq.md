@@ -5,7 +5,7 @@
 | 文档路径 | `docs/faq.md` |
 | 版本 | v1.5 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 1.0.5） |
+| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 1.0.6） |
 | 关联文档 | `docs/usage.md`、`docs/install-deploy.md`、`docs/requirements.md`、`docs/m1-feasibility.md` |
 
 ## 一、项目定位与现状

@@ -2,9 +2,20 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前版本为 `1.0.5`（`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前版本为 `1.0.6`（`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
+
+## [1.0.6] - 2026-12-28
+
+### Added
+
+- 新增 Vercel 静态落地页（`landing/index.html`、`landing/styles.css`、`landing/app.js`）与根部署配置 `vercel.json`：介绍官方词条复用、两种模式对比、快速开始命令、安全边界与非官方免责声明；无外部脚本/字体/CDN 依赖，支持响应式布局、移动导航与命令一键复制。
+- 新增 `tests/landing.test.mjs` 校验 Vercel 配置、落地页版本口径、关键命令与静态资源无外链。
+
+### Changed
+
+- 版本升级至 `1.0.6`：`VERSION`、`package.json`、README 版本徽章与当前状态标题、关键文档版本口径同步。
 
 ## [1.0.5] - 2026-12-28
 
