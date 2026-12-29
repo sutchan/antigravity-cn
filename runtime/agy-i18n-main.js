@@ -1,5 +1,5 @@
 "use strict";
-// patch/runtime/agy-i18n-main.js v1.0.0（构建模板；注入为 dist/agy-i18n-main.js）
+// runtime/agy-i18n-main.js v2.0.0（构建模板；注入为 dist/agy-i18n-main.js）
 // 主进程壳层本地化入口（full 模式）：装载菜单/托盘与对话框/辅助页面钩子。
 // 全量 try/catch 隔离，任何失败静默降级并保留官方英文行为；不加载任何远程资源。
 

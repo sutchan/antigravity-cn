@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  // patch/runtime/renderer-flags.js v1.0.2
+  // runtime/renderer-flags.js v2.0.0
   // 主世界注入脚本片段 1：仅向本机回环 GetMendelFlags 数据帧补入 enable-i18n。
   // 全程 try/catch 隔离；任何失败保持应用原版行为，不阻塞启动。
 

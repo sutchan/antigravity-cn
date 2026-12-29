@@ -1,5 +1,5 @@
 "use strict";
-// patch/runtime/translator-html.js v1.0.1
+// runtime/translator-html.js v2.0.0
 // HTML 与 data URL 翻译支持：构建期由 buildTranslatorScript 内联进 translator.js，
 // 与主文件共用 ASCII_RE，最终注入为自包含单文件 dist/agy-i18n-translator.js。
 

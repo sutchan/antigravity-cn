@@ -1,5 +1,5 @@
 "use strict";
-// patch/runtime/translator.js v1.2.0
+// runtime/translator.js v2.0.0
 // 纯函数翻译核心：精确匹配 + 占位符模板匹配（主进程字符串）。
 // HTML/data URL 支持由 translator-html.js 在构建期内联，最终注入为单文件 dist/agy-i18n-translator.js。
 

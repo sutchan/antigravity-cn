@@ -1,5 +1,5 @@
 "use strict";
-// patch/runtime/main-menu.js v1.0.1
+// runtime/main-menu.js v2.0.0
 // 主进程应用菜单与托盘钩子：按词库翻译 label/sublabel 并在必要时重建菜单。
 // 保留 role/type/id/accelerator/enabled/visible/checked 与 click 行为；
 // 已翻译的菜单项点击时仍向原 click 传入英文 label，避免 updater 等按英文 label 查找的逻辑失效。

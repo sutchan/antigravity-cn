@@ -1,5 +1,5 @@
 "use strict";
-// patch/runtime/main-shell.js v1.1.0
+// runtime/main-shell.js v2.0.0
 // 主进程系统对话框与辅助页面钩子：翻译 title/message/detail/buttonLabel/buttons，
 // 对 data:text/html 辅助页面（向导、加载遮罩、断连页等）按词库翻译并写入 lang="zh-CN"，
 // 并翻译预配浮层通过 executeJavaScript 写入的动态状态文本。

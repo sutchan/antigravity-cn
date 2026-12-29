@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  // patch/runtime/renderer-dom.js v1.0.1
+  // runtime/renderer-dom.js v2.0.0
   // 主世界注入脚本片段 2：渲染层缺口 DOM 翻译层（MutationObserver + 字典 + 跳过规则）。
   // 全程 try/catch 隔离；任何失败保持应用原版行为，不阻塞启动。
   var __agcnDict = /*__AGCN_RENDERER_DICT__*/{};

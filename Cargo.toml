@@ -1,0 +1,28 @@
+[package]
+name = "antigravity-cn"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Google Antigravity 简体中文汉化补丁工具与增量词库（非官方，Rust 实现）"
+license = "MIT"
+repository = "https://github.com/sutchan/antigravity-cn"
+
+[lib]
+name = "antigravity_cn"
+path = "src/lib.rs"
+
+[[bin]]
+name = "agcn"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.11"
+regex = "1"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
