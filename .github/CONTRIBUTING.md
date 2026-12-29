@@ -40,7 +40,7 @@
 - **门禁**：提交前必须运行：
 
 ```bash
-cargo test --offline      # 全量门禁（含 agcn validate / check-version / audit-boundaries 与 build-patch 端到端），当前基线 13 个集成测试文件 / 61 用例
+cargo test --offline      # 全量门禁（含 agcn validate / check-version / audit-boundaries 与 build-patch 端到端），当前基线 13 个集成测试文件 / 62 用例
 agcn build-patch # 合成夹具补丁构建验证（minimal/full）+ 源码分发包与构建报告
 ```
 

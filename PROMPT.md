@@ -50,12 +50,12 @@
 
 ## 验收命令
 
-- 每轮必跑（全量门禁，当前实测 13 个集成测试文件 / 61 用例全绿；GitHub Actions CI 在 push/PR 时运行同一门禁）：
+- 每轮必跑（全量门禁，当前实测 13 个集成测试文件 / 62 用例全绿；GitHub Actions CI 在 push/PR 时运行同一门禁）：
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --offline --all-targets -- -D warnings
-cargo test --offline      # 全量测试：13 个集成测试文件 / 61 用例（含 validate/check-version/audit-boundaries/build-patch 端到端）
+cargo test --offline      # 全量测试：13 个集成测试文件 / 62 用例（含 validate/check-version/audit-boundaries/build-patch 端到端）
 cargo run --offline -- build-patch   # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
 ```
 

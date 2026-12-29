@@ -5,7 +5,7 @@
 | 文档路径 | `docs/testing.md` |
 | 版本 | v2.0 |
 | 日期 | 2026-12-29 |
-| 状态 | 现行（Rust 自动化测试：13 个集成测试文件 / 61 用例；当前版本 2.0.0；部分手工边界未逐项验证，见 §2.3、§2.7 与 §6） |
+| 状态 | 现行（Rust 自动化测试：13 个集成测试文件 / 62 用例；当前版本 2.0.1；部分手工边界未逐项验证，见 §2.3、§2.7 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -18,11 +18,11 @@
 
 ## 2. 当前测试状态
 
-截至 2026-12-29（项目版本 2.0.0，Rust 重构版；M1/M2/M3 完成，M4 `minimal` 真实 CDP 沙箱回归、`full` 真实应用隔离回归与故障注入/网络抓包/DOM 抽样在 Node 版时期完成并保留证据）：
+截至 2026-12-29（项目版本 2.0.1，Rust 重构版；M1/M2/M3 完成，M4 `minimal` 真实 CDP 沙箱回归、`full` 真实应用隔离回归与故障注入/网络抓包/DOM 抽样在 Node 版时期完成并保留证据）：
 
 | 项 | 状态 |
 | --- | --- |
-| 自动化测试套件（`tests/*.rs`） | 13 个集成测试文件 / 61 用例，`cargo test --offline` 全绿：`cli_hardening`（6）、`cli_lifecycle`（6）、`cli_rollback`（3）、`cli_rollback_resilience`（1）、`core_hardening`（5）、`full_build`（7）、`landing`（3）、`lexicon_tools`（5）、`locale_validation`（6）、`main_literals`（3）、`runtime_contract`（7）、`runtime_static`（5）、`tool_commands`（4） |
+| 自动化测试套件（`tests/*.rs`） | 13 个集成测试文件 / 62 用例，`cargo test --offline` 全绿：`cli_hardening`（6）、`cli_lifecycle`（7）、`cli_rollback`（3）、`cli_rollback_resilience`（1）、`core_hardening`（5）、`full_build`（7）、`landing`（3）、`lexicon_tools`（5）、`locale_validation`（6）、`main_literals`（3）、`runtime_contract`（7）、`runtime_static`（5）、`tool_commands`（4） |
 | CI 配置 | `.github/workflows/ci.yml`：push/PR 到 `main`/`develop` 时于 `windows-latest` / Rust stable 运行 `cargo fmt --all -- --check`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked`、`cargo run --locked -- --version`、`cargo run --locked -- build-patch` 并上传构建产物与报告；`release.yml` 在 `push tag v*` 时校验标签与 `VERSION`、运行测试与构建、编译 release 二进制并发布资产，详见 §10 |
 | 词库静态校验 | `src/locale_validate.rs`（`agcn validate`）：校验 `locales/zh-CN/` 四份词库（结构、占位符、术语、白名单、候选覆盖自洽），当前通过：renderer-extra 197、main 270、glossary 30 术语、whitelist 293 候选 |
 | 工具子命令端到端 | `tests/tool_commands.rs`：`--version`/`--help`/无参数、`validate`、`check-version`、`build-patch`（报告与源码 zip）以编译产物子进程真实运行 |
@@ -35,7 +35,7 @@
 | v2.0.0 Rust 版验证范围 | 自动化测试与 `agcn build-patch` 基于 `src/fixtures.rs` 合成夹具（`tests/` 内断言覆盖 minimal/full 安装、幂等、诊断、卸载、回滚、模式切换、损坏清单与不兼容拒绝）；**未重跑**真实应用隔离沙箱（Rust 版与 Node 版的注入脚本与词库字节一致，真实应用回归证据沿用 Node 版时期记录） |
 | 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；已登录真实 profile 的设置页/横幅/菜单点击与聊天区 DOM 抽样；系统对话框、托盘点击与系统通知弹出；SSH/远程/设备授权/计算机使用问答；真实 `zh-CN.json` 请求失败回退（T-SAFE-04 部分，§2.7）；主进程菜单钩子抛错降级（T-MENU-04 变体已生成未运行）；T-SAFE-05 全量哈希对比；T-LOC-06 未实现；真实应用中 JS 运行时的动态行为（无 JS 引擎，仅静态契约 + 原有 Node 版时期实测证据） |
 
-> **v2.0.0 测试迁移说明**：原 Node 版 25 个 `tests/*.test.mjs`（74 用例）在 Rust 版重构为 13 个 `tests/*.rs`（61 用例）。其中依赖 `node:vm` 的「翻译核心行为」「菜单/壳层假 Electron 对象行为」测试改为静态契约断言（`tests/runtime_static.rs`）；`inject_build` 的锚点/重复/缺失/balance 校验在 `tests/full_build.rs`、`tests/main_literals.rs` 与 `tests/runtime_contract.rs` 中直接对 Rust 构建函数执行；其余生命周期、回滚、加固、词库校验、审校/审计与端到端命令测试保持等价覆盖。历史 Node 版时期的真实应用证据（§2.1～§2.7）仍为当前发布的有效记录。
+> **v2.0.0 测试迁移说明**：原 Node 版 25 个 `tests/*.test.mjs`（74 用例）在 Rust 版重构为 13 个 `tests/*.rs`（62 用例）。其中依赖 `node:vm` 的「翻译核心行为」「菜单/壳层假 Electron 对象行为」测试改为静态契约断言（`tests/runtime_static.rs`）；`inject_build` 的锚点/重复/缺失/balance 校验在 `tests/full_build.rs`、`tests/main_literals.rs` 与 `tests/runtime_contract.rs` 中直接对 Rust 构建函数执行；其余生命周期、回滚、加固、词库校验、审校/审计与端到端命令测试保持等价覆盖。历史 Node 版时期的真实应用证据（§2.1～§2.7）仍为当前发布的有效记录。
 
 ### 2.1 M4 真实应用 CDP 沙箱回归记录（2026-12-26，Node 版时期）
 
@@ -252,7 +252,7 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 ## 10. CI 配置
 
 - 运行环境：GitHub Actions `windows-latest`（Rust stable），工作流 `.github/workflows/ci.yml`；触发为 `push` / `pull_request` 到 `main` / `develop`（`permissions: contents: read`、按分支取消过期运行、20 分钟超时）。
-- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（13 个集成测试文件 / 61 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch` 端到端）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
+- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（13 个集成测试文件 / 62 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch` 端到端）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
 - 版本一致性：`src/check_version.rs`（`agcn check-version`）以 `VERSION` 与 `Cargo.toml` 为基准，核对 README 徽章/当前状态标题、`CHANGELOG.md` 对应版本小节、关键文档版本示例与两项工作流关键步骤。
 - 补丁构建门禁：`agcn build-patch`（`src/build_patch.rs`）以 `src/fixtures.rs` 合成夹具验证 `minimal`/`full` 构建与生命周期，输出 `dist/build-report.json` 与 `dist/antigravity-cn-v<版本>-source.zip`；报告标注 `fixtureOnly: true`，产物不含 Antigravity 官方文件，写入 `dist/` 并 gitignore。
 - 标签发布：`.github/workflows/release.yml` 在 `push tag v*` 时校验标签与 `VERSION` 一致、运行 `cargo test --locked` 与 `build-patch`、`cargo build --release --locked` 编译 `agcn.exe`，通过 `softprops/action-gh-release@v2` 上传源码 zip、构建报告与 `dist/agcn-v<版本>-windows-x64.exe`。

@@ -5,7 +5,7 @@
 | 文档路径 | `docs/development.md` |
 | 版本 | v2.0 |
 | 日期 | 2026-12-29 |
-| 状态 | 现行（v2.0.0 Rust 重构后更新语言与工具链细则） |
+| 状态 | 现行（v2.0.1 审查与拆分后更新语言与工具链细则） |
 | 关联文档 | `docs/architecture.md`、`docs/testing.md`、`docs/glossary.md`、`docs/README.md` |
 
 ## 1. 基本原则
@@ -27,7 +27,7 @@ src/         # 补丁工具与工具子命令源码（Rust 单一二进制 agcn 
 runtime/     # 注入到应用的运行时脚本（渲染层字典、主进程菜单/壳层、翻译核心；include_str! 编译期内嵌）
 locales/     # 补充词库、术语表与校验配置（zh-CN/；编译期内嵌）
 manifests/   # 应用版本适配基线（编译期内嵌，可用 --baseline 覆盖）
-tests/       # Rust 集成测试（13 个文件 / 61 用例）与公共/合成夹具
+tests/       # Rust 集成测试（13 个文件 / 62 用例）与公共/合成夹具
 landing/     # Vercel 静态落地页（index.html / styles.css / app.js）
 docs/        # 项目文档（唯一文档目录，索引 docs/README.md）
 dist/        # 构建产物（源码分发 zip、build-report.json、发布 exe，已 gitignore）
@@ -50,7 +50,7 @@ dist/        # 构建产物（源码分发 zip、build-report.json、发布 exe�
 | CSS/选择器 id | kebab-case，语义化 | `appearance-language`；禁止 `div1`/`box` |
 | 词库键 | 模块.语义路径，camelCase 段 | `menu.newWindow`、`dialog.quit.title`、`tray.agent.running` |
 
-- 被改动的源码/脚本文件头部标注路径与版本号（Rust 如 `// src/install.rs v2.0.0`，运行时脚本如 `// runtime/main-menu.js v2.0.0`），**仅更新本次实际改动的文件**，禁止全仓库批量刷写。
+- 被改动的源码/脚本文件头部标注路径与版本号（Rust 如 `// src/install.rs v2.0.1`，运行时脚本如 `// runtime/main-menu.js v2.0.0`），**仅更新本次实际改动的文件**，禁止全仓库批量刷写。
 - 关键逻辑必须添加中文注释（说明目的、约束与降级行为）。
 
 ## 3. 分支与提交规范
@@ -103,7 +103,7 @@ Refs: FR-01
 
 ## 4. 版本管理与变更记录
 
-- 项目当前版本 `2.0.0`（版本历史见 `CHANGELOG.md` 与 GitHub Releases）。
+- 项目当前版本 `2.0.1`（版本历史见 `CHANGELOG.md` 与 GitHub Releases）。
 - **文档改动**：每次实质性修改递增对应文档头部版本号，并在 `CHANGELOG.md [Unreleased]` 的 `Added/Changed/Fixed` 等小节登记；纯文档变更不单独发布版本。
 - **代码/交付物改动**（M3 建立版本源后）：每次修改至少递增一次最小版本号（patch）；新增向后兼容功能升 minor；破坏性变更升 major。版本号须同步全部单一来源位置（如 `Cargo.toml` 的 `version`、`Cargo.lock`、`VERSION`、README/发布说明中的版本标注、页脚展示位、`CHANGELOG.md` 新版本小节；未涉及展示位不更新）。
 - 组件/应用若含版本展示，按项目约定格式 `V<语义版本>· build <10位 yymmddhhmm>` 置于页脚唯一展示位，版本取自单一来源，不得硬编码。
@@ -111,7 +111,7 @@ Refs: FR-01
 
 ## 5. 编码规范
 
-- **语言与工具链**：Rust（edition 2021，`rust-version = "1.80"`），单一二进制 `agcn` + 库 `antigravity_cn`；依赖仅 `serde`、`serde_json`（`preserve_order`）、`sha2`、`regex`、`flate2`（`rust_backend`），新增依赖须评估许可与体积并更新 `THIRD-PARTY` 说明；禁止 `unsafe`（如确需须在评审中说明安全性）。错误统一以 `PatchError`/`ExitCode` 返回，不 panic 处理用户可触发路径；门禁为 `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（13 个集成测试文件 / 61 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch` 端到端）与 `cargo run --offline -- build-patch`（合成夹具补丁构建校验 + 源码分发打包，产物写入 `dist/`）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Rust stable 执行门禁、构建并上传产物，`.github/workflows/release.yml` 在 `push tag v*` 时自动打包发布（源码 zip、构建报告与 `agcn-v<版本>-windows-x64.exe`）。
+- **语言与工具链**：Rust（edition 2021，`rust-version = "1.80"`），单一二进制 `agcn` + 库 `antigravity_cn`；依赖仅 `serde`、`serde_json`（`preserve_order`）、`sha2`、`regex`、`flate2`（`rust_backend`），新增依赖须评估许可与体积并更新 `THIRD-PARTY` 说明；禁止 `unsafe`（如确需须在评审中说明安全性）。错误统一以 `PatchError`/`ExitCode` 返回，不 panic 处理用户可触发路径；门禁为 `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（13 个集成测试文件 / 62 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch` 端到端）与 `cargo run --offline -- build-patch`（合成夹具补丁构建校验 + 源码分发打包，产物写入 `dist/`）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Rust stable 执行门禁、构建并上传产物，`.github/workflows/release.yml` 在 `push tag v*` 时自动打包发布（源码 zip、构建报告与 `agcn-v<版本>-windows-x64.exe`）。
 - **文件规模**：源代码单文件超过 200 行必须按职责拆分（CLI/编排/纯函数/类型/常量分离），拆分不改变公开 API；单个函数超过 20 行考虑拆分。
 - **禁止**：`dbg!`、`println!` 调试输出留存于提交代码；生产日志统一走 `src/logger.rs` 并脱敏。
 - **错误处理**：注入与补丁逻辑必须全量捕获异常并定义降级路径（见 `docs/architecture.md` §6）；不吞掉补丁器关键错误——写操作失败必须回滚并以明确退出码返回（`ExitCode` 0/1/2/10/11/12/13/14）。

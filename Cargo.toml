@@ -1,6 +1,6 @@
 [package]
 name = "antigravity-cn"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2021"
 rust-version = "1.80"
 description = "Google Antigravity 简体中文汉化补丁工具与增量词库（非官方，Rust 实现）"

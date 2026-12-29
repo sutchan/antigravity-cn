@@ -3,16 +3,16 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/STATE.md` |
-| 版本 | v5.0 |
+| 版本 | v5.1 |
 | 日期 | 2026-12-29 |
 | 状态 | 现行（每轮结束更新；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/TASKS.md`、`docs/requirements.md`、`docs/testing.md` |
 
 ## 1. 当前阶段与上轮停点
 
-- 阶段：项目版本 **`2.0.0`**（Rust 重构版；`VERSION`、`Cargo.toml`、`Cargo.lock` 已同步）。M0～M4 核心完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 待用户抽查确认）；版本历史与各版本修复见 `CHANGELOG.md`，测试证据见 `docs/testing.md`。
-- 本轮（2026-12-29，1.0.6 → 2.0.0）：用 Rust 重构整套程序项目与汉化补丁工具链——单一二进制 `agcn`（库 `antigravity_cn`）实现全部补丁命令（`install/uninstall/status/diagnose`）与工具子命令（`validate/check-version/audit-boundaries/review-lexicon/build-patch`），词库/基线/运行时脚本以 `include_str!` 编译期内嵌；删除旧 Node.js 实现（`patch/`、`scripts/`、`package.json`、`tests/*.test.mjs`），全部自动化测试改写为 Rust 集成测试（`tests/*.rs`，13 个文件 / 61 用例）；同步更新 README、PROMPT、CHANGELOG、`docs/*.md`、`.github/` 文档与工作流、Vercel 落地页与安全头。
-- 停点：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline` 全绿（13 个集成测试文件 / 61 用例）与 `agcn build-patch`（v2.0.0）通过；2.0.0 改动尚未提交/推送。剩余人工边界（已登录 profile 设置页/横幅、真实系统对话框、托盘点击/通知、SSH/远程/设备授权/计算机使用问答、WSL 菜单项、聊天区 DOM、T-SAFE-04 低负载复验）保留在 `docs/TASKS.md` T-M4-01，不宣称全部手工验收通过。
+- 阶段：项目版本 **`2.0.1`**（Rust 重构版 + 审查修复与模块拆分；`VERSION`、`Cargo.toml`、`Cargo.lock` 已同步）。M0～M4 核心完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 待用户抽查确认）；版本历史与各版本修复见 `CHANGELOG.md`，测试证据见 `docs/testing.md`。
+- 本轮（2026-12-29，2.0.0 → 2.0.1）：全面审查并修复——`diagnose` 在未安装原版 `app.asar` 上误报 `anchorsOk=false`（改为 `webFrame` 锚点判定，已安装时再要求补丁标记，并补回归测试）；安装回滚默认删除函数不再吞错；`zip` deflate 失败退回 stored 并同步方法号；按单文件 ≤200 行规范拆出 20 余个子模块（`cli_*`、`locale_validate_*`、`audit_*`、`build_patch_*`、`inject_*`、`install_*`、`review_lexicon_*`、`manifest_validate`、`js_sanity_scan`），公开 API 路径保持不变；版本与文档/落地页/CHANGELOG 同步。
+- 停点：`cargo fmt --all -- --check`、`cargo clippy --offline --locked --all-targets -- -D warnings`、`cargo test --offline --locked` 全绿（13 个集成测试文件 / 62 用例）；`agcn check-version`（v2.0.1）、`agcn validate`、`agcn audit-boundaries`、`agcn build-patch` 通过；release 二进制 `dist/agcn-v2.0.1-windows-x64.exe` 与源码包 `dist/antigravity-cn-v2.0.1-source.zip` 已生成，并在真实 `app.asar` 隔离副本上复验 `minimal`/`full` 安装、幂等、模式切换拒绝、卸载逐字节还原。2.0.1 改动尚未提交/推送。剩余人工边界（已登录 profile 设置页/横幅、真实系统对话框、托盘点击/通知、SSH/远程/设备授权/计算机使用问答、WSL 菜单项、聊天区 DOM、T-SAFE-04 低负载复验）保留在 `docs/TASKS.md` T-M4-01，不宣称全部手工验收通过。
 
 ## 2. 下一步
 
@@ -20,10 +20,11 @@
 
 ## 3. 已知坑与约束
 
-- **验收基线**：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（13 个集成测试文件 / 61 用例，其中 `tests/tool_commands.rs` 以子进程方式端到端验证 `--version/--help/validate/check-version/build-patch`）、`cargo run --offline -- build-patch`；CI 为 `.github/workflows/ci.yml`（`windows-latest` / Rust stable，运行 `cargo fmt`/`cargo clippy`/`cargo test --locked`/`cargo run --locked -- build-patch`）。
+- **验收基线**：`cargo fmt --all -- --check`、`cargo clippy --offline --locked --all-targets -- -D warnings`、`cargo test --offline --locked`（13 个集成测试文件 / 62 用例，其中 `tests/tool_commands.rs` 以子进程方式端到端验证 `--version/--help/validate/check-version/build-patch`）、`cargo run --offline --locked -- build-patch`；CI 为 `.github/workflows/ci.yml`（`windows-latest` / Rust stable，运行 `cargo fmt`/`cargo clippy`/`cargo test --locked`/`cargo run --locked -- build-patch`）。
 - **版本一致性门禁**：`src/check_version.rs`（`agcn check-version`）校验 `VERSION` 与 `Cargo.toml`、README 徽章与当前状态标题、`CHANGELOG.md` 版本小节、`docs/install-deploy.md` 的 `"toolVersion"` 与 `查看工具版本（<x>）`、`docs/usage.md` `（当前 \`<x>\`）`、`docs/architecture.md` `"toolVersion"` 及两项工作流关键步骤。
-- **回滚用例注入点**：`src/install.rs` 的 `InstallDeps` 支持注入 `atomic_write` / `remove_if_exists` / `list_processes`（仅库 API，不增加 CLI 绕过开关）；`tests/cli_rollback.rs` 与 `tests/cli_rollback_resilience.rs` 覆盖 T-PAT-08/09。
-- **本地构建链接器**：本机若缺 Windows SDK 导入库导致 `link.exe` 找不到 `kernel32.lib`，需先准备 `.tmp/msvc-lib` 与 `LIB`/`PATH`（会话级临时目录，任务结束清理）；或使用具备完整 MSVC 构建工具的环境。
+- **模块拆分约定**：源码单文件 ≤200 行（`src/*.rs` 已全部满足）；拆分模块以 `pub use` 重导出保持原公开路径（如 `install::{MINIMAL_FILES, FULL_FILES}`、`locale_validate::{check_dictionary, check_glossary, check_whitelist, validate_locale_dir}`、`inject_build::{build_patched_asar, build_main_shell_script, inject_main_shell}`）。
+- **回滚用例注入点**：`src/install.rs` 的 `InstallDeps` 支持注入 `atomic_write` / `remove_if_exists` / `list_processes`（仅库 API，不增加 CLI 绕过开关）；`tests/cli_rollback.rs` 与 `tests/cli_rollback_resilience.rs` 覆盖 T-PAT-08/09；默认删除函数删除失败会返回错误（仅 `NotFound` 视为成功）。
+- **本地构建链接器**：本机 Git Bash 的 `link.exe` 是 GNU coreutils，不能用于 Rust 链接；需在 PowerShell 中把 `LIB` 指向 MSVC `VC\Tools\MSVC\14.52.37025\lib\x64` 与应急导入库 `.tmp/msvc-lib`（可从 `E:\Github\rust-fancyzones\.tmp\msvc-lib` 复制或由其 `scripts/prepare-msvc-libs.ps1` 生成），并把 `...\bin\HostX64\x64` 加入 `PATH`；`.tmp` 清理后需重建。CI（带 Windows SDK）无此问题。
 - **真实基线实测（2.43.1）**：真实 `app.asar` 8,688,903 B，SHA-256 `8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2`；`Antigravity.exe` `ecaae62e…c5bca2cf`；`resources\bin\language_server.exe` `4983d9bd…7b58152674`；真实 `.gemini` mtime `2026-08-12T15:38:59.0727954Z`。
 - **full 模式注入**：`dist/main.js` 两处唯一锚点注入 `install()` / `applyMenu()`；新增 `dist/agy-i18n-main.js`、`-main-menu.js`、`-main-shell.js`；`src/main_literals.rs` 定点替换通知标题与托盘状态字面量；`runtime/` 脚本以 `include_str!` 内嵌，修改后复跑 `tests/runtime_contract.rs` 与 `tests/runtime_static.rs`。
 - **单词字面量模板约束**：`translator.js` 限制单词字面量模板的占位符值不得以小写单词开头（防止 `Open {appName}` 误吞 `Open in Code Search`）；当前无 JS 引擎，`tests/runtime_static.rs` 以静态契约断言覆盖运行时钩子与词库译文。
@@ -33,21 +34,36 @@
 - **词库状态**：`locales/zh-CN/` 四份文件通过 `agcn validate`，词条均为 `ai-reviewed`；197 renderer / 270 main / 30 术语 / 293 候选。
 - **临时文件**：会话级临时脚本/沙箱数据统一放 `.tmp/` 并清理（空间不足时用系统临时目录独立目录并删除），仓库根不得散落临时文件。
 
-## 4. 验收命令实测记录（2026-12-29，2.0.0）
+## 4. 验收命令实测记录（2026-12-29，2.0.1）
 
 ```text
-$ cargo test --offline
-cli_hardening 6 / cli_lifecycle 6 / cli_rollback 3 / cli_rollback_resilience 1 / core_hardening 5 /
+$ cargo test --offline --locked
+cli_hardening 6 / cli_lifecycle 7 / cli_rollback 3 / cli_rollback_resilience 1 / core_hardening 5 /
 full_build 7 / landing 3 / lexicon_tools 5 / locale_validation 6 / main_literals 3 /
-runtime_contract 7 / runtime_static 5 / tool_commands 4（合计 13 个集成测试文件 / 61 用例，全部通过）
+runtime_contract 7 / runtime_static 5 / tool_commands 4（合计 13 个集成测试文件 / 62 用例，全部通过）
 
 $ agcn --version
-2.0.0
+2.0.1
+
+$ agcn check-version
+版本一致性检查通过：v2.0.1
+
+$ agcn validate
+本地化词库校验通过。renderer-extra 197（含扫描外补充 2）/ main 270 / glossary 30 术语 8 约定 / 候选总数 293
+
+$ agcn audit-boundaries
+M4 边界静态审计（static-only）：通过；注入符号 13/13 存在
 
 $ agcn build-patch
-补丁构建验证通过：v2.0.0（基线 antigravity-2.43.1-win32-x64，合成夹具）
-  minimal / full 报告写入 dist/build-report.json；生命周期 minimal/full 通过
-产物：dist/antigravity-cn-v2.0.0-source.zip
+补丁构建验证通过：v2.0.1（基线 antigravity-2.43.1-win32-x64，合成夹具）
+  minimal: 1101 B → 92627 B｜检查 6 个 JS｜patchedSha256=16752c47110eb448d2552384fa1ef5d29c02b6b3f9bb3d6f0188b496783b90a4
+  full: 1101 B → 127632 B｜检查 9 个 JS｜patchedSha256=254f8cb6f493fa2950855794a73dc21836a968a2f2692f580094a81e0e5e72ff
+  生命周期：minimal/full install → status → diagnose → already-patched → uninstall（逐字节还原）通过
+  产物：dist/antigravity-cn-v2.0.1-source.zip（116 文件，约 309 KB）
+
+$ dist\agcn-v2.0.1-windows-x64.exe（真实 app.asar 8f9bc53c…7703d2 隔离副本）
+原版 diagnose：基线=存在｜版本=2.43.1｜锚点=正常；minimal 安装/幂等/模式切换拒绝（exit 1）/卸载逐字节还原通过；
+full 安装 → diagnose 锚点=正常 → 卸载逐字节还原通过。
 ```
 
-2.0.0 尚未提交/推送（1.0.4 及更早的远端 CI/Release 核验见 `CHANGELOG.md` [1.0.4]）。
+2.0.1 尚未提交/推送（2.0.0 及更早版本的交付记录见 `CHANGELOG.md`；远端 CI/Release 核验见 `CHANGELOG.md` [1.0.4]）。

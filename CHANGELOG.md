@@ -2,9 +2,23 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前版本为 `2.0.0`（Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前版本为 `2.0.1`（审查修复与模块拆分版；`2.0.0` 为 Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
+
+## [2.0.1] - 2026-12-29
+
+### Fixed
+
+- `diagnose` 在未安装的原版 `app.asar` 上误报 `anchorsOk=false`：`src/inspect.rs` 的 `inspect_asar` 恢复以 `webFrame` 锚点判定可注入，仅在已安装（`mode` 非空）时额外要求补丁特征标记，`full` 模式再校验 `dist/main.js` 两处主进程标记；新增 `tests/cli_lifecycle.rs::diagnose_reports_anchors_ok_for_pristine_asar` 回归测试（集成测试用例 61 → 62）。
+- `src/install.rs` 默认回滚删除函数不再静默吞掉删除失败（仅 `NotFound` 视为成功），回滚失败可被记录并上报。
+- `src/zip.rs` 在 deflate 失败时退回 `method=0`（stored）并同步本地/中央目录头字段，避免压缩方法声明与实际数据不一致导致源码包损坏。
+
+### Changed
+
+- 按单文件 ≤200 行规范拆分超长模块，公开 API 路径保持不变：`cli` → `cli_args`/`cli_core`/`cli_error`/`cli_tools`；`locale_validate` → `locale_validate_common`/`locale_validate_dict`/`locale_validate_glossary`/`locale_validate_whitelist`/`locale_validate_whitelist_more`；`audit` → `audit_const`/`audit_text`；`build_patch` → `build_patch_source`/`build_patch_assert`/`build_patch_verify`；`inject_build` → `inject_main`/`inject_patch`；`install` → `install_validate`/`install_rollback`；`review_lexicon` → `review_lexicon_data`/`review_lexicon_md`；`manifest` → `manifest_validate`；`js_sanity` → `js_sanity_scan`。
+- 版本升级至 `2.0.1` 并同步 `VERSION`、`Cargo.toml`、`Cargo.lock`、README 徽章与当前状态标题、CHANGELOG 小节、`docs/*.md`、`.github/` 文档与落地页（`landing/index.html` 升至 `v2.0.1`、统计 13 / 62、`agcn-v2.0.1-windows-x64.exe`；`landing/app.js` 与 `landing/styles.css` 头部版本同步）。
+- 本次审查未重跑真实 Antigravity 桌面手工交互验收；自动化测试与合成夹具构建验证仍覆盖 `minimal`/`full` 生命周期。
 
 ## [2.0.0] - 2026-12-29
 

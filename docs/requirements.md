@@ -19,7 +19,7 @@
 | 词库策略 | **官方词条为主 + 增量自译** | 复用官方 zh-CN 7,577 条词条；仅对未汉化部分增量翻译并统一术语表与审校 |
 | 许可与分发（2026-12-26） | **MIT + 仅 GitHub 仓库/Release** | 代码与自译补充词库采用 MIT 许可；仅经 GitHub 仓库/Release 分发（不含官方文件与官方词条），不发布 npm 公共包 |
 | 支持政策（2026-12-26） | **仅 Windows 10/11 x64 + Antigravity 2.43.1** | 其他版本由工具返回 `incompatible` 并零写入拒绝，适配后另行发布 |
-| 版本编号（2026-12-29） | **2.0.0** | `VERSION` 与 `Cargo.toml` 为 2.0.0（`Cargo.lock` 同步）；v2.0.0 为 Rust 重构版；版本历史见 `CHANGELOG.md`（`0.9.0` 为预发布基线） |
+| 版本编号（2026-12-29） | **2.0.1** | `VERSION` 与 `Cargo.toml` 为 2.0.1（`Cargo.lock` 同步）；2.0.0 为 Rust 重构版，2.0.1 为审查修复、模块拆分与文档同步版；版本历史见 `CHANGELOG.md`（`0.9.0` 为预发布基线） |
 | 工具形态（2026-12-28） | **仅 CLI，不提供 GUI/包装脚本** | 维持 `agcn` 命令行（单一 Rust 二进制，`cargo` 构建/测试），不提供图形界面或 `.cmd`/`.ps1` 双击包装，降低维护面 |
 | 守护模式（2026-12-28） | **不提供** | 不设常驻守护/自动重打；应用更新后由用户手动运行 `install`（已有 `repatch-after-update` 检测与提示） |
 | 词库人工终审（2026-12-28） | **抽查确认后统一改标 `reviewed`** | 接受 AI 辅助初译；由用户按 `agcn review-lexicon` 对照表抽查并确认，再将词条状态统一由 `ai-reviewed` 改标 `reviewed` |
@@ -225,7 +225,7 @@ antigravity-cn/
 └─ landing/ + vercel.json     Vercel 静态落地页与部署配置
 ```
 
-> 上述目录已按 2.0.0 现状落地；`full` 模式主进程壳层模块（`agy-i18n-main.js`/`main-menu.js`/`main-shell.js` 与 `src/main_literals.rs`）已接入编排；词库校验、版本一致性、边界审计、词库审校与补丁构建均已由 `agcn` 子命令（`validate`/`check-version`/`audit-boundaries`/`review-lexicon`/`build-patch`）实现。
+> 上述目录已按 2.0.1 现状落地；`full` 模式主进程壳层模块（`agy-i18n-main.js`/`main-menu.js`/`main-shell.js` 与 `src/main_literals.rs`）已接入编排；词库校验、版本一致性、边界审计、词库审校与补丁构建均已由 `agcn` 子命令（`validate`/`check-version`/`audit-boundaries`/`review-lexicon`/`build-patch`）实现。
 
 ### 6.2 关键技术点与备选路径
 
@@ -293,7 +293,7 @@ antigravity-cn/
 | M0 需求基线 | 应用分析与需求确认（本轮） | `docs/application-analysis.md`、`docs/requirements.md` |
 | M1 可行性验证（PoC） | 验证：① 启用官方 zh-CN 的最优注入路径；② `app.asar` 主进程中文菜单重建方案；③ 更新后重打流程；④ 注入层词库增强可行性（已完成） | PoC 记录与最终技术选型：`docs/m1-feasibility.md` |
 | M2 词库建设（已完成） | 提取并校验官方词条、整理渲染层缺口清单与白名单、主进程/模板词条提取、增量翻译与审校、术语表定稿 | `locales/zh-CN/`（`renderer-extra.json` 197 条、`main.json` 270 条、`glossary.json` 30 术语、`whitelist.json` 293 候选分类）、校验模块 `src/locale_validate.rs`、`docs/m2-dictionary.md`；全部词条 `ai-reviewed` 待人工终审 |
-| M3 补丁器实现（已完成） | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具（当前 2.0.0；`minimal` 与 `full` 模式） |
+| M3 补丁器实现（已完成） | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具（当前 2.0.1；`minimal` 与 `full` 模式） |
 | M4 回归与发布（已完成核心回归） | 按第 7 节完成核心验收与多场景回归；整理使用说明与免责声明 | 首个正式版本 `1.0.0` 及后续版本（版本历史见 `CHANGELOG.md`；测试记录见 `docs/testing.md`，剩余手工边界见 T-M4-01） |
 | M5 持续维护 | 跟随 Antigravity 新版本适配词库与注入点 | 版本适配更新 |
 

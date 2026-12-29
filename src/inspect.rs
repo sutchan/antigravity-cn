@@ -1,4 +1,4 @@
-// src/inspect.rs v2.0.0
+// src/inspect.rs v2.0.1
 // 只读状态查询与诊断：不修改安装目录、备份与清单，输出经脱敏的路径/哈希/版本信息。
 
 use crate::asar::{parse_asar, read_asar_package_version, read_entry};
@@ -123,10 +123,13 @@ fn inspect_asar(asar_path: &Path, mode: Option<&str>) -> (Option<String>, bool) 
         return (None, false);
     };
     let detected = read_asar_package_version(&buffer, &parsed);
-    // 诊断以补丁特征标记判断注入完整性，而非依赖原版即存在的 webFrame 符号
-    let mut anchors_ok = read_entry(&buffer, &parsed, "dist/preload.js")
-        .map(|raw| String::from_utf8_lossy(raw).contains("agcn: L1/L3 注入装载"))
-        .unwrap_or(false);
+    let preload = read_entry(&buffer, &parsed, "dist/preload.js")
+        .map(|raw| String::from_utf8_lossy(raw).into_owned())
+        .unwrap_or_default();
+    // 原版应用以 webFrame 锚点判定可注入；已安装时额外校验补丁特征标记完整性
+    let has_anchor = preload.contains("webFrame");
+    let has_marker = preload.contains("agcn: L1/L3 注入装载");
+    let mut anchors_ok = has_anchor && (mode.is_none() || has_marker);
     if anchors_ok && mode == Some("full") {
         anchors_ok = read_entry(&buffer, &parsed, "dist/main.js")
             .map(|raw| {

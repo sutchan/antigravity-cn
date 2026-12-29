@@ -5,11 +5,11 @@
 | 文档路径 | `docs/architecture.md` |
 | 版本 | v2.0 |
 | 日期 | 2026-12-29 |
-| 状态 | 现行（`minimal` 与 `full` 模式均已按本文实现；当前版本 2.0.0，Rust 重构） |
+| 状态 | 现行（`minimal` 与 `full` 模式均已按本文实现；当前版本 2.0.1，Rust 重构） |
 | 关联文档 | `docs/requirements.md`、`docs/m1-feasibility.md`、`docs/application-analysis.md`、`docs/glossary.md` |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
-> **实现摘要（2.0.0）**：单一 Rust 二进制 `agcn`（库 `antigravity_cn`，`src/lib.rs` 统一声明模块），依赖 `serde`/`serde_json`/`sha2`/`regex`/`flate2`；补丁命令 `install/uninstall/status/diagnose`，工具命令 `validate/check-version/audit-boundaries/review-lexicon/build-patch`；词库、基线、运行时脚本通过 `include_str!` 在编译期内嵌。`minimal` 改写 `dist/preload.js` 并新增 `dist/agy-i18n-core.js`/`agy-i18n-translator.js`，`full` 另在 `dist/main.js` 两处锚点注入 `dist/agy-i18n-main.js` 并新增 `main-menu.js`/`main-shell.js`，由 `src/main_literals.rs` 定点替换通知标题与托盘状态字面量；不改写 `app_storage.json`。数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14；词库 `locales/zh-CN/` 在构建期内联进注入脚本，不远程加载。测试证据见 `docs/testing.md`。
+> **实现摘要（2.0.1）**：单一 Rust 二进制 `agcn`（库 `antigravity_cn`，`src/lib.rs` 统一声明模块），依赖 `serde`/`serde_json`/`sha2`/`regex`/`flate2`；补丁命令 `install/uninstall/status/diagnose`，工具命令 `validate/check-version/audit-boundaries/review-lexicon/build-patch`；词库、基线、运行时脚本通过 `include_str!` 在编译期内嵌。`minimal` 改写 `dist/preload.js` 并新增 `dist/agy-i18n-core.js`/`agy-i18n-translator.js`，`full` 另在 `dist/main.js` 两处锚点注入 `dist/agy-i18n-main.js` 并新增 `main-menu.js`/`main-shell.js`，由 `src/main_literals.rs` 定点替换通知标题与托盘状态字面量；不改写 `app_storage.json`。数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14；词库 `locales/zh-CN/` 在构建期内联进注入脚本，不远程加载。测试证据见 `docs/testing.md`。
 
 ## 1. 设计目标与约束
 
@@ -129,7 +129,7 @@
 ```json
 {
   "schema": 1,
-  "toolVersion": "2.0.0",
+  "toolVersion": "2.0.1",
   "mode": "minimal",
   "appVersion": "2.43.1",
   "originalSha256": "…",
@@ -211,15 +211,15 @@
 
 ## 8. 目录结构与技术栈
 
-**仓库现状（2.0.0）**：
+**仓库现状（2.0.1）**：
 
 ```text
 Cargo.toml / Cargo.lock  # Rust 包清单与锁定依赖（serde / serde_json / sha2 / regex / flate2）
-src/           # Rust 源码：main.rs/lib.rs 入口、cli.rs 命令编排、补丁核心（asar/asar_pack/atomic/baseline/build_patch/check_version/errors/fixtures/hash/inject_build/inspect/install/logger/main_literals/manifest/paths/process_check/time/uninstall/zip）与工具模块（audit/locale/locale_validate/review_lexicon/js_sanity）
+src/           # Rust 源码：main.rs/lib.rs 入口、cli.rs 命令编排（拆分 cli_args/cli_core/cli_error/cli_tools）、补丁核心（asar/asar_pack/atomic/baseline/build_patch + build_patch_source/build_patch_assert/build_patch_verify/check_version/errors/fixtures/hash/inject_build + inject_main/inject_patch/inspect/install + install_validate/install_rollback/logger/main_literals/manifest + manifest_validate/paths/process_check/time/uninstall/zip）与工具模块（audit + audit_const/audit_text/locale/locale_validate + common/dict/glossary/whitelist/whitelist_more/review_lexicon + review_lexicon_data/review_lexicon_md/js_sanity + js_sanity_scan）
 runtime/       # 注入脚本（renderer.js、renderer-flags.js、renderer-dom.js、translator.js、translator-html.js、agy-i18n-core.js、agy-i18n-main.js、main-menu.js、main-shell.js），编译期内嵌
 locales/zh-CN/ # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist），编译期内嵌
 manifests/     # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点），编译期内嵌
-tests/         # Rust 集成测试（13 个文件 / 61 用例）、公共夹具与合成 asar 夹具
+tests/         # Rust 集成测试（13 个文件 / 62 用例）、公共夹具与合成 asar 夹具
 docs/          # 项目文档
 landing/ + vercel.json # Vercel 静态落地页与部署/安全头配置
 .tmp/          # 会话级临时/取证目录（已 gitignore，不入库）

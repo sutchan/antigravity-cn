@@ -5,10 +5,10 @@
 | 文档路径 | `docs/install-deploy.md` |
 | 版本 | v1.9 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（当前版本 2.0.0；`minimal` 与 `full` 模式均可用） |
+| 状态 | 现行（当前版本 2.0.1；`minimal` 与 `full` 模式均可用） |
 | 关联文档 | `docs/requirements.md`（FR-09/FR-10）、`docs/architecture.md`、`docs/usage.md`、`docs/faq.md`、`docs/testing.md` |
 
-> **当前状态**：项目版本 `2.0.0`（Rust 重构版）。仓库以单一 Rust 二进制 `agcn` 提供补丁工具与工具子命令（`install/uninstall/status/diagnose/validate/check-version/audit-boundaries/review-lexicon/build-patch`），词库、基线与运行时脚本编译期内嵌，运行时不依赖 Node.js；从源码构建需 Rust ≥1.80 工具链。当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用并完成真实应用隔离回归；测试证据见 `docs/testing.md` §2.1～§2.4，版本历史见 `CHANGELOG.md`。
+> **当前状态**：项目版本 `2.0.1`（Rust 重构版）。仓库以单一 Rust 二进制 `agcn` 提供补丁工具与工具子命令（`install/uninstall/status/diagnose/validate/check-version/audit-boundaries/review-lexicon/build-patch`），词库、基线与运行时脚本编译期内嵌，运行时不依赖 Node.js；从源码构建需 Rust ≥1.80 工具链。当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用并完成真实应用隔离回归；测试证据见 `docs/testing.md` §2.1～§2.4，版本历史见 `CHANGELOG.md`。
 
 ## 1. 适用范围与部署模型
 
@@ -45,7 +45,7 @@
 
 ```bash
 agcn --help          # 查看帮助
-agcn --version       # 查看工具版本（2.0.0）
+agcn --version       # 查看工具版本（2.0.1）
 agcn diagnose        # 只读诊断：环境、路径、基线、版本、锚点、运行中进程
 agcn install         # 检测、备份并安装补丁
 agcn status          # 只读查询安装状态与哈希
@@ -87,7 +87,7 @@ $ agcn install --install-dir <沙箱> --data-dir <沙箱数据目录> --json
   "appVersion": "2.43.1",
   "manifest": {
     "schema": 1,
-    "toolVersion": "2.0.0",
+    "toolVersion": "2.0.1",
     "mode": "minimal",
     "appVersion": "2.43.1",
     "originalSha256": "8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2",
@@ -163,7 +163,7 @@ $ agcn install --install-dir <沙箱> --data-dir <沙箱数据目录> --json
 
 ```bash
 cargo build --release --locked     # 构建单一二进制 target/release/agcn.exe（Windows）
-cargo test --offline               # 全量测试（13 个集成测试文件 / 61 用例，含 validate/check-version/边界审计/build-patch）
+cargo test --offline               # 全量测试（13 个集成测试文件 / 62 用例，含 validate/check-version/边界审计/build-patch）
 cargo run --offline -- validate    # 校验 locales/zh-CN/ 四份词库（结构、占位符、术语、白名单）
 cargo run --offline -- check-version   # 版本一致性检查（VERSION / Cargo.toml / README / CHANGELOG / 文档 / 工作流）
 cargo run --offline -- build-patch     # 合成夹具补丁构建验证（minimal/full）+ dist 报告与源码 zip
@@ -191,17 +191,17 @@ cargo run --offline -- --help
 ### 6.3 已落地工具链
 
 - 补丁工具：Rust 单一二进制 `agcn`（库 `antigravity_cn`，`src/lib.rs` 模块清单，`src/cli.rs` 命令编排），无 GUI；词库静态校验实现于 `src/locale_validate.rs`，版本一致性检查实现于 `src/check_version.rs`，边界静态审计 `src/audit.rs`，词库审校 `src/review_lexicon.rs`，构建验证 `src/build_patch.rs`；
-- 测试：`tests/` 下 Rust 集成测试（13 个文件 / 61 用例：词库校验、译文与运行时契约、补丁生命周期、回滚与配置键保护、`full` 模式主进程壳层/字面量、加固与回滚韧性、边界审计/词库审校、落地页与命令行工具端到端）；GitHub Actions CI 已建立（`.github/workflows/ci.yml`：`windows-latest` / Rust stable 运行 `cargo fmt`/`cargo clippy`/`cargo test --locked`/`agcn build-patch`，详见 `docs/testing.md` §10）；
+- 测试：`tests/` 下 Rust 集成测试（13 个文件 / 62 用例：词库校验、译文与运行时契约、补丁生命周期、回滚与配置键保护、`full` 模式主进程壳层/字面量、加固与回滚韧性、边界审计/词库审校、落地页与命令行工具端到端）；GitHub Actions CI 已建立（`.github/workflows/ci.yml`：`windows-latest` / Rust stable 运行 `cargo fmt`/`cargo clippy`/`cargo test --locked`/`agcn build-patch`，详见 `docs/testing.md` §10）；
 - 词库与基线：`locales/zh-CN/`、`manifests/baseline-2.43.1.json`（通过 `src/locale.rs` 的 `include_str!` 内嵌进二进制）；
 - 运行时注入：`runtime/`（`renderer.js` 入口、`renderer-flags.js`、`renderer-dom.js`、`agy-i18n-core.js`、`translator.js`、`translator-html.js`，以及 `full` 模式主进程壳层 `agy-i18n-main.js`/`main-menu.js`/`main-shell.js`；`src/main_literals.rs` 负责主进程定点字面量替换）；注入到应用的产物仍是 JavaScript，结构校验由 `src/js_sanity.rs` 完成。
 
-## 7. 发布流程（当前 2.0.0 口径）
+## 7. 发布流程（当前 2.0.1 口径）
 
-1. **版本号**：`VERSION` 与 `Cargo.toml` 为 `2.0.0`（`Cargo.lock` 同步；历史版本的标签与发布说明见 GitHub Releases）。
+1. **版本号**：`VERSION` 与 `Cargo.toml` 为 `2.0.1`（`Cargo.lock` 同步；历史版本的标签与发布说明见 GitHub Releases）。
 2. **变更记录**：发布前在 `CHANGELOG.md` 将 `[Unreleased]` 内容归档为对应版本小节（`[2.0.0]` 为 Rust 重构版，更早的 `[1.x]` 小节保留）。
 3. **发布前门禁**：
    - `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings` 零告警；
-   - `cargo test --offline` 全绿（当前 13 个集成测试文件 / 61 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）；
+   - `cargo test --offline` 全绿（当前 13 个集成测试文件 / 62 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）；
    - `agcn build-patch` 全绿（`minimal`/`full` 合成夹具构建校验 + 生命周期验证，输出 `dist/build-report.json` 与源码 zip）；
    - 补丁生命周期全量回归通过（安装/幂等/更新重打/不兼容拒绝/逐字节还原/进程占用中止/cleanup-only）；
    - 真实应用隔离沙箱回归通过并记录证据（`minimal` §2.1、`full` §2.3，asar 副本生命周期 §2.2）；
@@ -239,5 +239,5 @@ cargo run --offline -- --help
 
 1. 在 Vercel 导入本仓库，Framework Preset 选择 **Other**，`Root Directory` 保持仓库根；`Output Directory` 由 `vercel.json` 自动设为 `landing`，无需设置 Build Command。
 2. 或使用 CLI 在仓库根执行 `vercel --prod` 部署。
-3. 落地页为纯静态资源（`index.html`、`styles.css`、`app.js`），不加载外部脚本/字体/CDN；页面展示的版本号随 `VERSION` 同步更新（当前 `2.0.0`）。
+3. 落地页为纯静态资源（`index.html`、`styles.css`、`app.js`），不加载外部脚本/字体/CDN；页面展示的版本号随 `VERSION` 同步更新（当前 `2.0.1`）。
 4. `cargo test --offline` 中的 `tests/landing.rs` 检查部署配置、版本口径、关键命令与无外部资源依赖。

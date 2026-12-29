@@ -1,106 +1,11 @@
-// src/js_sanity.rs v2.0.0
+// src/js_sanity.rs v2.0.1
 // 轻量 JS 结构完整性检查（替代运行 Node vm 的语法校验）：确认字符串/模板/注释/正则闭合且括号配对。
 // 仅用于构建门禁的静态健康检查，不执行任何代码。
 
-#[derive(Clone, Copy)]
-enum Prev {
-    Start,
-    Operand,
-    Operator,
-}
-
-#[derive(Clone, Copy)]
-struct Open {
-    kind: char,
-    template_expr: bool,
-}
-
-fn is_ident_start(c: char) -> bool {
-    c.is_ascii_alphabetic() || c == '_' || c == '$' || (!c.is_ascii() && c.is_alphabetic())
-}
-
-fn is_ident_part(c: char) -> bool {
-    is_ident_start(c) || c.is_ascii_digit()
-}
-
-fn regex_allowed(prev: Prev) -> bool {
-    matches!(prev, Prev::Start | Prev::Operator)
-}
-
-fn skip_string(chars: &[char], mut i: usize, quote: char) -> Result<usize, String> {
-    while i < chars.len() {
-        let c = chars[i];
-        if c == '\\' {
-            i += 2;
-            continue;
-        }
-        if c == quote {
-            return Ok(i + 1);
-        }
-        if c == '\n' || c == '\r' {
-            return Err("字符串字面量未闭合".to_string());
-        }
-        i += 1;
-    }
-    Err("字符串字面量未闭合".to_string())
-}
-
-fn skip_regex(chars: &[char], mut i: usize) -> Result<usize, String> {
-    let mut in_class = false;
-    while i < chars.len() {
-        let c = chars[i];
-        if c == '\\' {
-            i += 2;
-            continue;
-        }
-        if c == '\n' || c == '\r' {
-            return Err("正则字面量未闭合".to_string());
-        }
-        if in_class {
-            if c == ']' {
-                in_class = false;
-            }
-        } else if c == '[' {
-            in_class = true;
-        } else if c == '/' {
-            i += 1;
-            while i < chars.len() && chars[i].is_ascii_alphabetic() {
-                i += 1;
-            }
-            return Ok(i);
-        }
-        i += 1;
-    }
-    Err("正则字面量未闭合".to_string())
-}
-
-fn skip_template_text(
-    chars: &[char],
-    mut i: usize,
-    stack: &mut Vec<Open>,
-) -> Result<(usize, Option<usize>), String> {
-    // 返回 (新下标, 若遇到 ${ 则返回进入表达式的下标)
-    while i < chars.len() {
-        let c = chars[i];
-        if c == '\\' {
-            i += 2;
-            continue;
-        }
-        if c == '`' {
-            stack.pop();
-            return Ok((i + 1, None));
-        }
-        if c == '$' && i + 1 < chars.len() && chars[i + 1] == '{' {
-            stack.push(Open {
-                kind: '{',
-                template_expr: true,
-            });
-            return Ok((i + 2, Some(i + 2)));
-        }
-        i += 1;
-    }
-    Err("模板字符串未闭合".to_string())
-}
+use crate::js_sanity_scan::{
+    is_ident_part, is_ident_start, regex_allowed, skip_regex, skip_string, skip_template_text,
+    Open, Prev,
+};
 
 pub fn check_js_balance(source: &str) -> Result<(), String> {
     let chars: Vec<char> = source.chars().collect();
@@ -222,7 +127,7 @@ pub fn check_js_balance(source: &str) -> Result<(), String> {
     if let Some(open) = stack.pop() {
         return Err(format!("括号未闭合：{}", open.kind));
     }
-    if stack.is_empty() && source.trim().is_empty() {
+    if source.trim().is_empty() {
         return Err("脚本内容为空".to_string());
     }
     Ok(())

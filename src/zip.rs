@@ -1,4 +1,4 @@
-// src/zip.rs v2.0.0
+// src/zip.rs v2.0.1
 // 无第三方压缩封装的确定性 ZIP 打包器（raw deflate + UTF-8 文件名 + 固定时间戳），用于生成可复现的源码分发包。
 
 use flate2::write::DeflateEncoder;
@@ -33,20 +33,19 @@ fn crc32(data: &[u8]) -> u32 {
     crc ^ 0xffff_ffff
 }
 
-fn deflate_raw(data: &[u8]) -> Vec<u8> {
+// 压缩失败时返回 None，由调用方退回 method=0（stored）以免头与方法不一致
+fn deflate_raw(data: &[u8]) -> Option<Vec<u8>> {
     let mut encoder = DeflateEncoder::new(Vec::new(), Compression::best());
-    if encoder.write_all(data).is_err() {
-        return data.to_vec();
-    }
-    encoder.finish().unwrap_or_else(|_| data.to_vec())
+    encoder.write_all(data).ok()?;
+    encoder.finish().ok()
 }
 
-fn local_header(name_len: usize, crc: u32, comp_size: u32, raw_size: u32) -> Vec<u8> {
+fn local_header(name_len: usize, method: u16, crc: u32, comp_size: u32, raw_size: u32) -> Vec<u8> {
     let mut buf = Vec::with_capacity(30);
     buf.extend_from_slice(&0x0403_4b50u32.to_le_bytes());
     buf.extend_from_slice(&20u16.to_le_bytes());
     buf.extend_from_slice(&0x0800u16.to_le_bytes());
-    buf.extend_from_slice(&8u16.to_le_bytes());
+    buf.extend_from_slice(&method.to_le_bytes());
     buf.extend_from_slice(&DOS_TIME.to_le_bytes());
     buf.extend_from_slice(&DOS_DATE.to_le_bytes());
     buf.extend_from_slice(&crc.to_le_bytes());
@@ -59,6 +58,7 @@ fn local_header(name_len: usize, crc: u32, comp_size: u32, raw_size: u32) -> Vec
 
 fn central_header(
     name_len: usize,
+    method: u16,
     crc: u32,
     comp_size: u32,
     raw_size: u32,
@@ -69,7 +69,7 @@ fn central_header(
     buf.extend_from_slice(&20u16.to_le_bytes());
     buf.extend_from_slice(&20u16.to_le_bytes());
     buf.extend_from_slice(&0x0800u16.to_le_bytes());
-    buf.extend_from_slice(&8u16.to_le_bytes());
+    buf.extend_from_slice(&method.to_le_bytes());
     buf.extend_from_slice(&DOS_TIME.to_le_bytes());
     buf.extend_from_slice(&DOS_DATE.to_le_bytes());
     buf.extend_from_slice(&crc.to_le_bytes());
@@ -97,21 +97,27 @@ pub fn create_zip(entries: &[ZipEntry]) -> Vec<u8> {
             .to_string();
         let name_bytes = name.as_bytes();
         let raw = &entry.data;
-        let compressed = deflate_raw(raw);
+        let deflated = deflate_raw(raw);
+        let (method, stored) = match &deflated {
+            Some(data) => (8u16, data.as_slice()),
+            None => (0u16, raw.as_slice()),
+        };
         let crc = crc32(raw);
         let local = local_header(
             name_bytes.len(),
+            method,
             crc,
-            compressed.len() as u32,
+            stored.len() as u32,
             raw.len() as u32,
         );
         body.extend_from_slice(&local);
         body.extend_from_slice(name_bytes);
-        body.extend_from_slice(&compressed);
+        body.extend_from_slice(stored);
         central.extend_from_slice(&central_header(
             name_bytes.len(),
+            method,
             crc,
-            compressed.len() as u32,
+            stored.len() as u32,
             raw.len() as u32,
             offset,
         ));
@@ -119,7 +125,7 @@ pub fn create_zip(entries: &[ZipEntry]) -> Vec<u8> {
         offset = offset
             .wrapping_add(local.len() as u32)
             .wrapping_add(name_bytes.len() as u32)
-            .wrapping_add(compressed.len() as u32);
+            .wrapping_add(stored.len() as u32);
     }
     let mut eocd = Vec::with_capacity(22);
     eocd.extend_from_slice(&0x0605_4b50u32.to_le_bytes());

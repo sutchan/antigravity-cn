@@ -111,6 +111,36 @@ fn reinstall_is_already_patched_and_zero_write() {
 }
 
 #[test]
+fn diagnose_reports_anchors_ok_for_pristine_asar() {
+    let sandbox = Sandbox::new("cli-lifecycle-pristine");
+    let original = default_original();
+    write_asar(&sandbox, &original);
+    let baseline_path = write_baseline(
+        &sandbox,
+        "baseline.json",
+        &minimal_baseline(&original, "test-2.43.1"),
+    );
+    let install_paths = get_install_paths(&sandbox.path("install"));
+    let data_paths = get_data_paths(&sandbox.path("data"));
+    let lister: fn() -> Result<Vec<String>, antigravity_cn::errors::PatchError> = no_running;
+    let lister_ref: &ProcessLister = &lister;
+    let diagnose = run_diagnose(
+        &install_paths,
+        &data_paths,
+        &BaselineSpec::File(baseline_path),
+        "2.0.0",
+        lister_ref,
+    )
+    .unwrap();
+    assert_eq!(diagnose.status.status.status, "not-installed");
+    assert_eq!(diagnose.detected_version.as_deref(), Some("2.43.1"));
+    assert!(
+        diagnose.anchors_ok,
+        "原版 preload 含 webFrame 锚点应判定正常"
+    );
+}
+
+#[test]
 fn status_and_diagnose_report_real_state() {
     let sandbox = Sandbox::new("cli-lifecycle-status");
     let original = default_original();
