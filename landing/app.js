@@ -1,4 +1,4 @@
-// landing/app.js v1.0.6
+// landing/app.js v2.0.0
 // 落地页交互：移动导航折叠、命令一键复制、轻提示。无外部依赖与网络请求。
 (function () {
   "use strict";

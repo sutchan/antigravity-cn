@@ -5,10 +5,10 @@
 | 文档路径 | `docs/usage.md` |
 | 版本 | v1.7 |
 | 日期 | 2026-12-26 |
-| 状态 | 现行（当前版本 1.0.6；`minimal` 与 `full` 模式均可用） |
+| 状态 | 现行（当前版本 2.0.0；`minimal` 与 `full` 模式均可用） |
 | 关联文档 | `docs/install-deploy.md`、`docs/faq.md`、`docs/glossary.md`、`docs/requirements.md` |
 
-> **当前状态提示**：项目版本 `1.0.6`，补丁工具以 Node.js ESM CLI 形态提供（`patch/cli.mjs`），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式；未逐项验证的手工边界见 `docs/testing.md` §2.3 与 §6。
+> **当前状态提示**：项目版本 `2.0.0`（Rust 重构版），补丁工具以单一 Rust 二进制 `agcn` 提供（词库、基线与运行时脚本编译期内嵌，运行时不依赖 Node.js），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式；未逐项验证的手工边界见 `docs/testing.md` §2.3 与 §6。
 
 ## 1. 适用对象
 
@@ -22,11 +22,11 @@
 
 ### 2.1 安装与首次启动
 
-1. 确认本机已安装 Antigravity `2.43.1`（Windows 10/11 x64），并已安装 Node.js ≥20。
+1. 确认本机已安装 Antigravity `2.43.1`（Windows 10/11 x64），并已安装 Rust ≥1.80（预编译二进制则无需 Rust）。
 2. 完全退出 Antigravity（确认任务管理器中无 `Antigravity.exe`、`language_server.exe`）。
 3. 在仓库目录运行补丁工具安装（命令与选项见 [`docs/install-deploy.md`](install-deploy.md) §3）：
    ```bash
-   node patch/cli.mjs install
+   agcn install
    ```
 4. 启动 Antigravity。首次加载期间可能短暂显示英文（官方 i18n 启用状态等待超时导致，见 `docs/faq.md`），随后自动切换为简体中文。
 5. 系统显示语言为中文（`zh-CN`）时会自动选中简体中文；英文系统默认保持英文，可在设置中手动选择。
@@ -45,7 +45,7 @@
 Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆盖或失效：
 
 1. 等待自动更新完成，确认 Antigravity 已退出；
-2. 重新运行 `node patch/cli.mjs install`：识别到新版原版文件后进入 `repatch-after-update`，刷新备份并重打；
+2. 重新运行 `agcn install`：识别到新版原版文件后进入 `repatch-after-update`，刷新备份并重打；
 3. 若提示 `incompatible`（版本未适配或结构变化，退出码 10）：工具不会改动任何文件，请继续使用英文界面，等待适配版本发布后再重打。
 
 工具数据目录（备份与清单）默认位于安装目录之外（`%LOCALAPPDATA%\antigravity-cn\`），不会随自动更新丢失。
@@ -55,7 +55,7 @@ Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆�
 | 需求 | 操作 |
 | --- | --- |
 | 临时切回英文 | 设置 → 外观 → 语言 → 选择 `English`（或「系统默认设置」），无需卸载补丁 |
-| 完全移除汉化 | 退出 Antigravity → 运行 `node patch/cli.mjs uninstall` → 校验备份并逐字节恢复 `app.asar`（SHA-256 与原版一致） |
+| 完全移除汉化 | 退出 Antigravity → 运行 `agcn uninstall` → 校验备份并逐字节恢复 `app.asar`（SHA-256 与原版一致） |
 | 还原后 | 应用恢复为原版英文界面；用户会话、项目、登录态不受影响 |
 
 `uninstall` 状态：`restored`（已还原并清理清单/备份）或 `cleanup-only`（应用已被更新替换，仅清理过期清单与备份，不覆盖新版文件）；未安装时退出码 14。详见 [`docs/install-deploy.md`](install-deploy.md) §4.2。
@@ -106,13 +106,13 @@ Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆�
 
 ### 4.2 补充词条流程
 
-当前词库位于 `locales/zh-CN/`：`renderer-extra.json`（197 条）、`main.json`（270 条）、`glossary.json`（30 术语与 8 条约定）、`whitelist.json`（293 候选分类）。改动后必须运行 `npm run validate` 通过静态校验；词条当前为 `ai-reviewed`，待人工终审（T-M2-01）。
+当前词库位于 `locales/zh-CN/`：`renderer-extra.json`（197 条）、`main.json`（270 条）、`glossary.json`（30 术语与 8 条约定）、`whitelist.json`（293 候选分类）。改动后必须运行 `agcn validate` 通过静态校验；词条当前为 `ai-reviewed`，待人工终审（T-M2-01）。
 
 1. **提取**：从基线版本 `app.asar` 的主进程 UI 文件与内嵌 HTML 模板提取候选文案；从渲染层主包提取硬编码 JSX 候选。
 2. **分类甄别**：区分最终用户可见文案与非目标内容（日志、调试、URL、代码片段、内部标识、第三方库内置、品牌/专有名词）；建立白名单（如 `Skill`、`Sidecar`）。
 3. **初译**：对照官方词条与术语表翻译；保留占位符/变量、HTML 标签、快捷键文本与复数语义。
 4. **审校**：按词条审校状态流转（待译 → 初译 → 已审校）；关键界面与高频文案必须人工复核。
-5. **校验**：运行 `npm run validate`（键唯一非空、译文非空、占位符/变量一致、无非法控制字符、白名单与术语校验）。
+5. **校验**：运行 `agcn validate`（键唯一非空、译文非空、占位符/变量一致、无非法控制字符、白名单与术语校验）。
 6. **入库**：补充词库与术语表随提交入库，并在 `CHANGELOG.md [Unreleased]` 登记。
 
 ### 4.3 渲染层缺口词条的特殊要求
@@ -127,7 +127,7 @@ Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆�
 1. 提取新版 `app.asar`，核对版本、文件哈希与注入锚点是否变化；
 2. 更新适配清单（`manifests/baseline-<版本>.json`，含原始哈希与锚点）；
 3. 对比官方 `zh-CN.json` 键变化，报告受影响的自定义覆盖项；
-4. 复跑 `npm run check` 与沙箱回归（见 `docs/testing.md`），记录结果；
+4. 复跑 `cargo test --offline` 与沙箱回归（见 `docs/testing.md`），记录结果；
 5. 发布适配更新并在 `CHANGELOG.md` 注明支持版本区间（当前支持政策：仅 Windows 10/11 x64 + Antigravity `2.43.1`）。
 
 ## 5. 诊断、日志与求助
@@ -135,19 +135,19 @@ Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆�
 ### 5.1 诊断命令
 
 ```bash
-node patch/cli.mjs status [--json]     # 只读查看安装状态、当前哈希、版本、备份是否完好
-node patch/cli.mjs diagnose [--json]   # 只读输出环境、路径、基线、检测版本、锚点、运行中进程与状态
+agcn status [--json]     # 只读查看安装状态、当前哈希、版本、备份是否完好
+agcn diagnose [--json]   # 只读输出环境、路径、基线、检测版本、锚点、运行中进程与状态
 ```
 
-`diagnose` 输出包含：工具版本、平台、安装目录/数据目录/备份/清单/日志/基线路径、基线是否存在、基线信息、检测到的应用版本、锚点是否正常、运行中进程列表、当前状态与哈希摘要。`--version` 查看工具版本（当前 `1.0.6`），`--help` 查看全部选项与退出码。
+`diagnose` 输出包含：工具版本、平台、安装目录/数据目录/备份/清单/日志/基线路径、基线是否存在、基线信息、检测到的应用版本、锚点是否正常、运行中进程列表、当前状态与哈希摘要。`--version` 查看工具版本（当前 `2.0.0`），`--help` 查看全部选项与退出码。
 
 `status` 可能返回 `not-installed`、`patched`、`cleanup-only` 或 `manifest-invalid`（清单损坏时附带 `manifestError`，不崩溃）；`--json` 模式下错误以 `{ "error": { "exitCode", "message" } }` JSON 输出到 stderr。卸载时若 `app.asar` 哈希与补丁记录不一致，会区分 `cleanup-only` 的 `already-original`（已是原版）/`app-updated`（版本变化）原因，同版本未知改动则保留备份与清单并以退出码 12 拒绝。工具日志位于 `<data-dir>/logs/patch.log`（默认 `%LOCALAPPDATA%\antigravity-cn\logs\patch.log`），不写入应用日志目录；日志仅记录操作与哈希，不记录账号、Cookie、Token，并对凭据字段与用户目录路径做脱敏（Bearer/Token/密码值替换为 `[redacted]`，用户目录替换为 `%USER%` 占位符）。
 
 ### 5.2 反馈问题时请提供
 
 - Antigravity 版本（当前仅支持 `2.43.1`）与 Windows 版本；
-- 补丁工具版本（`node patch/cli.mjs --version`）与安装模式（`minimal` 或 `full`）；
-- `node patch/cli.mjs diagnose --json` 的脱敏输出或日志片段；
+- 补丁工具版本（`agcn --version`）与安装模式（`minimal` 或 `full`）；
+- `agcn diagnose --json` 的脱敏输出或日志片段；
 - 问题现象、复现步骤、期望与实际结果，必要时附截图（隐私信息打码）。
 
 **禁止附带**：账号、Cookie、Token、CSRF Token、完整用户路径中的私人信息、会话/项目内容。

@@ -76,7 +76,8 @@ pub fn resolve_user_path(input: Option<&str>, fallback: &Path) -> Result<PathBuf
     if path.is_absolute() {
         return Ok(path.to_path_buf());
     }
-    let cwd = env::current_dir().map_err(|err| internal_error(format!("无法获取当前目录：{err}")))?;
+    let cwd =
+        env::current_dir().map_err(|err| internal_error(format!("无法获取当前目录：{err}")))?;
     Ok(cwd.join(path))
 }
 

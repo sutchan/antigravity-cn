@@ -17,7 +17,7 @@
 | 渲染层缺口清单与白名单 | 静态扫描 `ui/main.js` 4,678 处 `createElement(` 等调用，去重后 **293** 条英文候选：官方已覆盖 **44** 条（对应 89 个官方 ID）、增量翻译 **195** 条、保留英文 **14** 条、排除 **40** 条；另补充扫描外已知硬编码 **2** 条 | `locales/zh-CN/renderer-extra.json`、`locales/zh-CN/whitelist.json` |
 | 主进程与模板词库 | 覆盖菜单/更新/托盘/主进程对话框/设备授权/远程断连页/SSH 提示与错误/自绘窗口按钮/IDE 向导/WSL/WebView 权限等，共 **270** 条、18 个模块 | `locales/zh-CN/main.json` |
 | 术语表 | 30 个术语（与官方 zh-CN 用语核对）+ 8 条翻译约定，明确 `Skill`/`Sidecar` 等保留策略 | `locales/zh-CN/glossary.json` |
-| 校验脚本 | 校验 schema、键唯一、占用/重复、占位符集合、非法控制字符、疑似未翻译、白名单交叉与候选覆盖自洽；`node scripts/validate-locales.mjs` 通过 | `scripts/validate-locales.mjs` |
+| 校验脚本 | 校验 schema、键唯一、占用/重复、占位符集合、非法控制字符、疑似未翻译、白名单交叉与候选覆盖自洽；M2 时期用 `node scripts/validate-locales.mjs` 通过（v2.0.0 起迁移为 `agcn validate`，实现见 `src/locale_validate.rs`） | `src/locale_validate.rs` |
 
 > 所有增量条目审校状态均为 `ai-reviewed`（AI 按术语表初译并自检，**待人工终审**）。人工确认后可将对应条目 `status` 改为 `reviewed`，校验脚本同时接受两种状态。
 
@@ -147,7 +147,7 @@ scripts/
 运行：
 
 ```bash
-node scripts/validate-locales.mjs
+agcn validate   # v2.0.0 起；M2 时期为 node scripts/validate-locales.mjs
 ```
 
 校验项：

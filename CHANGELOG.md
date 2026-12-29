@@ -2,9 +2,32 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前版本为 `1.0.6`（`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前版本为 `2.0.0`（Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
+
+## [2.0.0] - 2026-12-29
+
+### Added
+
+- 新增 Rust 单一二进制 `agcn`（库 `antigravity_cn`，`src/lib.rs` 声明模块，`src/main.rs` 薄入口）：补丁命令 `install`/`uninstall`/`status`/`diagnose` 与工具子命令 `validate`/`check-version`/`audit-boundaries`/`review-lexicon`/`build-patch`；`--json` 输出与退出码 `0/1/2/10/11/12/13/14` 与原 CLI 对齐；`--json` 诊断路径经 `redact_paths` 脱敏。
+- 新增 Rust 核心模块：`asar.rs`/`asar_pack.rs`（Electron asar pickle 解析与重打包，越界偏移校验）、`atomic.rs`（独占创建临时文件 + `sync_all` + rename）、`baseline.rs`（基线内嵌/文件覆盖 `BaselineSpec`）、`manifest.rs`、`install.rs`（版本/哈希/锚点校验、备份、原子写入、三步骤独立回滚、`InstallDeps` 可注入写入与进程检测）、`uninstall.rs`、`inspect.rs`、`inject_build.rs`（标记展开、`main.js` 双锚点注入、preload 内联装载）、`main_literals.rs`、`process_check.rs`、`locale.rs`（`include_str!` 编译期内嵌基线/词库/运行时脚本）、`logger.rs`（路径与凭据脱敏）、`js_sanity.rs`（无 JS 引擎下的 JS 字符串/注释/正则/括号结构平衡检查）、`zip.rs`（手写 zip 含 raw deflate，`flate2` rust_backend）。
+- 新增工具模块：`locale_validate.rs`（词库四文件校验）、`check_version.rs`（版本一致性检查，覆盖 `Cargo.toml` 与文档/工作流）、`audit.rs`（M4 边界静态审计）、`review_lexicon.rs`（词库人工终审对照表，支持 kind/module/status/sample/seed/format/out）、`build_patch.rs`（合成夹具 `minimal`/`full` 构建校验、生命周期验证、`dist/build-report.json` 与源码 zip）。
+- 新增 Rust 集成测试 `tests/*.rs`（13 个文件 / 61 用例）与公共夹具 `tests/common/mod.rs`、合成 asar 夹具 `src/fixtures.rs`：`cli_lifecycle`、`cli_hardening`、`cli_rollback`、`cli_rollback_resilience`、`core_hardening`、`full_build`、`main_literals`、`runtime_contract`、`runtime_static`、`locale_validation`、`lexicon_tools`、`landing`、`tool_commands`。
+- 新增 `Cargo.toml`/`Cargo.lock`（依赖 `serde`、`serde_json`（`preserve_order`）、`sha2`、`regex`、`flate2`（`rust_backend`））；`.gitignore` 忽略 `.tmp/`、`/target/`、`/dist/`。
+
+### Changed
+
+- 版本升级至 `2.0.0`：`VERSION`、`Cargo.toml`、`Cargo.lock`、README 徽章与当前状态标题、CHANGELOG 小节与各文档版本口径同步；`TOOL_VERSION` 取自 `CARGO_PKG_VERSION`。
+- 构建与验证入口迁移：`cargo build --release --locked` 产出 `target/release/agcn.exe`；全量门禁改为 `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline` 与 `cargo run --offline -- build-patch`；`.github/workflows/ci.yml` 改为 Rust stable + `cargo test --locked` + `cargo run --locked -- build-patch` 并上传产物；`.github/workflows/release.yml` 校验标签与 `VERSION`、运行测试与构建、编译 release 二进制并上传 `dist/agcn-v<版本>-windows-x64.exe`、源码 zip 与构建报告。
+- 全部文档（README、PROMPT、`docs/*.md`、`.github/` 社区健康文件与 Issue/PR 模板）同步为 Rust v2.0.0 口径：命令示例改为 `agcn ...`/`cargo ...`，目录结构改为 `src/`、`runtime/`、`tests/`，测试统计改为 13 个集成测试文件 / 61 用例；`docs/STATE.md` 重写为 v2.0.0 停点与已知坑。
+- 历史 Node 版时期真实应用沙箱证据（`docs/testing.md` §2.1～§2.7）保留；v2.0.0 自动化回归基于合成夹具，未重跑真实应用隔离沙箱（注入脚本与词库字节一致）。
+- 落地页 `landing/index.html` 版本升至 `v2.0.0`，命令改为 `agcn diagnose`/`agcn install --mode full`/`agcn status`/`agcn uninstall`，统计数据改为 13 / 61；`vercel.json` 增加 `Content-Security-Policy`（`default-src 'self'` 等）与 `X-Frame-Options: DENY`；`landing/app.js` 头部版本更新。
+- 加固：进程检测改用 `%SystemRoot%\System32\tasklist.exe` 且失败 fail-closed（返回 IO 失败）；`build-patch` 自动创建沙箱目录；`diagnose` 的 `anchors_ok` 改为检测补丁注入标记（`agcn: L1/L3 注入装载`、`agcn: L2 主进程壳层装载`、`agcn: L2 菜单本地化应用`）；Rust `replacen`/字符串替换无 `$&` 展开注入风险。
+
+### Removed
+
+- 移除旧 Node.js 实现：`package.json`、`patch/`（`cli.mjs`、`src/*.mjs`、`runtime/`）、`scripts/*.mjs` 与 `.cmd`/`.ps1` 包装脚本、`tests/*.test.mjs` 与 `tests/helpers/`；运行时脚本迁移至根 `runtime/`（9 个文件，头部版本 `v2.0.0`），由 Rust 以 `include_str!` 内嵌。
 
 ## [1.0.6] - 2026-12-28
 

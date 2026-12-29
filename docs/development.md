@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/development.md` |
-| 版本 | v1.7 |
-| 日期 | 2026-12-26 |
-| 状态 | 现行（随 M2/M3 代码落地补充语言与工具链细则） |
+| 版本 | v2.0 |
+| 日期 | 2026-12-29 |
+| 状态 | 现行（v2.0.0 Rust 重构后更新语言与工具链细则） |
 | 关联文档 | `docs/architecture.md`、`docs/testing.md`、`docs/glossary.md`、`docs/README.md` |
 
 ## 1. 基本原则
@@ -20,34 +20,37 @@
 
 ### 2.1 目录约定
 
-当前仓库已落地 `patch/`、`locales/`、`manifests/`、`scripts/`、`tests/` 与 `docs/`：
+当前仓库已落地 `src/`（Rust）、`runtime/`、`locales/`、`manifests/`、`tests/`、`landing/` 与 `docs/`：
 
 ```text
-patch/       # 补丁工具源码（CLI、检测、备份、安装、还原、重打、诊断）
-locales/     # 补充词库、术语表与校验配置（zh-CN/）
-manifests/   # 应用版本适配基线
-tests/       # 词条校验、翻译核心、运行时契约、生命周期与回归测试
+src/         # 补丁工具与工具子命令源码（Rust 单一二进制 agcn + 库 antigravity_cn：CLI、检测、备份、安装、还原、重打、诊断、词库校验、审计、审校、构建验证）
+runtime/     # 注入到应用的运行时脚本（渲染层字典、主进程菜单/壳层、翻译核心；include_str! 编译期内嵌）
+locales/     # 补充词库、术语表与校验配置（zh-CN/；编译期内嵌）
+manifests/   # 应用版本适配基线（编译期内嵌，可用 --baseline 覆盖）
+tests/       # Rust 集成测试（13 个文件 / 61 用例）与公共/合成夹具
+landing/     # Vercel 静态落地页（index.html / styles.css / app.js）
 docs/        # 项目文档（唯一文档目录，索引 docs/README.md）
-dist/        # 构建产物（源码分发 zip 与 build-report.json，已 gitignore）
+dist/        # 构建产物（源码分发 zip、build-report.json、发布 exe，已 gitignore）
 .tmp/        # 会话级临时文件（已 gitignore，不入库，任务结束清理）
 ```
 
-- 仓库根目录只保留：文档（`README.md`、`CHANGELOG.md`、`PROMPT.md`）、清单（`VERSION`、`package.json`、`LICENSE`）与必需配置（`.gitignore`、`antigravity-cn.code-workspace`）。
+- 仓库根目录只保留：文档（`README.md`、`CHANGELOG.md`、`PROMPT.md`）、清单（`VERSION`、`Cargo.toml`、`Cargo.lock`、`LICENSE`）、必需配置（`.gitignore`、`antigravity-cn.code-workspace`、`vercel.json`）。
 - 禁止在仓库根目录创建临时脚本、输出文件、截图或审计 JSON。
 
 ### 2.2 命名规范
 
 | 类型 | 规范 | 示例 |
 | --- | --- | --- |
-| 源码文件 | Node.js ESM，模块名 kebab-case 或 camelCase，扩展 `.mjs` / `.js` | `inject-build.mjs`、`process-check.mjs`、`renderer-dom.js` |
-| 组件/类 | PascalCase | `PatchManifest`（如有） |
-| 函数/变量 | camelCase | `rebuildLocalizedMenu` |
-| 常量/配置键 | SCREAMING_SNAKE_CASE | `DEFAULT_INSTALL_DIR`、`BACKUP_ROOT` |
-| 测试文件 | `*.test.mjs` | `cli-lifecycle.test.mjs` |
+| 源码文件 | Rust（edition 2021），模块名 snake_case，扩展 `.rs`（单文件超 200 行按职责拆分） | `inject_build.rs`、`process_check.rs` |
+| 运行时脚本（`runtime/`） | JavaScript，kebab-case，扩展 `.js`（注入到 Electron 应用内执行） | `renderer-dom.js`、`main-shell.js` |
+| 结构体/枚举 | PascalCase | `ParsedAsar`、`ManifestState`、`ExitCode` |
+| 函数/变量 | snake_case | `build_patched_asar`、`run_install` |
+| 常量/配置键 | SCREAMING_SNAKE_CASE | `EMBEDDED_BASELINE`、`DEFAULT_INSTALL_DIR` |
+| 测试文件 | `tests/<主题>.rs`（集成测试）或文件内 `#[cfg(test)]` | `tests/cli_lifecycle.rs`、`tests/runtime_contract.rs` |
 | CSS/选择器 id | kebab-case，语义化 | `appearance-language`；禁止 `div1`/`box` |
 | 词库键 | 模块.语义路径，camelCase 段 | `menu.newWindow`、`dialog.quit.title`、`tray.agent.running` |
 
-- 被改动的源码/脚本文件头部标注路径与版本号（如 `// patch/src/inject-build.mjs v1.1.0`），**仅更新本次实际改动的文件**，禁止全仓库批量刷写。
+- 被改动的源码/脚本文件头部标注路径与版本号（Rust 如 `// src/install.rs v2.0.0`，运行时脚本如 `// runtime/main-menu.js v2.0.0`），**仅更新本次实际改动的文件**，禁止全仓库批量刷写。
 - 关键逻辑必须添加中文注释（说明目的、约束与降级行为）。
 
 ## 3. 分支与提交规范
@@ -100,18 +103,18 @@ Refs: FR-01
 
 ## 4. 版本管理与变更记录
 
-- 项目当前版本 `1.0.6`（版本历史见 `CHANGELOG.md` 与 GitHub Releases）。
+- 项目当前版本 `2.0.0`（版本历史见 `CHANGELOG.md` 与 GitHub Releases）。
 - **文档改动**：每次实质性修改递增对应文档头部版本号，并在 `CHANGELOG.md [Unreleased]` 的 `Added/Changed/Fixed` 等小节登记；纯文档变更不单独发布版本。
-- **代码/交付物改动**（M3 建立版本源后）：每次修改至少递增一次最小版本号（patch）；新增向后兼容功能升 minor；破坏性变更升 major。版本号须同步全部单一来源位置（如 `package.json` 的 `version`、`VERSION`、README/发布说明中的版本标注、页脚展示位、`CHANGELOG.md` 新版本小节；未涉及展示位不更新）。
+- **代码/交付物改动**（M3 建立版本源后）：每次修改至少递增一次最小版本号（patch）；新增向后兼容功能升 minor；破坏性变更升 major。版本号须同步全部单一来源位置（如 `Cargo.toml` 的 `version`、`Cargo.lock`、`VERSION`、README/发布说明中的版本标注、页脚展示位、`CHANGELOG.md` 新版本小节；未涉及展示位不更新）。
 - 组件/应用若含版本展示，按项目约定格式 `V<语义版本>· build <10位 yymmddhhmm>` 置于页脚唯一展示位，版本取自单一来源，不得硬编码。
 - 历史 `CHANGELOG.md` 已发布条目不可篡改；变更记录使用 `[Unreleased]` 累积。
 
 ## 5. 编码规范
 
-- **语言与工具链**：Node.js ESM 纯 JavaScript（`.mjs`/`.js`），无 TypeScript、无第三方运行时依赖；正确捕获异步/Promise 异常；门禁为 `npm run check`（`validate` 词库校验 + `check:version` 版本一致性检查 + `check:boundaries` 边界静态审计 + `node --test` 测试套件）与 `npm run build:patch`（合成夹具补丁构建校验 + 源码分发打包，产物写入 `dist/`）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Node 20 执行门禁、构建并上传产物，`.github/workflows/release.yml` 在 `push tag v*` 时自动打包发布。
-- **文件规模**：源代码单文件超过 200 行必须按职责拆分（UI/逻辑/工具/类型/常量分离），拆分不改变公开 API；单个函数超过 20 行考虑拆分。
-- **禁止**：`console.log`、`debugger` 留存于提交代码；生产日志统一走日志模块并脱敏。
-- **错误处理**：注入与补丁逻辑必须全量捕获异常并定义降级路径（见 `docs/architecture.md` §6）；不吞掉补丁器关键错误——写操作失败必须回滚并以明确退出码返回。
+- **语言与工具链**：Rust（edition 2021，`rust-version = "1.80"`），单一二进制 `agcn` + 库 `antigravity_cn`；依赖仅 `serde`、`serde_json`（`preserve_order`）、`sha2`、`regex`、`flate2`（`rust_backend`），新增依赖须评估许可与体积并更新 `THIRD-PARTY` 说明；禁止 `unsafe`（如确需须在评审中说明安全性）。错误统一以 `PatchError`/`ExitCode` 返回，不 panic 处理用户可触发路径；门禁为 `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（13 个集成测试文件 / 61 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch` 端到端）与 `cargo run --offline -- build-patch`（合成夹具补丁构建校验 + 源码分发打包，产物写入 `dist/`）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Rust stable 执行门禁、构建并上传产物，`.github/workflows/release.yml` 在 `push tag v*` 时自动打包发布（源码 zip、构建报告与 `agcn-v<版本>-windows-x64.exe`）。
+- **文件规模**：源代码单文件超过 200 行必须按职责拆分（CLI/编排/纯函数/类型/常量分离），拆分不改变公开 API；单个函数超过 20 行考虑拆分。
+- **禁止**：`dbg!`、`println!` 调试输出留存于提交代码；生产日志统一走 `src/logger.rs` 并脱敏。
+- **错误处理**：注入与补丁逻辑必须全量捕获异常并定义降级路径（见 `docs/architecture.md` §6）；不吞掉补丁器关键错误——写操作失败必须回滚并以明确退出码返回（`ExitCode` 0/1/2/10/11/12/13/14）。
 - **安全**：用户输入必须校验；文件路径规范化后再拼接，防止路径穿越；不将用户可控字符串拼接进命令执行。
 - **国际化**：界面与提示文案统一从词库/翻译文件读取，不在逻辑中散落硬编码中文或英文；补丁工具面向中文用户输出，词库键位与英文原文保持一一对应，便于校验与增量维护。
 - **可访问性**：界面/模板变更保持语义化 HTML、ARIA 属性与键盘可达性；中文界面 `document.documentElement.lang` 为 `zh-CN`。
@@ -152,7 +155,7 @@ Refs: FR-01
 ## 9. 临时文件与产物卫生
 
 1. 会话级临时脚本、取证输出、截图、中间 JSON 一律放 `.tmp/`，禁止写入仓库根目录。
-2. `.gitignore` 保持包含 `.tmp/`；词库与测试产物忽略 `.tmp/**`（门禁 `npm run check` 已落地）。
+2. `.gitignore` 保持包含 `.tmp/`；词库与测试产物忽略 `.tmp/**`（门禁 `cargo test --offline` 已落地）。
 3. 临时文件不入库；任务完成后清理本轮创建的临时文件；若需长期保留证据，摘要写入 `docs/` 或转化为测试断言。
 4. 长期产物（报告、覆盖度、构建输出）写入约定产物目录并预先 gitignore，不散落根目录。
 5. 不删除或清理 `.code-workspace` 等必需配置文件；不创建 `.github/readme.md`。
@@ -164,7 +167,8 @@ PR 描述须包含：变更总结、动机/关联需求编号（FR/NFR）、测�
 评审检查清单：
 
 - [ ] 变更范围符合需求与架构边界，未扩大补丁面或触碰红线
-- [ ] 关键逻辑有中文注释，无 `console.log` / `debugger`
+- [ ] 关键逻辑有中文注释，无 `dbg!` / `println!` 调试输出
+- [ ] `cargo fmt`、`cargo clippy -- -D warnings`、`cargo test --offline` 通过
 - [ ] 源代码文件 ≤200 行（超出已拆分），命名符合规范
 - [ ] 词库条目通过校验：键唯一、占位符一致、术语统一、覆盖原因已记录
 - [ ] 新增/修改测试通过，沙箱验证未触碰真实安装目录（如适用）

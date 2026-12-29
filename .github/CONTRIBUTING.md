@@ -13,7 +13,7 @@
 欢迎以下方向的 Issue 与 PR：
 
 - **补充词库**：`locales/zh-CN/` 的译文纠错、术语统一、缺口词条补充。
-- **补丁器与运行时**：`patch/` 的缺陷修复、降级与回滚改进、`tests/` 回归测试补充。
+- **补丁器与运行时**：`src/`（Rust 工具链）与 `runtime/` 注入脚本的缺陷修复、降级与回滚改进、`tests/` 回归测试补充。
 - **文档与 FAQ**：`docs/` 的事实校准、步骤补充、错别字修正。
 - **兼容性分析**：新版本 Antigravity 或缺口的分析记录（新版本适配须先开 Issue 讨论，当前仅支持 `2.43.1`）。
 
@@ -35,18 +35,18 @@
 
 ## 3. 开发环境与流程
 
-- **环境**：Windows 10/11 x64；Node.js ≥20；无需 `npm install`（当前为零第三方依赖的 Node.js ESM 项目）。验证补丁行为需要本机安装 Antigravity `2.43.1`，但只对副本操作。
+- **环境**：Windows 10/11 x64；构建需 Rust ≥1.80（使用 Release 二进制则无需 Rust），无 Node.js 运行时依赖；cargo 依赖见 `Cargo.toml`/`Cargo.lock`。验证补丁行为需要本机安装 Antigravity `2.43.1`，但只对副本操作。
 - **分支**：Fork 后按 [`docs/development.md`](../docs/development.md) §3.1 创建分支（`feature/*`、`fix/*`、`hotfix/*` 等），一个 PR 聚焦一个问题。
 - **门禁**：提交前必须运行：
 
 ```bash
-npm run check      # = npm run validate && npm run check:version && npm run check:boundaries && npm test，当前基线 24 套件 / 71 用例
-npm run build:patch # 合成夹具补丁构建验证（minimal/full）+ 源码分发包与构建报告
+cargo test --offline      # 全量门禁（含 agcn validate / check-version / audit-boundaries 与 build-patch 端到端），当前基线 13 个集成测试文件 / 61 用例
+agcn build-patch # 合成夹具补丁构建验证（minimal/full）+ 源码分发包与构建报告
 ```
 
-  仓库已配置 GitHub Actions CI（[`.github/workflows/ci.yml`](workflows/ci.yml)），push/PR 到 `main`/`develop` 会自动运行同一门禁（含版本一致性检查）；本地 `npm run check` 通过同样是合并前提，新增或修复行为必须补充对应测试，失败或跳过的检查不得粉饰为通过。
+  仓库已配置 GitHub Actions CI（[`.github/workflows/ci.yml`](workflows/ci.yml)），push/PR 到 `main`/`develop` 会自动运行同一门禁（含版本一致性检查）；本地 `cargo test --offline` 通过同样是合并前提，新增或修复行为必须补充对应测试，失败或跳过的检查不得粉饰为通过。
 - **代码规范**（完整见 [`docs/development.md`](../docs/development.md) §5）：
-  - Node.js ESM 纯 JavaScript（`.mjs`/`.js`），不引入第三方运行时依赖；
+  - Rust（edition 2021，`rust-version = "1.80"`），不随意引入新的第三方依赖；测试可注入写入/进程检测闭包，不增加 CLI 绕过开关；
   - 单源码文件 ≤200 行，超出按职责拆分且不改变公开 API；
   - 关键逻辑写中文注释；被改动文件头部标注路径与版本号（仅更新本次改动文件）；
   - 禁止 `console.log` / `debugger` 留存；错误必须捕获并给出降级或回滚路径；
@@ -69,7 +69,7 @@ npm run build:patch # 合成夹具补丁构建验证（minimal/full）+ 源码�
 - **规则**：官方 `/i18n/zh-CN.json` 只读，不得修改或复刻传播；译文非空，除白名单外不得与英文相同；占位符/变量集合须与英文一致；不得破坏 HTML 标签、快捷键文本与转义要求；不得残留整句英文、非法控制字符或纳入用户内容。
 - **术语**：先在官方词条与 `docs/glossary.md` 核对；官方无对应时按语境自译并先在术语表登记，禁止同一英文在不同文案中译法不一致。
 - **审校状态**：`ai-reviewed`（AI 初译自检，待人工终审）、`reviewed`（人工已审校）、`official`（沿用官方术语）。当前增量词条均为 `ai-reviewed`，人工终审规则见 [`docs/m2-dictionary.md`](../docs/m2-dictionary.md)。
-- 修改后必须运行 `npm run validate`；详细校验规则与词条结构见 [`docs/m2-dictionary.md`](../docs/m2-dictionary.md) 与 [`docs/usage.md`](../docs/usage.md) §4。
+- 修改后必须运行 `agcn validate`；详细校验规则与词条结构见 [`docs/m2-dictionary.md`](../docs/m2-dictionary.md) 与 [`docs/usage.md`](../docs/usage.md) §4。
 
 ## 5. 文档贡献
 

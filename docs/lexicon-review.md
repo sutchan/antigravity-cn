@@ -1,7 +1,7 @@
 # 词库人工终审对照表（T-M2-01）
 
 > 范围：kind=all，sample=15（0 表示全部），seed=20261226。审校流程见 `docs/glossary.md` 与 `docs/requirements.md` §10 第 4 条；
-> 逐条确认后把对应条目 `status` 从 `ai-reviewed` 改为 `reviewed`，再运行 `npm run validate` 复核。
+> 逐条确认后把对应条目 `status` 从 `ai-reviewed` 改为 `reviewed`，再运行 `agcn validate` 复核。
 
 ## 审校进度清单
 

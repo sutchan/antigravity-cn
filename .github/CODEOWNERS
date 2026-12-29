@@ -4,12 +4,12 @@
 # 所有路径的默认负责人
 * @sutchan
 
-# 补丁核心与运行时注入
-/patch/ @sutchan
+# 补丁核心与运行时注入（Rust 实现 + 注入用 JS 运行时）
+/src/ @sutchan
+/runtime/ @sutchan
 
-# 词库与校验脚本
+# 词库与清单
 /locales/ @sutchan
-/scripts/ @sutchan
 /manifests/ @sutchan
 
 # 测试与夹具

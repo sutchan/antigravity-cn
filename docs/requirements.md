@@ -3,8 +3,8 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/requirements.md` |
-| 版本 | v1.9（需求基线 + 发布决策、full 模式与 1.0.6 同步） |
-| 日期 | 2026-12-28 |
+| 版本 | v2.0（需求基线 + 发布决策、full 模式与 Rust 重构 2.0.0 同步） |
+| 日期 | 2026-12-29 |
 | 状态 | 需求已定稿；M1～M4 核心已完成（`minimal` 与 `full` 模式均已落地并通过真实应用隔离回归与 asar 副本验证）；未逐项验证的手工边界列入 T-M4-01 |
 | 关联文档 | `docs/application-analysis.md`（应用分析报告，含证据与实测数据）；`docs/m1-feasibility.md`（M1 PoC 记录与最终技术选型）；`docs/m2-dictionary.md`（M2 词库建设报告与校验结果） |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
@@ -19,10 +19,10 @@
 | 词库策略 | **官方词条为主 + 增量自译** | 复用官方 zh-CN 7,577 条词条；仅对未汉化部分增量翻译并统一术语表与审校 |
 | 许可与分发（2026-12-26） | **MIT + 仅 GitHub 仓库/Release** | 代码与自译补充词库采用 MIT 许可；仅经 GitHub 仓库/Release 分发（不含官方文件与官方词条），不发布 npm 公共包 |
 | 支持政策（2026-12-26） | **仅 Windows 10/11 x64 + Antigravity 2.43.1** | 其他版本由工具返回 `incompatible` 并零写入拒绝，适配后另行发布 |
-| 版本编号（2026-12-28） | **1.0.6** | `VERSION` 与 `package.json` 为 1.0.6；版本历史见 `CHANGELOG.md`（`0.9.0` 为预发布基线） |
-| 工具形态（2026-12-28） | **仅 CLI，不提供 GUI/包装脚本** | 维持 `patch/cli.mjs` 命令行与 npm scripts，不提供图形界面或 `.cmd`/`.ps1` 双击包装，降低维护面 |
+| 版本编号（2026-12-29） | **2.0.0** | `VERSION` 与 `Cargo.toml` 为 2.0.0（`Cargo.lock` 同步）；v2.0.0 为 Rust 重构版；版本历史见 `CHANGELOG.md`（`0.9.0` 为预发布基线） |
+| 工具形态（2026-12-28） | **仅 CLI，不提供 GUI/包装脚本** | 维持 `agcn` 命令行（单一 Rust 二进制，`cargo` 构建/测试），不提供图形界面或 `.cmd`/`.ps1` 双击包装，降低维护面 |
 | 守护模式（2026-12-28） | **不提供** | 不设常驻守护/自动重打；应用更新后由用户手动运行 `install`（已有 `repatch-after-update` 检测与提示） |
-| 词库人工终审（2026-12-28） | **抽查确认后统一改标 `reviewed`** | 接受 AI 辅助初译；由用户按 `npm run review:lexicon` 对照表抽查并确认，再将词条状态统一由 `ai-reviewed` 改标 `reviewed` |
+| 词库人工终审（2026-12-28） | **抽查确认后统一改标 `reviewed`** | 接受 AI 辅助初译；由用户按 `agcn review-lexicon` 对照表抽查并确认，再将词条状态统一由 `ai-reviewed` 改标 `reviewed` |
 
 ## 1. 背景与目标
 
@@ -217,14 +217,15 @@ Google Antigravity（2.43.1）为 Electron + 本地 Go 语言服务器架构的�
 ```
 antigravity-cn/
 ├─ docs/                      需求与分析文档
-├─ patch/                     补丁工具源码（Node.js ESM 纯 JavaScript，无第三方依赖）
-├─ locales/                   补充词库（zh-CN）与术语表/校验配置
-├─ manifests/                 应用版本适配基线（版本、文件哈希、注入锚点）
-├─ scripts/                   词库校验脚本与拆分模块
-└─ tests/                     词条、翻译核心、运行时契约与补丁生命周期测试
+├─ src/                       补丁工具与工具子命令源码（Rust，单一二进制 agcn；依赖 serde/serde_json/sha2/regex/flate2）
+├─ runtime/                   注入到应用的运行时脚本（编译期内嵌）
+├─ locales/                   补充词库（zh-CN）与术语表/校验配置（编译期内嵌）
+├─ manifests/                 应用版本适配基线（版本、文件哈希、注入锚点，编译期内嵌）
+├─ tests/                     Rust 集成测试（词条校验、运行时契约、补丁生命周期、回滚与加固等）
+└─ landing/ + vercel.json     Vercel 静态落地页与部署配置
 ```
 
-> 上述目录已按 1.0.6 现状落地；`full` 模式主进程壳层模块（`agy-i18n-main.js`/`main-menu.js`/`main-shell.js` 与 `patch/src/main-literals.mjs`）已接入编排。
+> 上述目录已按 2.0.0 现状落地；`full` 模式主进程壳层模块（`agy-i18n-main.js`/`main-menu.js`/`main-shell.js` 与 `src/main_literals.rs`）已接入编排；词库校验、版本一致性、边界审计、词库审校与补丁构建均已由 `agcn` 子命令（`validate`/`check-version`/`audit-boundaries`/`review-lexicon`/`build-patch`）实现。
 
 ### 6.2 关键技术点与备选路径
 
@@ -233,8 +234,8 @@ antigravity-cn/
 | 启用官方 zh-CN | 通过补丁注入使 `enable-i18n` 生效。**M1 已验证路径**：`dist/preload.js` 经 `webFrame.executeJavaScript` 在主世界包装 `WebSocket`，仅向本地 `GetMendelFlags` 响应的 `data` 帧补入 `enable-i18n` 实验项；不开启 `devMode`、不注入 `enable-developer-mode`（详见 `docs/m1-feasibility.md` §1） | 仅写 `app_storage.json` 的 `customFlagOverrides` + `agy.locale`（零改动）：需 `enable-developer-mode` 实验生效，否则无效，且开启后会暴露开发者设置；直接写 `localStorage['agy.locale']` 经实测无效 |
 | 渲染层缺口 | 主世界 DOM 翻译层（`MutationObserver` + 词典 + 跳过规则），由 `dist/preload.js` 内联脚本在加载期注入 | 不推荐直接替换 `language_server.exe` 内嵌的 `main.js`/`zh-CN.json`（256 MB 二进制、更新频繁、无签名校验保障） |
 | 主进程菜单 | 在 `dist/main.js` 锚点注入 `dist/agy-i18n-main.js`，运行时包装 `Menu`/`Tray`/`dialog` 等 API 翻译并重建菜单 | Electron 默认菜单模板位于 `Antigravity.exe` 内不可改；需在 main 进程创建后替换整个 ApplicationMenu（或基于默认模板重建中文菜单） |
-| 主进程对话框/托盘/模板 | 运行时包装 `dialog`/`Tray`/`BrowserWindow` 等 API 翻译；`data:text/html` 辅助页面由词库翻译；通知标题与托盘状态由 `patch/src/main-literals.mjs` 定点替换 | 也可直接替换 `dist/` 源码字符串，但需逐版本维护锚点，成本更高 |
-| 词库加载 | 词库位于 `locales/zh-CN/`：渲染层 DOM 注入层使用 `renderer-extra.json`（197 条，`key === en`）；主进程原生文案使用 `main.json`（270 条点分 key）；`glossary.json`（30 术语与约定）供审校/回归对照；`whitelist.json` 记录官方已覆盖、保留英文与排除项（`scripts/validate-locales.mjs` 校验） | 词库由构建脚本在构建期内联进注入脚本，不运行时读取外部文件；官方 7,577 条词条不随工具分发，运行时读取用户本机原有 `/i18n/zh-CN.json` |
+| 主进程对话框/托盘/模板 | 运行时包装 `dialog`/`Tray`/`BrowserWindow` 等 API 翻译；`data:text/html` 辅助页面由词库翻译；通知标题与托盘状态由 `src/main_literals.rs` 定点替换 | 也可直接替换 `dist/` 源码字符串，但需逐版本维护锚点，成本更高 |
+| 词库加载 | 词库位于 `locales/zh-CN/`：渲染层 DOM 注入层使用 `renderer-extra.json`（197 条，`key === en`）；主进程原生文案使用 `main.json`（270 条点分 key）；`glossary.json`（30 术语与约定）供审校/回归对照；`whitelist.json` 记录官方已覆盖、保留英文与排除项（`src/locale_validate.rs` / `agcn validate` 校验） | 词库由构建脚本在构建期内联进注入脚本，不运行时读取外部文件；官方 7,577 条词条不随工具分发，运行时读取用户本机原有 `/i18n/zh-CN.json` |
 | 更新兼容 | 补丁器维护 `manifests/`（应用版本 → 支持状态与文件哈希）；安装时记录原始文件备份、SHA-256 与工具版本；更新后检测哈希不匹配并提示重打 | 可选 P1：启动前守护检查 |
 
 ### 6.3 方案对比摘要
@@ -251,7 +252,7 @@ antigravity-cn/
 - **官方 zh-CN 启用**：`dist/preload.js` 追加 `webFrame.executeJavaScript` 主世界 hook，包装 `WebSocket` 并在 `GetMendelFlags` 响应的 `data` 帧补入 `{keyString:"enable-i18n", disabled:false}`；仅注入 `enable-i18n`（不注入 `enable-developer-mode`、不开启 `devMode`），实测 `html lang=zh-CN`、`chrome.i18n.getMessage` 与设置页均为中文。
 - **主进程中文菜单**：新增模块在 `setupApplicationMenu(url)` 之后读取 `Menu.getApplicationMenu()`，按字典翻译后 `Menu.buildFromTemplate` 重建并以 `Menu.setApplicationMenu` 应用；实测 `File/Edit/View/Window` 及子项全部中文。
 - **更新重打**：按「版本 + 原始/补丁后 SHA-256 + 清单」校验；已验证安装、幂等、模拟 2.43.1→2.43.2 更新重打、不兼容版本安全拒绝（零写入）、卸载逐字节还原。正式实现须将备份/清单移出安装目录，并为卸载增加「当前哈希等于补丁后哈希才还原」保护。
-- **缺口词库**：主世界 DOM 翻译层（`MutationObserver` + 字典 + 跳过规则）已验证可替换硬编码文案与占位符/标题属性；正式词库已在 M2 生成于 `locales/zh-CN/`（渲染层 197 条、主进程 270 条、术语表 30 条、白名单 293 候选分类），全部为 `ai-reviewed` 待人工终审，校验脚本 `scripts/validate-locales.mjs` 通过（详见 `docs/m2-dictionary.md`）。
+- **缺口词库**：主世界 DOM 翻译层（`MutationObserver` + 字典 + 跳过规则）已验证可替换硬编码文案与占位符/标题属性；正式词库已在 M2 生成于 `locales/zh-CN/`（渲染层 197 条、主进程 270 条、术语表 30 条、白名单 293 候选分类），全部为 `ai-reviewed` 待人工终审，校验实现 `src/locale_validate.rs`（`agcn validate`）通过（详见 `docs/m2-dictionary.md`）。
 
 ## 7. 验收标准
 
@@ -291,8 +292,8 @@ antigravity-cn/
 | --- | --- | --- |
 | M0 需求基线 | 应用分析与需求确认（本轮） | `docs/application-analysis.md`、`docs/requirements.md` |
 | M1 可行性验证（PoC） | 验证：① 启用官方 zh-CN 的最优注入路径；② `app.asar` 主进程中文菜单重建方案；③ 更新后重打流程；④ 注入层词库增强可行性（已完成） | PoC 记录与最终技术选型：`docs/m1-feasibility.md` |
-| M2 词库建设（已完成） | 提取并校验官方词条、整理渲染层缺口清单与白名单、主进程/模板词条提取、增量翻译与审校、术语表定稿 | `locales/zh-CN/`（`renderer-extra.json` 197 条、`main.json` 270 条、`glossary.json` 30 术语、`whitelist.json` 293 候选分类）、`scripts/validate-locales.mjs`、`docs/m2-dictionary.md`；全部词条 `ai-reviewed` 待人工终审 |
-| M3 补丁器实现（已完成） | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具（当前 1.0.6；`minimal` 与 `full` 模式） |
+| M2 词库建设（已完成） | 提取并校验官方词条、整理渲染层缺口清单与白名单、主进程/模板词条提取、增量翻译与审校、术语表定稿 | `locales/zh-CN/`（`renderer-extra.json` 197 条、`main.json` 270 条、`glossary.json` 30 术语、`whitelist.json` 293 候选分类）、校验模块 `src/locale_validate.rs`、`docs/m2-dictionary.md`；全部词条 `ai-reviewed` 待人工终审 |
+| M3 补丁器实现（已完成） | 检测/备份/安装/还原/状态/重打/校验/日志/CLI 包装；适配 2.43.1 基线 | 补丁工具（当前 2.0.0；`minimal` 与 `full` 模式） |
 | M4 回归与发布（已完成核心回归） | 按第 7 节完成核心验收与多场景回归；整理使用说明与免责声明 | 首个正式版本 `1.0.0` 及后续版本（版本历史见 `CHANGELOG.md`；测试记录见 `docs/testing.md`，剩余手工边界见 T-M4-01） |
 | M5 持续维护 | 跟随 Antigravity 新版本适配词库与注入点 | 版本适配更新 |
 
@@ -312,13 +313,13 @@ antigravity-cn/
 
 ## 10. 待确认事项（设计阶段细化）
 
-1. ~~补丁工具的最终技术栈与形态：Node.js/TypeScript 脚本包 + `.cmd/.ps1` 包装，还是原生 PowerShell/Go 单文件？是否需要图形界面？~~ **已确认（2026-12-26）**：Node.js ESM 纯 JavaScript CLI（`patch/cli.mjs`，无第三方依赖）。**补充确认（2026-12-28）**：维持 CLI，不提供图形界面，也不提供 `.cmd`/`.ps1` 包装脚本。
+1. ~~补丁工具的最终技术栈与形态：Node.js/TypeScript 脚本包 + `.cmd/.ps1` 包装，还是原生 PowerShell/Go 单文件？是否需要图形界面？~~ **已确认（2026-12-26）**：CLI（`agcn`）。**补充确认（2026-12-28）**：维持 CLI，不提供图形界面，也不提供 `.cmd`/`.ps1` 包装脚本。**Rust 重构（2026-12-29，v2.0.0）**：整套工具链改写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`，去除 Node.js 运行时与脚本包装；注入到应用内的运行时脚本仍为 JavaScript（应用为 Electron）。
 2. 是否接受将主进程改动落在 `app.asar`（需要用户目录写入/可能触发 UAC）？在策略允许的前提下，是否进一步探索“不改 `app.asar` 的运行时替换主进程菜单/弹窗”方案作为轻量模式？
 3. ~~是否计划提供常驻/启动前自动检查更新的守护模式（P1）？默认关闭还是安装时可选？~~ **已确认（2026-12-28）**：不提供守护模式；应用更新后由用户手动运行 `install`（已有 `repatch-after-update` 检测与提示）。
-4. ~~词库审校流程与责任人：是否接受 AI 辅助初译 + 人工按术语表审校？是否需要保留术语表外的高频英文（如 `Skill`、`Sidecar`）。~~ **已确认（2026-12-28）**：接受 AI 辅助初译（当前词条均为 `ai-reviewed`），人工终审采用「抽查确认后统一改标 `reviewed`」流程；由用户按 `npm run review:lexicon -- --out <文件>` 生成的对照表抽查并确认后，再统一将词条状态改为 `reviewed`。
+4. ~~词库审校流程与责任人：是否接受 AI 辅助初译 + 人工按术语表审校？是否需要保留术语表外的高频英文（如 `Skill`、`Sidecar`）。~~ **已确认（2026-12-28）**：接受 AI 辅助初译（当前词条均为 `ai-reviewed`），人工终审采用「抽查确认后统一改标 `reviewed`」流程；由用户按 `agcn review-lexicon --out <文件>` 生成的对照表抽查并确认后，再统一将词条状态改为 `reviewed`。
 5. ~~发布与分发渠道、开源许可、以及是否声明“仅支持 Windows + 具体版本区间”的支持政策。~~ **已确认（2026-12-26）**：许可 MIT；仅 GitHub 仓库/Release 分发（不发布 npm）；支持政策仅 Windows 10/11 x64 + Antigravity `2.43.1`；首个正式版本 `1.0.0` 已于 2026-12-26 发布（此前 `0.9.0` 为预发布基线；见 §0 与 `docs/install-deploy.md` §7）。
 
-> 状态说明：第 1 项技术栈已按 Node.js ESM CLI 落地（2026-12-28 补充确认维持 CLI，不提供 GUI/包装脚本）；第 2 项已采用改写 `app.asar` 的方案（`minimal` 与 `full` 模式，并经真实应用隔离回归）；第 3 项已确认不提供守护模式；第 4 项已确认「抽查确认后统一改标 `reviewed`」流程，当前等待用户抽查并确认（见 `docs/TASKS.md`）。
+> 状态说明：第 1 项技术栈已按单一 Rust 二进制 CLI 落地（v2.0.0 由 Node.js ESM 重构；维持 CLI，不提供 GUI/包装脚本）；第 2 项已采用改写 `app.asar` 的方案（`minimal` 与 `full` 模式，并经真实应用隔离回归）；第 3 项已确认不提供守护模式；第 4 项已确认「抽查确认后统一改标 `reviewed`」流程，当前等待用户抽查并确认（见 `docs/TASKS.md`）。
 
 ## 附录 A：关键路径与配置键速查
 

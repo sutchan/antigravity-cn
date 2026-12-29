@@ -14,26 +14,39 @@ concurrency:
 
 jobs:
   release:
-    name: Windows / Node 20 / Tag Release
+    name: Windows / Rust stable / Tag Release
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 安装 Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+      - name: 安装 Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
 
       - name: 校验标签与 VERSION 一致
-        run: node -e "const fs=require('fs');const v=fs.readFileSync('VERSION','utf8').trim();const tag=process.env.GITHUB_REF_NAME;if(tag!=='v'+v)throw new Error('标签 '+tag+' 与 VERSION '+v+' 不一致');console.log('标签与版本一致：'+tag)"
+        shell: pwsh
+        run: |
+          $v = (Get-Content -Raw -Encoding utf8 VERSION).Trim()
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -ne "v$v") { throw "标签 $tag 与 VERSION $v 不一致" }
+          Write-Output "标签与版本一致：$tag"
 
-      - name: 版本一致性与全量门禁
-        run: npm run check
+      - name: 全量测试与版本一致性门禁
+        run: cargo test --locked
 
       - name: 补丁构建验证与源码打包
-        run: npm run build:patch
+        run: cargo run --locked -- build-patch
+
+      - name: 构建发布二进制
+        run: cargo build --release --locked
+
+      - name: 整理发布资产
+        shell: pwsh
+        run: |
+          $v = (Get-Content -Raw -Encoding utf8 VERSION).Trim()
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target\release\agcn.exe "dist\agcn-v$v-windows-x64.exe" -Force
 
       - name: 创建或更新 GitHub Release 并上传资产
         uses: softprops/action-gh-release@v2
@@ -41,6 +54,7 @@ jobs:
           files: |
             dist/antigravity-cn-v*-source.zip
             dist/build-report.json
+            dist/agcn-v*-windows-x64.exe
           generate_release_notes: true
           fail_on_unmatched_files: true
         env:

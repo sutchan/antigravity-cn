@@ -54,7 +54,7 @@
 | 补充词库 | 独立于官方的增量词库，承载主进程/模板文案键与渲染层缺口覆盖项；位于 `locales/zh-CN/`（`renderer-extra.json`、`main.json`、`glossary.json`、`whitelist.json`） |
 | 覆盖项 | 补充词库中用于替换或补充官方词条的条目，须记录模块/位置、英文原文、中文译文与审校状态；覆盖官方译文须写明原因 |
 | 白名单 | 允许译文与英文一致的条目（品牌名、快捷键、专有名词等，如 `Skill`、`Sidecar`）及不参与 DOM 替换的区域/属性 |
-| 补丁工具 | 负责检测、备份、安装、卸载还原、重打与诊断的本地命令行工具；位于 `patch/`（`cli.mjs` 入口 + `src/` 编排模块 + `runtime/` 注入脚本） |
+| 补丁工具 | 负责检测、备份、安装、卸载还原、重打与诊断的本地命令行工具；位于 `src/`（Rust 单一二进制 `agcn`，`src/cli.rs` 为命令入口，`src/install.rs` 等为编排模块，`runtime/` 为注入脚本） |
 | 补丁面 | 允许被补丁工具改写的应用文件范围；当前仅 `resources/app.asar`，明确排除 `language_server.exe` 与 `Antigravity.exe` |
 | 适配清单 | 记录应用版本、文件哈希、注入锚点与支持状态的版本表；基线位于 `manifests/`，安装后运行时清单记录 `schema / toolVersion / mode / appVersion / originalSha256 / patchedSha256 / backupSha256 / backupFile / modifiedFiles / baselineId / fromVersion / configKeysChanged / patchedAt` |
 | 主世界（main world） | 渲染页面自身脚本执行的 JavaScript 环境；注入脚本经 `webFrame.executeJavaScript` 在此安装 hook |

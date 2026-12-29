@@ -3,8 +3,8 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `PROMPT.md` |
-| 版本 | v1.9 |
-| 日期 | 2026-12-26 |
+| 版本 | v2.0 |
+| 日期 | 2026-12-29 |
 | 状态 | 现行 |
 | 关联文档 | `docs/TASKS.md`、`docs/STATE.md`、`docs/README.md`、`docs/requirements.md`、`docs/development.md`、`docs/testing.md` |
 
@@ -28,9 +28,9 @@
 
 ## 执行中
 
-- 拆成最小可验证步骤，每步做完立刻跑相关验收命令（词库校验 / `npm test` / 沙箱哈希核对），贴出真实输出。
+- 拆成最小可验证步骤，每步做完立刻跑相关验收命令（词库校验 / `cargo test --offline` / 沙箱哈希核对），贴出真实输出。
 - 改代码前先读现有实现，沿用 `docs/development.md` 的命名、文件头版本注释与中文注释约定；非必要不引入新依赖；源码单文件 ≤200 行，超出按职责拆分且不改变公开 API。
-- 词库改动必须通过 `npm run validate`；补丁写入遵循「临时文件 → 校验 → 原子重命名」与 SHA-256 备份还原；注入失败静默降级，写操作失败必须回滚并以明确退出码返回。
+- 词库改动必须通过 `agcn validate`；补丁写入遵循「临时文件 → 校验 → 原子重命名」与 SHA-256 备份还原；注入失败静默降级，写操作失败必须回滚并以明确退出码返回。
 - 会话级临时脚本、取证输出与截图一律放 `.tmp/`，用完即删；不写入仓库根目录，不提交临时文件。
 - 实现变化当次同步对应文档（含头部版本号、交叉链接）与 `CHANGELOG.md [Unreleased]`；版本号按 `docs/development.md` §4 同步单一来源，不批量刷写未改动文件的头注释。
 
@@ -50,14 +50,16 @@
 
 ## 验收命令
 
-- 每轮必跑（全量门禁，当前实测 24 套件 / 71 用例全绿；GitHub Actions CI 在 push/PR 时运行同一门禁）：
+- 每轮必跑（全量门禁，当前实测 13 个集成测试文件 / 61 用例全绿；GitHub Actions CI 在 push/PR 时运行同一门禁）：
 
 ```bash
-npm run check      # 等价于 npm run validate && npm run check:version && npm run check:boundaries && npm test
-npm run build:patch # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
+cargo fmt --all -- --check
+cargo clippy --offline --all-targets -- -D warnings
+cargo test --offline      # 全量测试：13 个集成测试文件 / 61 用例（含 validate/check-version/audit-boundaries/build-patch 端到端）
+cargo run --offline -- build-patch   # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
 ```
 
-其中 `validate` 校验 `locales/zh-CN/` 四份词库，`check:version` 校验版本一致性，`check:boundaries` 为 M4 边界静态审计，`test` 运行 `tests/*.test.mjs` 的自动化测试（含补丁生命周期与注入合成沙箱）。
+其中 `cargo test` 直接运行 `tests/*.rs` 集成测试（覆盖词库校验 `src/locale_validate.rs`、版本一致性 `src/check_version.rs`、边界静态审计 `src/audit.rs`、补丁生命周期、回滚、`full` 模式主进程壳层与字面量、工具子命令端到端与落地页检查）；`agcn build-patch`（与 `cargo run -- build-patch` 等价）基于 `src/fixtures.rs` 合成夹具验证 `minimal`/`full` 构建与生命周期并输出 `dist/build-report.json` 与源码 zip。无 JS 引擎依赖下，原 Node 运行时行为测试转为静态契约断言（见 `docs/testing.md`）。
 
 - 按需补充（任务涉及对应范围时执行，未执行标注「未验证」）：
 

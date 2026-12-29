@@ -23,15 +23,15 @@ body:
     id: antigravity_version
     attributes:
       label: Antigravity 版本
-      description: 可在应用关于页或 `node patch/cli.mjs diagnose` 输出中查看（当前支持 2.43.1）
+      description: 可在应用关于页或 `agcn diagnose` 输出中查看（当前支持 2.43.1）
       placeholder: "2.43.1"
     validations:
       required: true
   - type: input
     id: env
     attributes:
-      label: 系统与 Node.js 版本
-      description: 例如 Windows 11 x64、Node.js v24.x
+      label: 系统与工具版本
+      description: 例如 Windows 11 x64、agcn 2.0.0（`agcn --version`）
     validations:
       required: true
   - type: textarea
@@ -52,7 +52,7 @@ body:
     id: diagnostics
     attributes:
       label: 脱敏诊断信息（可选）
-      description: 可附 `node patch/cli.mjs diagnose --json` 输出摘要；请先移除用户名、路径等个人信息
+      description: 可附 `agcn diagnose --json` 输出摘要；请先移除用户名、路径等个人信息
       render: text
   - type: checkboxes
     id: confirmations

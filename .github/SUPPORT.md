@@ -15,12 +15,12 @@
 ## 2. 提交反馈前自查
 
 1. 已完全退出 Antigravity（运行中写入会被拒绝，退出码 `11`）。
-2. 系统为 Windows 10/11 x64，Antigravity 为 `2.43.1`，Node.js ≥20。
+2. 系统为 Windows 10/11 x64，Antigravity 为 `2.43.1`，Rust ≥1.80（预编译二进制则无需 Rust）。
 3. 运行只读诊断并检查结果（需要脚本读取时请重定向到 `.tmp/` 再查看）：
 
 ```bash
-node patch/cli.mjs diagnose          # 环境、路径、基线、检测版本、锚点与运行中进程
-node patch/cli.mjs diagnose --json   # 机器可读摘要（请先脱敏再附入反馈）
+agcn diagnose          # 环境、路径、基线、检测版本、锚点与运行中进程
+agcn diagnose --json   # 机器可读摘要（请先脱敏再附入反馈）
 ```
 
 4. 搜索并确认现有 Issues 中没有相同问题。
@@ -28,7 +28,7 @@ node patch/cli.mjs diagnose --json   # 机器可读摘要（请先脱敏再附�
 
 ## 3. 反馈渠道
 
-- **问题反馈（Bug）**：通过仓库的 Issue 模板提交（新建 Issue 时选择「问题反馈」），按模板填写补丁模式、Antigravity 版本、系统与 Node.js 版本、复现步骤、期望/实际结果及脱敏诊断信息。
+- **问题反馈（Bug）**：通过仓库的 Issue 模板提交（新建 Issue 时选择「问题反馈」），按模板填写补丁模式、Antigravity 版本、系统与补丁工具版本（`agcn --version`）、复现步骤、期望/实际结果及脱敏诊断信息。
 - **功能建议**：新建 Issue 时选择「功能建议」模板。
 - **词库纠错 / 术语建议**：可先开 Issue（附界面位置、英文原文与建议译文）或直接按 [`CONTRIBUTING.md`](CONTRIBUTING.md) 提交 PR。
 - **安全漏洞**：**请勿公开提交 Issue 或 PR**，按 [`SECURITY.md`](SECURITY.md) 私密报告。

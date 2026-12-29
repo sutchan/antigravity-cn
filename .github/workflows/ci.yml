@@ -15,26 +15,31 @@ concurrency:
 
 jobs:
   check:
-    name: Windows / Node 20
+    name: Windows / Rust stable
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 安装 Node.js 20
-        uses: actions/setup-node@v4
+      - name: 安装 Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: 20
+          components: rustfmt, clippy
 
-      - name: 版本一致性与全量门禁
-        run: npm run check
+      - name: 格式与静态检查
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+
+      - name: 版本一致性、词库校验、边界静态审计与全量测试
+        run: cargo test --locked
 
       - name: 核对 CLI 版本
-        run: node patch/cli.mjs --version
+        run: cargo run --locked -- --version
 
       - name: 补丁构建验证（minimal/full 合成夹具 + 生命周期）
-        run: npm run build:patch
+        run: cargo run --locked -- build-patch
 
       - name: 上传构建产物与报告
         uses: actions/upload-artifact@v4

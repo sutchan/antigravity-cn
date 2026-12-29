@@ -1,7 +1,9 @@
 // src/atomic.rs v2.0.0
 // 原子写入与回滚支持：独占创建临时文件 → fsync → 重命名替换 → 父目录 fsync；失败不破坏目标文件。
 
-use std::fs::{self, File, OpenOptions};
+#[cfg(unix)]
+use std::fs::File;
+use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -20,7 +22,10 @@ fn temp_name_for(target: &Path) -> PathBuf {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let seq = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
-    parent.join(format!(".{base}.agcn-tmp-{}-{nanos}-{seq}", std::process::id()))
+    parent.join(format!(
+        ".{base}.agcn-tmp-{}-{nanos}-{seq}",
+        std::process::id()
+    ))
 }
 
 fn sync_dir(dir: &Path) {

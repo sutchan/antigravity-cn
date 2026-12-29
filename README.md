@@ -1,11 +1,11 @@
 # Antigravity 简体中文汉化（antigravity-cn）
 
-[![Version](https://img.shields.io/badge/version-1.0.6-brightgreen.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-2.0.0-brightgreen.svg)](VERSION)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue.svg)](docs/install-deploy.md)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.43.1-blueviolet.svg)](manifests/baseline-2.43.1.json)
-[![Tests](https://img.shields.io/badge/tests-25%20suites%20%2F%2074%20cases-brightgreen.svg)](docs/testing.md)
-[![Node](https://img.shields.io/badge/Node.js-%E2%89%A520-339933.svg)](package.json)
+[![Tests](https://img.shields.io/badge/tests-13%20files%20%2F%2061%20cases-brightgreen.svg)](docs/testing.md)
+[![Rust](https://img.shields.io/badge/Rust-%E2%89%A51.80-orange.svg)](Cargo.toml)
 
 面向 Windows 版 **Google Antigravity Hub**（Electron 桌面应用）的简体中文汉化项目：通过**可逆的本地补丁工具**与**增量补充词库**，启用应用内置的官方 `zh-CN` 语言包，并补齐 Electron 主进程壳与渲染层硬编码英文的汉化缺口。
 
@@ -34,27 +34,30 @@
 
 > 详细模式行为与已验证范围见 [`docs/install-deploy.md`](docs/install-deploy.md) 与 [`docs/testing.md`](docs/testing.md)。
 
-## 快速开始（源码运行，需 Node.js ≥20）
+## 快速开始（Rust 单一二进制 `agcn`，无需 Node.js）
 
-**前置条件**：Windows 10/11 x64；已安装 Antigravity `2.43.1`（其他版本会被零写入拒绝）；Node.js ≥20；安装/卸载前**完全退出 Antigravity**（运行中会被拒绝，退出码 `11`）。
+**前置条件**：Windows 10/11 x64；已安装 Antigravity `2.43.1`（其他版本会被零写入拒绝）；安装/卸载前**完全退出 Antigravity**（运行中会被拒绝，退出码 `11`）。可直接使用 GitHub Release 的 `agcn-v<版本>-windows-x64.exe`，或从源码构建（需 Rust ≥1.80 工具链，无第三方运行时依赖）。
 
 ```bash
-node patch/cli.mjs --help          # 查看命令与选项
-node patch/cli.mjs diagnose        # 只读诊断：环境、路径、基线、锚点与运行中进程
-node patch/cli.mjs install         # 安装（默认 minimal 模式；加 --mode full 启用主进程壳层汉化）
-node patch/cli.mjs status          # 查看安装状态与备份完整性
-node patch/cli.mjs uninstall       # 校验备份并逐字节还原
-npm run check                      # 词库校验 + 版本一致性 + 边界静态审计 + 全部自动化测试（25 套件 / 74 用例）
-npm run build:patch                # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
-npm run review:lexicon             # 词库人工终审对照表（支持 --kind/--module/--status/--sample/--seed/--format/--out）
-npm run check:boundaries           # M4 边界静态审计（词库覆盖与注入符号，仅静态检查）
+agcn --help                         # 查看命令与选项
+agcn diagnose                       # 只读诊断：环境、路径、基线、锚点与运行中进程
+agcn install                        # 安装（默认 minimal 模式；加 --mode full 启用主进程壳层汉化）
+agcn status                         # 查看安装状态与备份完整性
+agcn uninstall                      # 校验备份并逐字节还原
+agcn validate                       # 校验 locales/zh-CN/ 四份词库（结构、占位符、术语、白名单）
+agcn check-version                  # 版本一致性检查（VERSION / Cargo.toml / 文档 / 工作流）
+agcn audit-boundaries               # M4 边界静态审计（词库覆盖与注入符号，仅静态检查）
+agcn review-lexicon                 # 词库人工终审对照表（支持 --kind/--module/--status/--sample/--seed/--format/--out）
+agcn build-patch                    # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
+cargo test --offline                # 全量自动化测试（13 个集成测试文件 / 61 用例，含 validate/check-version/边界审计）
+cargo run --offline -- build-patch  # 等价于 agcn build-patch
 ```
 
-- 自定义安装/数据目录：`--install-dir <路径>`、`--data-dir <路径>`（默认数据目录 `%LOCALAPPDATA%\antigravity-cn\`）。
+- 自定义安装/数据目录：`--install-dir <路径>`、`--data-dir <路径>`（默认数据目录 `%LOCALAPPDATA%\antigravity-cn\`）；`--baseline <路径>` 可覆盖适配基线（默认编译期内嵌 `manifests/baseline-2.43.1.json`）。
 - 机器可读输出：普通命令加 `--json`；退出码 `0/1/2/10/11/12/13/14` 含义见 [`docs/install-deploy.md`](docs/install-deploy.md)。
 - 完整步骤、注意事项与卸载/重打流程见 [`docs/install-deploy.md`](docs/install-deploy.md) 与 [`docs/usage.md`](docs/usage.md)。
 
-## 当前状态（`1.0.6` 正式版）
+## 当前状态（`2.0.0` 正式版）
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
@@ -66,8 +69,8 @@ npm run check:boundaries           # M4 边界静态审计（词库覆盖与注�
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
-- 项目版本：`1.0.6` 正式版（历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
-- 门禁：`npm run check` 全绿（25 套件 / 74 用例，含版本一致性与边界静态审计）与 `npm run build:patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产。
+- 项目版本：`2.0.0`（Rust 重构版；历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
+- 门禁：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（13 个集成测试文件 / 61 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）与 `agcn build-patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产（源码 zip、构建报告与 Windows 二进制）。
 
 ## 安全与退出码
 
@@ -115,27 +118,25 @@ npm run check:boundaries           # M4 边界静态审计（词库覆盖与注�
 antigravity-cn/
 ├─ README.md                     # 项目说明（本文件）
 ├─ LICENSE                       # MIT 许可（不含官方词条与 Antigravity 程序文件）
-├─ VERSION / package.json        # 版本号（1.0.6）与 npm 脚本
+├─ VERSION / Cargo.toml / Cargo.lock  # 版本号（2.0.0）与 Rust 包清单（依赖锁定）
 ├─ vercel.json / landing/        # Vercel 静态落地页部署配置与页面资源
 ├─ PROMPT.md / CHANGELOG.md      # 接力执行指令与版本变更记录
-├─ patch/cli.mjs                 # 命令行入口（install/uninstall/status/diagnose）
-├─ patch/src/                    # 补丁核心与命令编排（asar、原子写入、备份、注入构建、编排、诊断等）
-├─ patch/runtime/                # 运行时注入与主进程壳层脚本、翻译核心
+├─ src/                          # Rust 源码：main/lib 入口、CLI 子命令、补丁核心（asar、原子写入、注入构建、安装/卸载/诊断、词库校验与审校、审计、zip、构建验证）
+├─ runtime/                      # 注入到应用内的运行时脚本（渲染层字典、主进程菜单/壳层、翻译核心，随二进制编译期内嵌）
 ├─ locales/zh-CN/                # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist）
 ├─ manifests/                    # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点）
-├─ scripts/                      # 词库校验、测试入口、版本一致性、边界审计、词库审校、补丁构建与源码打包脚本
-├─ tests/                        # 自动化测试（24 套件 / 71 用例）与合成 asar 夹具
+├─ tests/                        # Rust 集成测试（13 个文件 / 61 用例）、公共夹具与合成 asar 夹具
 ├─ docs/                         # 项目文档（索引见 docs/README.md）
-├─ dist/                         # 构建产物（源码分发 zip 与 build-report.json，已 gitignore）
+├─ dist/                         # 构建产物（源码分发 zip、build-report.json、发布 exe，已 gitignore）
 ├─ .github/                      # CI（workflows/ci.yml）、标签发布（workflows/release.yml）、社区健康文件与 Issue / PR 模板
 └─ .tmp/                         # 本地临时目录（已 gitignore，不入库）
 ```
 
 ## 参与与反馈
 
-- 反馈问题请使用仓库的 [Issue 模板](.github/ISSUE_TEMPLATE/bug_report.yml)，功能建议可使用 [功能建议模板](.github/ISSUE_TEMPLATE/feature_request.yml)，附上 Antigravity 版本、补丁模式、复现步骤与脱敏后的诊断输出（`node patch/cli.mjs diagnose --json`）。**请勿附带账号、Cookie、Token 等敏感数据。**
+- 反馈问题请使用仓库的 [Issue 模板](.github/ISSUE_TEMPLATE/bug_report.yml)，功能建议可使用 [功能建议模板](.github/ISSUE_TEMPLATE/feature_request.yml)，附上 Antigravity 版本、补丁模式、复现步骤与脱敏后的诊断输出（`agcn diagnose --json`）。**请勿附带账号、Cookie、Token 等敏感数据。**
 - 更多排查与帮助入口见 [`.github/SUPPORT.md`](.github/SUPPORT.md)；安全漏洞请勿公开提交，按 [`.github/SECURITY.md`](.github/SECURITY.md) 报告。
-- 提交代码前请阅读 [`docs/development.md`](docs/development.md)、[`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) 与 [`docs/testing.md`](docs/testing.md)，遵守 [`.github/CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md)，并确认 `npm run check` 通过；PR 模板见 [`.github/pull_request_template.md`](.github/pull_request_template.md)，治理说明见 [`.github/GOVERNANCE.md`](.github/GOVERNANCE.md)。
+- 提交代码前请阅读 [`docs/development.md`](docs/development.md)、[`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) 与 [`docs/testing.md`](docs/testing.md)，遵守 [`.github/CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md)，并确认 `cargo test --offline` 通过；PR 模板见 [`.github/pull_request_template.md`](.github/pull_request_template.md)，治理说明见 [`.github/GOVERNANCE.md`](.github/GOVERNANCE.md)。
 - 所有会改写文件的验证请在 `.tmp/` 沙箱副本与隔离数据目录中进行，**不得触碰真实安装目录与用户数据**；临时文件统一放在 `.tmp/` 并在结束前清理。
 
 ## 许可与免责声明
