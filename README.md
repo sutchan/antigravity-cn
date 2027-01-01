@@ -1,10 +1,10 @@
 # Antigravity 简体中文汉化（antigravity-cn）
 
-[![Version](https://img.shields.io/badge/version-2.0.1-brightgreen.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-2.0.2-brightgreen.svg)](VERSION)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue.svg)](docs/install-deploy.md)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.43.1-blueviolet.svg)](manifests/baseline-2.43.1.json)
-[![Tests](https://img.shields.io/badge/tests-13%20files%20%2F%2061%20cases-brightgreen.svg)](docs/testing.md)
+[![Tests](https://img.shields.io/badge/tests-13%20files%20%2F%2062%20cases-brightgreen.svg)](docs/testing.md)
 [![Rust](https://img.shields.io/badge/Rust-%E2%89%A51.80-orange.svg)](Cargo.toml)
 
 面向 Windows 版 **Google Antigravity Hub**（Electron 桌面应用）的简体中文汉化项目：通过**可逆的本地补丁工具**与**增量补充词库**，启用应用内置的官方 `zh-CN` 语言包，并补齐 Electron 主进程壳与渲染层硬编码英文的汉化缺口。
@@ -57,7 +57,7 @@ cargo run --offline -- build-patch  # 等价于 agcn build-patch
 - 机器可读输出：普通命令加 `--json`；退出码 `0/1/2/10/11/12/13/14` 含义见 [`docs/install-deploy.md`](docs/install-deploy.md)。
 - 完整步骤、注意事项与卸载/重打流程见 [`docs/install-deploy.md`](docs/install-deploy.md) 与 [`docs/usage.md`](docs/usage.md)。
 
-## 当前状态（`2.0.1` 正式版）
+## 当前状态（`2.0.2` 正式版）
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ cargo run --offline -- build-patch  # 等价于 agcn build-patch
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
-- 项目版本：`2.0.1`（Rust 重构版；历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
+- 项目版本：`2.0.2`（Rust 重构版；历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
 - 门禁：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（13 个集成测试文件 / 62 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）与 `agcn build-patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产（源码 zip、构建报告与 Windows 二进制）。
 
 ## 安全与退出码
@@ -118,7 +118,7 @@ cargo run --offline -- build-patch  # 等价于 agcn build-patch
 antigravity-cn/
 ├─ README.md                     # 项目说明（本文件）
 ├─ LICENSE                       # MIT 许可（不含官方词条与 Antigravity 程序文件）
-├─ VERSION / Cargo.toml / Cargo.lock  # 版本号（2.0.1）与 Rust 包清单（依赖锁定）
+├─ VERSION / Cargo.toml / Cargo.lock  # 版本号（2.0.2）与 Rust 包清单（依赖锁定）
 ├─ vercel.json / landing/        # Vercel 静态落地页部署配置与页面资源
 ├─ PROMPT.md / CHANGELOG.md      # 接力执行指令与版本变更记录
 ├─ src/                          # Rust 源码：main/lib 入口、CLI 子命令、补丁核心（asar、原子写入、注入构建、安装/卸载/诊断、词库校验与审校、审计、zip、构建验证）

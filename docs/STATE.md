@@ -3,17 +3,18 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/STATE.md` |
-| 版本 | v5.2 |
+| 版本 | v5.3 |
 | 日期 | 2026-12-29 |
 | 状态 | 现行（每轮结束更新；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/TASKS.md`、`docs/requirements.md`、`docs/testing.md` |
 
 ## 1. 当前阶段与上轮停点
 
-- 阶段：项目版本 **`2.0.1`**（Rust 重构版 + 审查修复与模块拆分；`VERSION`、`Cargo.toml`、`Cargo.lock` 已同步）。M0～M4 核心完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 待用户抽查确认）；版本历史与各版本修复见 `CHANGELOG.md`，测试证据见 `docs/testing.md`。
-- 本轮（2026-12-29，2.0.0 → 2.0.1）：全面审查并修复——`diagnose` 在未安装原版 `app.asar` 上误报 `anchorsOk=false`（改为 `webFrame` 锚点判定，已安装时再要求补丁标记，并补回归测试）；安装回滚默认删除函数不再吞错；`zip` deflate 失败退回 stored 并同步方法号；按单文件 ≤200 行规范拆出 20 余个子模块（`cli_*`、`locale_validate_*`、`audit_*`、`build_patch_*`、`inject_*`、`install_*`、`review_lexicon_*`、`manifest_validate`、`js_sanity_scan`），公开 API 路径保持不变；版本与文档/落地页/CHANGELOG 同步。
-- 停点：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline --locked` 全绿（13 个集成测试文件 / 62 用例）；`agcn check-version`（v2.0.1）、`agcn validate`、`agcn audit-boundaries`、`agcn build-patch` 通过；release 二进制 `dist/agcn-v2.0.1-windows-x64.exe` 与源码包 `dist/antigravity-cn-v2.0.1-source.zip` 已生成，并在真实 `app.asar` 隔离副本上复验 `minimal`/`full` 安装、幂等、模式切换拒绝、卸载逐字节还原。2.0.1 改动尚未提交/推送。
-- 本轮补测（2026-12-29，QA 复核并回填 `docs/testing.md` §2.8）：用 Rust 版 `agcn` 在真实应用沙箱完成两项此前标「部分」的边界——**T-MENU-04 已验证**（`v4-menu-fault.asar`：`dist/agy-i18n-main-menu.js` 7,261 B 同尺寸替换为 `patchMenu`/`patchTray`/`applyApplicationMenu` 均抛错的故障模块，三钩子命中计数各 1；官方英文菜单与 role/accelerator 完整保留、`dialog.*` 包装仍 true、异常 0、无白屏，`stableAtMs=9,370 ms`）与 **T-SAFE-04 已验证**（CDP `Fetch` 拦截 `i18n/zh-CN.json?v=ab5ba791` → `net::ERR_FAILED` 后应用自动请求 `en.json` → HTTP 200，页面 `lang=en`、中文 0 字、无白屏，主进程菜单仍为中文，`stableAtMs=9,214 ms`）。两场景请求主机仅本机回环与 `fonts.googleapis.com`/`fonts.gstatic.com`，Cookie 0、`localStorage` 仅官方 `agy_session_csrf_token`。QA 独立复跑的门禁与真实安装目录三文件哈希、`.gemini` mtime 均一致；清理后残留进程 0、`.tmp` 已删。剩余人工边界（已登录 profile 设置页/横幅、真实系统对话框、托盘点击/通知、SSH/远程/设备授权/计算机使用问答、WSL 菜单项、聊天区 DOM、T-SAFE-05 全量哈希）保留在 `docs/TASKS.md` T-M4-01，不宣称全部手工验收通过。
+- 阶段：项目版本 **`2.0.2`**（Rust 重构版 + 审查修复与模块拆分 + 沙箱复验证据回填的发布版；`VERSION`、`Cargo.toml`、`Cargo.lock` 已同步）。M0～M4 核心完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 待用户抽查确认）；版本历史与各版本修复见 `CHANGELOG.md`，测试证据见 `docs/testing.md`。
+- 本轮（2026-12-29，2.0.1 → 2.0.2）：发布轮——把 `docs/testing.md` §2.8 的 T-MENU-04 / T-SAFE-04 真实应用沙箱复验证据随版本号一并发布；同步 `VERSION`、`Cargo.toml`、`Cargo.lock`、README 徽章与当前状态标题、`CHANGELOG.md`（`[Unreleased]` 归档为 `[2.0.2]`）、`docs/*.md`、`.github/` 模板与落地页到 `2.0.2`；`cargo build --release --locked --offline` 重建二进制并产出 `dist/agcn-v2.0.2-windows-x64.exe`、`dist/antigravity-cn-v2.0.2-source.zip` 与 `dist/build-report.json`（旧 `2.0.1` 产物已移除）；本轮**无产品源码变更**，实测见 §4.2。
+- 2.0.1 轮（2026-12-29，2.0.0 → 2.0.1）：全面审查并修复——`diagnose` 在未安装原版 `app.asar` 上误报 `anchorsOk=false`（改为 `webFrame` 锚点判定，已安装时再要求补丁标记，并补回归测试）；安装回滚默认删除函数不再吞错；`zip` deflate 失败退回 stored 并同步方法号；按单文件 ≤200 行规范拆出 20 余个子模块（`cli_*`、`locale_validate_*`、`audit_*`、`build_patch_*`、`inject_*`、`install_*`、`review_lexicon_*`、`manifest_validate`、`js_sanity_scan`），公开 API 路径保持不变；版本与文档/落地页/CHANGELOG 同步。
+- 停点：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline --locked` 全绿（13 个集成测试文件 / 62 用例）；`agcn check-version`（v2.0.2）、`agcn validate`、`agcn audit-boundaries`、`agcn build-patch` 通过；release 二进制 `dist/agcn-v2.0.2-windows-x64.exe`、源码包 `dist/antigravity-cn-v2.0.2-source.zip` 与 `dist/build-report.json` 已重建（真实 `app.asar` 隔离副本上的 `minimal`/`full` 安装、幂等、模式切换拒绝、卸载逐字节还原为 2.0.1 轮次实测，本轮未改产品源码、未重跑沙箱）。2.0.2 改动已提交 `main` 并打 `v2.0.2` 标签，推送经本机代理执行（§4.2）。
+- 2.0.1 轮补测（2026-12-29，QA 复核并回填 `docs/testing.md` §2.8）：用 Rust 版 `agcn` 在真实应用沙箱完成两项此前标「部分」的边界——**T-MENU-04 已验证**（`v4-menu-fault.asar`：`dist/agy-i18n-main-menu.js` 7,261 B 同尺寸替换为 `patchMenu`/`patchTray`/`applyApplicationMenu` 均抛错的故障模块，三钩子命中计数各 1；官方英文菜单与 role/accelerator 完整保留、`dialog.*` 包装仍 true、异常 0、无白屏，`stableAtMs=9,370 ms`）与 **T-SAFE-04 已验证**（CDP `Fetch` 拦截 `i18n/zh-CN.json?v=ab5ba791` → `net::ERR_FAILED` 后应用自动请求 `en.json` → HTTP 200，页面 `lang=en`、中文 0 字、无白屏，主进程菜单仍为中文，`stableAtMs=9,214 ms`）。两场景请求主机仅本机回环与 `fonts.googleapis.com`/`fonts.gstatic.com`，Cookie 0、`localStorage` 仅官方 `agy_session_csrf_token`。QA 独立复跑的门禁与真实安装目录三文件哈希、`.gemini` mtime 均一致；清理后残留进程 0、`.tmp` 已删。剩余人工边界（已登录 profile 设置页/横幅、真实系统对话框、托盘点击/通知、SSH/远程/设备授权/计算机使用问答、WSL 菜单项、聊天区 DOM、T-SAFE-05 全量哈希）保留在 `docs/TASKS.md` T-M4-01，不宣称全部手工验收通过。
 - 环境限制：本机安全策略拦截应用启动 `wsl.exe`（`main.log` `spawn EPERM` / `PROGRAM BLOCKED BY SECURITY POLICY`），WSL 菜单项（T-MENU-03）仍不可验。
 
 ## 2. 下一步
@@ -36,7 +37,7 @@
 - **词库状态**：`locales/zh-CN/` 四份文件通过 `agcn validate`，词条均为 `ai-reviewed`；197 renderer / 270 main / 30 术语 / 293 候选。
 - **临时文件**：会话级临时脚本/沙箱数据统一放 `.tmp/` 并清理（空间不足时用系统临时目录独立目录并删除），仓库根不得散落临时文件。
 
-## 4. 验收命令实测记录（2026-12-29，2.0.1）
+## 4. 验收命令实测记录（2026-12-29，2.0.1 轮）
 
 ```text
 $ cargo test --offline --locked
@@ -68,7 +69,7 @@ $ dist\agcn-v2.0.1-windows-x64.exe（真实 app.asar 8f9bc53c…7703d2 隔离副
 full 安装 → diagnose 锚点=正常 → 卸载逐字节还原通过。
 ```
 
-2.0.1 尚未提交/推送（2.0.0 及更早版本的交付记录见 `CHANGELOG.md`；远端 CI/Release 核验见 `CHANGELOG.md` [1.0.4]）。
+2.0.2 改动已提交 `main` 并打 `v2.0.2` 标签（推送经本机代理 `192.168.10.100:20172` 执行；2.0.0/2.0.1 及更早版本的交付记录见 `CHANGELOG.md`；远端 CI/Release 核验见 `CHANGELOG.md` [1.0.4]）。
 
 ### 4.1 本轮补测验收（2026-12-29，QA 独立复跑）
 
@@ -119,3 +120,50 @@ cargo 1.99.0 / rustc 1.99.0；MSVC 实测 14.44.35207；E 盘可用 208.6 GB、C
 ```
 
 真实应用沙箱两场景（T-MENU-04 / T-SAFE-04）的构造、注入命中、菜单树、拦截回退、网络/存储与清理记录见 `docs/testing.md` §2.8。
+
+### 4.2 2.0.2 发布轮验收（2026-12-29，本机实测）
+
+```text
+$ git status --porcelain=v1（起点）
+（空，工作区干净；HEAD = 1c8c90c docs: 回填 T-MENU-04 与 T-SAFE-04 沙箱复验证据）
+
+$ cargo fmt --all -- --check
+FMT_EXIT=0
+
+$ cargo clippy --offline --all-targets -- -D warnings
+CLIPPY_EXIT=0（Finished dev profile，无告警）
+
+$ cargo test --offline --locked
+cli_hardening 6 / cli_lifecycle 7 / cli_rollback 3 / cli_rollback_resilience 1 / core_hardening 5 /
+full_build 7 / landing 3 / lexicon_tools 5 / locale_validation 6 / main_literals 3 /
+runtime_contract 7 / runtime_static 5 / tool_commands 4（13 个集成测试文件 / 62 用例全部通过，TEST_EXIT=0）
+
+$ cargo build --release --locked --offline
+（PATH 加入 MSVC 14.44.35207 bin、LIB 指向 lib\x64 与应急导入库）Finished `release` profile [optimized] target(s) in 39.14s
+
+$ dist\agcn-v2.0.2-windows-x64.exe --version / check-version / validate / audit-boundaries
+2.0.2；版本一致性检查通过：v2.0.2；词库校验通过（renderer-extra 197（含扫描外补充 2）/ main 270 /
+glossary 30 术语 8 约定 / whitelist officialCovered 44、keepEnglish 14、excluded 40、候选总数 293）；
+M4 边界静态审计（static-only）通过，8 类系统 UI 覆盖，注入符号 13/13 存在（DIST_EXIT=0）
+
+$ dist\agcn-v2.0.2-windows-x64.exe build-patch
+补丁构建验证通过：v2.0.2（基线 antigravity-2.43.1-win32-x64）
+  minimal: 1101 B → 92627 B｜检查 6 个 JS｜patchedSha256=16752c47110eb448d2552384fa1ef5d29c02b6b3f9bb3d6f0188b496783b90a4
+  full: 1101 B → 127632 B｜检查 9 个 JS｜patchedSha256=254f8cb6f493fa2950855794a73dc21836a968a2f2692f580094a81e0e5e72ff
+  生命周期：minimal/full install → status → diagnose → already-patched → uninstall（逐字节还原）通过
+  产物：dist/antigravity-cn-v2.0.2-source.zip（116 文件，314779 B）
+
+$ cargo run --offline --locked -- build-patch
+同上（BUILDPATCH_EXIT=0）；dist/build-report.json 已更新（toolVersion 2.0.2）
+
+$ 产物与哈希（dist/ 已 gitignore，不随提交分发；旧 2.0.1 产物已移除；哈希为测量当次产出，重跑 build-patch 后源码包随工作树更新、哈希随之变化）
+dist/agcn-v2.0.2-windows-x64.exe     2,237,440 B  SHA-256 0f8295207638bbbaa344ebf130d4b5d2c848bdc12f4180b12d075a81bb16699f
+dist/antigravity-cn-v2.0.2-source.zip   314,779 B  SHA-256 7c98a678eeadf792d0e73740d9a656b2db7fe1ee7a0bc7e52efaca708bf1a9c5
+dist/build-report.json                    2,196 B  SHA-256 027763304ea2fbbd8bafac96b9723c8d13516adc71a3f4bd7a9e5e2f0faa06e0
+
+$ 本机环境
+cargo 1.99.0（5f94df478 2026-08-27）/ rustc 1.99.0（b940084d7 2026-09-28）；MSVC 14.44.35207
+```
+
+本轮仅版本号与文档同步 + 产物重建，未改产品源码、未重跑真实应用沙箱；2.0.1 轮次的 T-MENU-04 / T-SAFE-04 真实应用沙箱证据（`docs/testing.md` §2.8）仍为当前有效记录，其余手工边界仍列在 `docs/TASKS.md` T-M4-01。
+

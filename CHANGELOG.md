@@ -2,19 +2,26 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前版本为 `2.0.1`（审查修复与模块拆分版；`2.0.0` 为 Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前版本为 `2.0.2`（审查修复与模块拆分 + 沙箱复验证据回填的发布版；`2.0.0` 为 Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
 
+（暂无未发布变更）
+
+## [2.0.2] - 2026-12-29
+
 ### Added
 
-- 真实应用沙箱验证证据回填（2026-12-29，仅文档，未改产品代码/未提升版本号）：`docs/testing.md` 新增 §2.8「T-MENU-04 与 T-SAFE-04 真实应用沙箱复验（2026-12-29，2.0.1）」，记录 Rust 版 `agcn`（`install --mode full`）在真实 Antigravity 2.43.1 沙箱中的故障变体构造、注入命中、主进程菜单树、渲染层词库拦截回退、网络/存储/Cookie 核对、清理与真实安装目录哈希复核；`docs/TASKS.md` T-M4-01 移除已闭环的两项；`docs/STATE.md` 追加本轮门禁实测输出。
+- 真实应用沙箱验证证据回填（2026-12-29，仅文档，未改产品代码）：`docs/testing.md` 新增 §2.8「T-MENU-04 与 T-SAFE-04 真实应用沙箱复验（2026-12-29，2.0.1）」，记录 Rust 版 `agcn`（`install --mode full`）在真实 Antigravity 2.43.1 沙箱中的故障变体构造、注入命中、主进程菜单树、渲染层词库拦截回退、网络/存储/Cookie 核对、清理与真实安装目录哈希复核；`docs/TASKS.md` T-M4-01 移除已闭环的两项；`docs/STATE.md` 追加本轮门禁实测输出。
 
 ### Changed
 
 - 验证状态更新：T-MENU-04（主进程菜单重建异常时保留官方菜单）与 T-SAFE-04（词库请求失败回退官方 `en`）由「部分」改为「已验证（`docs/testing.md` §2.8）」——`v4-menu-fault.asar` 三个菜单钩子均抛错后官方英文菜单与 role/accelerator 完整保留、异常 0、无白屏（`stableAtMs=9,370 ms`）；CDP `Fetch` 拦截真实 `zh-CN.json` 后应用自动请求官方 `en.json`，页面英文无白屏且主进程菜单仍为中文（`stableAtMs=9,214 ms`）。
 - `docs/STATE.md` §3 已知坑校准：本机 MSVC 实测版本为 `14.44.35207`（原记 `14.52.37025` 在本机不存在），链接器 `PATH`/`LIB` 路径按实测更新。
 - 本轮实测未发现产品源码缺陷；`docs/testing.md` §2.7 与 §6 中受影响的「部分」口径同步修正，其余真实手工边界（设置页/横幅/系统对话框/托盘/SSH/远程/设备授权/计算机使用/WSL 菜单/聊天区 DOM/T-SAFE-05 全量哈希）保持未验证记录。
+- 版本升级至 `2.0.2` 并同步单一来源与全部当前版本口径：`VERSION`、`Cargo.toml`、`Cargo.lock`、README 徽章与当前状态标题、`CHANGELOG.md` 小节（`[Unreleased]` 归档为 `[2.0.2]`）、`docs/STATE.md`、`docs/TASKS.md`、`docs/testing.md`、`docs/install-deploy.md`、`docs/usage.md`、`docs/architecture.md`、`docs/requirements.md`、`docs/faq.md`、`docs/development.md`、`.github/` 的 Issue/PR 模板与落地页（`landing/index.html` 升至 `v2.0.2`、`agcn-v2.0.2-windows-x64.exe`；`landing/app.js` 与 `landing/styles.css` 头部版本同步，统计口径 13 / 62 不变）；本版**不含产品源码变更**，仅发布版本号与文档证据。
+- 发布产物重建：`cargo build --release --locked --offline` 重新编译 `agcn.exe`，产出 `dist/agcn-v2.0.2-windows-x64.exe`、`dist/antigravity-cn-v2.0.2-source.zip` 与 `dist/build-report.json`，旧的 `2.0.1` 产物移除；`dist/` 已 gitignore，不随提交分发。
+- 发布前门禁复跑：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline --locked`（13 个集成测试文件 / 62 用例）与 `cargo run --offline --locked -- build-patch` 全绿；`agcn check-version` 通过（v2.0.2）。实测输出见 `docs/STATE.md` §4.2。
 
 ## [2.0.1] - 2026-12-29
 

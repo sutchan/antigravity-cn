@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/faq.md` |
-| 版本 | v1.5 |
-| 日期 | 2026-12-26 |
-| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 2.0.1） |
+| 版本 | v1.6 |
+| 日期 | 2026-12-29 |
+| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 2.0.2） |
 | 关联文档 | `docs/usage.md`、`docs/install-deploy.md`、`docs/requirements.md`、`docs/m1-feasibility.md` |
 
 ## 一、项目定位与现状
@@ -16,7 +16,7 @@
 
 ### Q2：现在可以下载安装吗？
 
-**当前版本 `2.0.1`（Rust 重构版），可从 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 下载 Windows 二进制 `agcn-v2.0.1-windows-x64.exe`（或源码包 / 仓库源码构建）**：工具为单一 Rust 二进制 `agcn`，词库、适配基线与注入脚本全部编译期内嵌，运行时不依赖 Node.js；`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 与 `full` 均已通过真实应用隔离沙箱回归（`docs/testing.md` §2.1～§2.3）。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
+**当前版本 `2.0.2`（Rust 重构版），可从 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 下载 Windows 二进制 `agcn-v2.0.2-windows-x64.exe`（或源码包 / 仓库源码构建）**：工具为单一 Rust 二进制 `agcn`，词库、适配基线与注入脚本全部编译期内嵌，运行时不依赖 Node.js；`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 与 `full` 均已通过真实应用隔离沙箱回归（`docs/testing.md` §2.1～§2.3）。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
 
 ### Q3：支持哪些系统和 Antigravity 版本？
 
