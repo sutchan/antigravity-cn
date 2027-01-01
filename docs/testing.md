@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v2.6 |
+| 版本 | v2.7 |
 | 日期 | 2027-01-01 |
-| 状态 | 现行（Rust 自动化测试：14 个集成测试文件 / 66 用例；当前版本 2.0.5；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比，§2.10 完成官方词条真实语料核对与进程检测超时复验；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
+| 状态 | 现行（Rust 自动化测试：14 个集成测试文件 / 66 用例；当前版本 2.0.5；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比，§2.10 完成官方词条真实语料核对与进程检测超时复验，§2.11 给出官方新版本跟随的轻量检查脚本；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -174,6 +174,25 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 - 结论：本机 `tasklist` 全量枚举卡死不再是安装链路的阻塞点，超时分支亦保留为兜底（宁可拒绝写入）；§2.9 的 T-SAFE-05 结论不受影响，本轮未重复全量哈希对比。
 
 **清理与真实目录核对**：`RESIDUAL_PROCS=0`；`.tmp/acc/`（沙箱、profile、官方语料、临时脚本）整目录删除；真实安装目录 `app.asar` 仍为 8,688,903 B / `8f9bc53c…7703d2`，真实 `%USERPROFILE%\.gemini` mtime 仍为 `2026-08-12T15:38:59.0727954Z`（未变）。
+
+### 2.11 官方新版本跟随检查（2027-01-01，轻量通道）
+
+沙箱起应用看自动更新回报是终局证据，但每次要复制 653 MB 安装目录。为让 T-M5-01 的日常巡检可低成本执行，新增只读脚本 `scripts/check-official-version.mjs`：读 `manifests/baseline-*.json` 的 `appVersion` 作为适配基线，抓官方下载页由站点渲染的 `data-hub-latest-version` 徽章作为官方最新版，两者比对后按状态退出（`0` 一致 / `1` 有新版 / `2` 查询失败），不写任何文件、不联网上传。
+
+本机实测（2027-01-01）：
+
+```
+$ node scripts/check-official-version.mjs
+官方最新版 v2.43.1 与适配基线 antigravity-2.43.1-win32-x64 一致（v2.43.1），无需跟随。（exit 0）
+
+$ node scripts/check-official-version.mjs --json
+{ "baselineId": "antigravity-2.43.1-win32-x64", "baselineVersion": "2.43.1",
+  "latestVersion": "2.43.1", "status": "up-to-date",
+  "source": "https://antigravity.google/download", "error": null }（exit 0）
+```
+
+`--url` 可换语言页（`?hl=zh-cn` 实测同一结果）。新版本出现时脚本按 `exit 1` 打印三步跟随流程（取沙箱语料 → `check-official` 核对漂移 → 新增 `baseline-<ver>.json` 并重跑门禁）。该脚本**不接入 CI**：GitHub Actions 侧访问官方站点会引入网络抖动与外部依赖，巡检仍由维护者本地执行。
+同时确认：真实 asar 内不含 `i18n` 资源（1,204 个条目中无 `i18n`/`zh-CN` 相关文件），官方语料只能在应用运行时从本地 host bridge 取得，故 §2.10 的取语料流程仍是新版本跟随的必要步骤。
 
 ## 3. 测试分层
 

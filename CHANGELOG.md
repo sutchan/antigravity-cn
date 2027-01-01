@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增只读巡检脚本 `scripts/check-official-version.mjs`：读取 `manifests/baseline-*.json` 的 `appVersion` 作为适配基线，抓取官方下载页渲染的 `data-hub-latest-version` 作为官方最新版，按 `0`（一致）/`1`（有新版本）/`2`（查询失败）退出，不写任何文件；有新版时打印三步跟随流程。实测官方最新仍为 v2.43.1，与基线一致，证据见 `docs/testing.md` §2.11。该脚本不接入 CI（避免外部站点抖动影响门禁）。
+
 ### 文档与审校
 
 - 新增 `reports/lexicon-review/sample-40-verdicts.md`：T-M2-01 `sample=40 seed=20270101` 抽样复核结论（`main.json` 40/40、`renderer-extra.json` 40/40 通过，占位符集合与术语/标点约定无违背；另列 4 条润色候选，均未改译文），并给出按抽样范围改标 `reviewed` 的执行清单与连带影响；词库 `zh`/`status` 本轮未改动（仍 270 / 197 条 `ai-reviewed`）。
