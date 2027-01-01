@@ -64,7 +64,7 @@ cargo run --offline -- build-patch  # 等价于 agcn build-patch
 | --- | --- | --- |
 | M0 需求基线 | 应用分析、需求定稿 | 已完成 |
 | M1 可行性验证（PoC） | 官方 zh-CN 启用路径、主进程中文菜单、更新重打流程、注入层词库增强 | 已完成（[`docs/m1-feasibility.md`](docs/m1-feasibility.md)） |
-| M2 词库建设 | 官方词条核对、缺口清单、主进程/模板词条提取、补充词库与术语定稿 | 已完成（[`docs/m2-dictionary.md`](docs/m2-dictionary.md)，词条 `ai-reviewed` 待人工终审） |
+| M2 词库建设 | 官方词条核对、缺口清单、主进程/模板词条提取、补充词库与术语定稿 | 已完成（[`docs/m2-dictionary.md`](docs/m2-dictionary.md)，词条 `reviewed`，复核记录见 `reports/lexicon-review/`） |
 | M3 补丁器实现 | 检测/备份/安装/还原/状态/重打/诊断与 CLI；`minimal` 与 `full` 两种模式 | 已完成 |
 | M4 回归与发布 | 核心回归、使用说明与免责声明定稿 | 已完成核心回归并发布（1.0.5 补齐故障注入、网络抓包与真实页面运行时 DOM 抽样，详见 [`docs/testing.md`](docs/testing.md) §2.7；未验证的手工边界见 §6） |
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |

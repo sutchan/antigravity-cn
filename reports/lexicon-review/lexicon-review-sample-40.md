@@ -5,7 +5,7 @@
 
 ## 审校进度清单
 
-- main.json：ai-reviewed 230 / reviewed 40
+- main.json：reviewed 270
   - 模块 computer：2 条
   - 模块 deviceChooser：9 条
   - 模块 disconnected：14 条
@@ -24,7 +24,7 @@
   - 模块 windowControls：3 条
   - 模块 wizard：7 条
   - 模块 wsl：5 条
-- renderer-extra.json：ai-reviewed 157 / reviewed 40
+- renderer-extra.json：reviewed 197
 - glossary.json：official 30
 
 ## 主进程词库（main.json）抽样 40 / 270 条

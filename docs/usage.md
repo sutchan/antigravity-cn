@@ -106,7 +106,7 @@ Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆�
 
 ### 4.2 补充词条流程
 
-当前词库位于 `locales/zh-CN/`：`renderer-extra.json`（197 条）、`main.json`（270 条）、`glossary.json`（30 术语与 8 条约定）、`whitelist.json`（293 候选分类）。改动后必须运行 `agcn validate` 通过静态校验；词条当前为 `ai-reviewed`，待人工终审（T-M2-01）。
+当前词库位于 `locales/zh-CN/`：`renderer-extra.json`（197 条）、`main.json`（270 条）、`glossary.json`（30 术语与 8 条约定）、`whitelist.json`（293 候选分类）。改动后必须运行 `agcn validate` 通过静态校验；词条当前为 `reviewed`（2027-01-01 全量复核后改标，记录见 `reports/lexicon-review/`）。
 
 1. **提取**：从基线版本 `app.asar` 的主进程 UI 文件与内嵌 HTML 模板提取候选文案；从渲染层主包提取硬编码 JSX 候选。
 2. **分类甄别**：区分最终用户可见文案与非目标内容（日志、调试、URL、代码片段、内部标识、第三方库内置、品牌/专有名词）；建立白名单（如 `Skill`、`Sidecar`）。

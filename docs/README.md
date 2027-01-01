@@ -21,7 +21,7 @@
 | 需求说明 | [`requirements.md`](requirements.md) | 产品/开发/测试 | 需求基线：已确认决策、范围、FR-01～FR-12、NFR、技术方案、验收标准、里程碑、风险与待确认事项 | 定稿 |
 | 应用分析报告 | [`application-analysis.md`](application-analysis.md) | 开发/维护者 | Antigravity 2.43.1 安装与启动链路、官方 i18n 机制、未汉化缺口、关键存储键 | 证据基线（对应 2.43.1） |
 | M1 可行性验证报告 | [`m1-feasibility.md`](m1-feasibility.md) | 开发/测试 | 四项 PoC 实测结论、数据与限制、最终技术选型、遗留事项 | 已完成（PoC 证据） |
-| M2 词库治理报告 | [`m2-dictionary.md`](m2-dictionary.md) | 开发/词库维护者 | 官方词条核验、渲染层/主进程缺口清单、四份词库结构与字段约定、校验规则与已知限制 | 已完成（词条 `ai-reviewed` 待人工终审） |
+| M2 词库治理报告 | [`m2-dictionary.md`](m2-dictionary.md) | 开发/词库维护者 | 官方词条核验、渲染层/主进程缺口清单、四份词库结构与字段约定、校验规则与已知限制 | 已完成（词条 `reviewed`，复核记录见 `reports/lexicon-review/`） |
 | 架构设计说明 | [`architecture.md`](architecture.md) | 开发/测试/维护者 | 分层架构、补丁面与注入点、运行时链路、词库结构、生命周期状态机、降级与安全设计 | 现行（`minimal` 与 `full` 模式均已实现） |
 | 安装与部署指南 | [`install-deploy.md`](install-deploy.md) | 用户/开发/发布者 | CLI 命令与选项、安装/还原/重打流程、备份路径、沙箱要求、发布策略（MIT / GitHub / 2.43.1） | 现行 |
 | 使用说明 | [`usage.md`](usage.md) | 最终用户/词库维护者 | 日常使用、语言切换、自动更新后处理、还原、词库维护、诊断、许可与免责声明 | 现行 |

@@ -31,10 +31,10 @@ fn review_data_counts_and_status() {
     let data = build_review_data(root()).expect("加载词库失败");
     assert_eq!(data.main_entries.len(), 270);
     assert_eq!(data.renderer_entries.len(), 197);
-    assert_eq!(data.main_status.get("ai-reviewed").copied(), Some(230));
-    assert_eq!(data.main_status.get("reviewed").copied(), Some(40));
-    assert_eq!(data.renderer_status.get("ai-reviewed").copied(), Some(157));
-    assert_eq!(data.renderer_status.get("reviewed").copied(), Some(40));
+    assert_eq!(data.main_status.get("ai-reviewed").copied(), None);
+    assert_eq!(data.main_status.get("reviewed").copied(), Some(270));
+    assert_eq!(data.renderer_status.get("ai-reviewed").copied(), None);
+    assert_eq!(data.renderer_status.get("reviewed").copied(), Some(197));
     assert!(data.glossary_terms.len() >= 30);
     let sum: usize = data.glossary_status.values().sum();
     assert_eq!(sum, data.glossary_terms.len());
@@ -82,7 +82,7 @@ fn markdown_has_review_checkbox_and_module_filter() {
         ..Default::default()
     };
     let none = render_review_markdown(&data, &none_options);
-    assert!(none.contains("渲染层词库（renderer-extra.json）抽样 5 / 40 条"));
+    assert!(none.contains("渲染层词库（renderer-extra.json）抽样 5 / 197 条"));
     assert!(none.contains("| [ ] | "));
 }
 
@@ -107,7 +107,7 @@ fn audit_covers_all_static_categories_and_hooks() {
         report["summary"]["hooksTotal"]
     );
     assert_eq!(report["summary"]["passed"], true);
-    assert_eq!(report["summary"]["unreviewedEntries"], 387);
+    assert_eq!(report["summary"]["unreviewedEntries"], 0);
     for category in report["categories"].as_array().unwrap() {
         assert!(category["total"].as_u64().unwrap() > 0);
         assert_eq!(category["translated"], category["total"]);

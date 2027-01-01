@@ -1,6 +1,6 @@
 # 词库人工终审对照表（T-M2-01）
 
-> 状态口径：以 `reports/lexicon-review/` 最新生成的对照表为准（2027-01-01 起抽样 80 条已改标 `reviewed`，其余仍 `ai-reviewed`）；本文件是早期快照。
+> 状态口径：以 `reports/lexicon-review/` 最新生成的对照表为准（2027-01-01 词条已全部改标 `reviewed`）；本文件是早期快照，行内状态可能过期。
 
 > 范围：kind=all，sample=15（0 表示全部），seed=20261226。审校流程见 `docs/glossary.md` 与 `docs/requirements.md` §10 第 4 条；
 > 逐条确认后把对应条目 `status` 从 `ai-reviewed` 改为 `reviewed`，再运行 `agcn validate` 复核。

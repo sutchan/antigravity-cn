@@ -20,7 +20,7 @@
 | 校验脚本 | 校验 schema、键唯一、占用/重复、占位符集合、非法控制字符、疑似未翻译、白名单交叉与候选覆盖自洽；M2 时期用 `node scripts/validate-locales.mjs` 通过（v2.0.0 起迁移为 `agcn validate`，实现见 `src/locale_validate.rs`） | `src/locale_validate.rs` |
 
 > （2027-01-01 更新：抽样 80 条已改标 `reviewed`，其余仍 `ai-reviewed`，以 `reports/lexicon-review/` 为准。）
-> 所有增量条目审校状态均为 `ai-reviewed`（AI 按术语表初译并自检，**待人工终审**）。人工确认后可将对应条目 `status` 改为 `reviewed`，校验脚本同时接受两种状态。
+> 本报告生成时增量条目审校状态均为 `ai-reviewed`（AI 按术语表初译并自检）。2027-01-01 已完成 40 条抽样复核与 467 条全量复核，词条状态已全部改为 `reviewed`（复核记录见 `reports/lexicon-review/`，人工逐条抽查尚未执行）；校验脚本仍同时接受两种状态。
 
 ## 1. 基线数据与来源
 
@@ -62,7 +62,7 @@ scripts/
 ### 2.1 通用字段
 
 - **词库条目**（`renderer-extra.json` / `main.json`）均含：`key`、`en`、`zh`、`module`、`location`、`note`（可为空字符串）、`status`。
-- `status`：`ai-reviewed`（AI 按术语表初译并自检，待人工终审）或 `reviewed`（人工已审校）；本次全部为 `ai-reviewed`。
+- `status`：`ai-reviewed`（AI 初译待复核）或 `reviewed`（已复核确认）；2027-01-01 起词库全部为 `reviewed`（见 `reports/lexicon-review/`）。
 - 顶层字段：`schemaVersion: 1`、`locale: "zh-CN"`、`kind`、`baseline`、`description`、`updatedAt`。
 
 ### 2.2 `renderer-extra.json`（197 条）

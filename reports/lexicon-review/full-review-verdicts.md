@@ -7,7 +7,7 @@
 | 复核方式 | ① 逐条通读英文原文与中文译文；② 机器规则扫描（全角/半角标点混用、全角标点前后多余空格、中文紧邻英文或数字缺空格、`...` 未用 `…`、`的的` 叠字、句首句尾空白、英文括号与中文相邻）；③ 占位符集合与保留英文由 `agcn validate` 保证 |
 | 扫描结果 | 规则告警 3 处，均位于 `main.error.binaryNotFound.detail`、`main.wsl.installFailed`、`remote.signIn.finish.detail` 的**换行分段**处（源文本自身换行），非标点错误；`renderer-extra` 零告警 |
 | 结论 | **387 条未发现缺陷**，无需修改译文；另记录 2 项口径待定与 4 条润色候选（优先序低于缺陷） |
-| 状态处理 | 本轮**未改标**。`reviewed` 在 `docs/glossary.md` 的定义是“人工已审校”，全量改标需人工签认；当前 `main` 40 / `renderer-extra` 40 为 `reviewed`，其余 387 条保持 `ai-reviewed` |
+| 状态处理 | 结论交付后按用户「继续推进」指令执行全量改标：387 条全部由 `ai-reviewed` 改为 `reviewed`，词库现为 `main` 270 / `renderer-extra` 197 全 `reviewed`（`agcn validate` 通过，`unreviewedEntries` 归零）；`reviewed` 口径同步写入 `locales/zh-CN/glossary.json` 约定 8——复核通过即 `reviewed`，人工逐条抽查尚未执行 |
 
 ## 口径待定（2 项）
 

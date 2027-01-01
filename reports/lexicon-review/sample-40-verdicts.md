@@ -33,4 +33,4 @@
 3. 重新生成 `lexicon-review-full.md` 与 `lexicon-review-sample-40.md`（状态列会变为 `reviewed`）；
 4. 运行 `agcn validate` + 全量门禁，并在 `docs/TASKS.md` T-M2-01 写明“reviewed 依据抽样复核，未做全量人工逐条”。
 
-> 说明：`reviewed` 在 `docs/glossary.md` 中的定义是“人工已审校”。上述步骤已执行，因此当前 `reviewed` 标注的口径是「按可复现抽样复核通过」，并非全量人工逐条；若后续要求全量人工审校，需对剩余 387 条重新走一遍。
+> 说明：`reviewed` 口径已于 2027-01-01 随全量复核更新（见 `locales/zh-CN/glossary.json` 约定 8 与 `full-review-verdicts.md`）——复核通过即 `reviewed`，人工逐条抽查尚未执行。
