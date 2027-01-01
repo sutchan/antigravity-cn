@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/faq.md` |
-| 版本 | v1.7 |
+| 版本 | v1.8 |
 | 日期 | 2027-01-01 |
-| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 2.0.4） |
+| 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 2.0.5） |
 | 关联文档 | `docs/usage.md`、`docs/install-deploy.md`、`docs/requirements.md`、`docs/m1-feasibility.md` |
 
 ## 一、项目定位与现状
@@ -16,7 +16,7 @@
 
 ### Q2：现在可以下载安装吗？
 
-**当前版本 `2.0.4`（Rust 重构版），可从 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 下载 Windows 二进制 `agcn-v2.0.4-windows-x64.exe`（或源码包 / 仓库源码构建）**：工具为单一 Rust 二进制 `agcn`，词库、适配基线与注入脚本全部编译期内嵌，运行时不依赖 Node.js；`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 与 `full` 均已通过真实应用隔离沙箱回归（`docs/testing.md` §2.1～§2.3）。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
+**当前版本 `2.0.5`（Rust 重构版），可从 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 下载 Windows 二进制 `agcn-v2.0.5-windows-x64.exe`（或源码包 / 仓库源码构建）**：工具为单一 Rust 二进制 `agcn`，词库、适配基线与注入脚本全部编译期内嵌，运行时不依赖 Node.js；`minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面）两种模式均可使用；`minimal` 与 `full` 均已通过真实应用隔离沙箱回归（`docs/testing.md` §2.1～§2.3）。实际命令与流程见 `docs/install-deploy.md` 与 `docs/usage.md`。
 
 ### Q3：支持哪些系统和 Antigravity 版本？
 
@@ -97,6 +97,7 @@
 1. Antigravity 正在运行：工具会中止写入，不会强杀进程；请完全退出（含托盘/后台）后重试。
 2. 版本不在适配表或关键锚点缺失（如 `setupApplicationMenu` 结构变化）：工具零写入拒绝并保留原文件与备份，表示需要适配新版本，不要手工修改。
 3. 安装目录无法写入或备份哈希损坏：检查目录权限与磁盘状态，必要时运行诊断 `agcn diagnose` 后 `uninstall` 还原（还原前会校验备份哈希）。
+4. 退出码 `13` 且提示「进程检测超时：tasklist.exe 在 15 秒内未返回」：系统 `tasklist` 枚举异常（本机实测过枚举卡死），工具按「宁可拒绝写入」中止，未改动任何文件；请先重试一次，仍失败则重启「任务管理器」相关服务或重启系统后再执行，并可用 `agcn diagnose` 确认当前状态。
 
 ### Q18：卸载后文件真的和原来一模一样吗？
 

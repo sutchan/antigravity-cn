@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v2.4 |
+| 版本 | v2.6 |
 | 日期 | 2027-01-01 |
-| 状态 | 现行（Rust 自动化测试：14 个集成测试文件 / 66 用例；当前版本 2.0.4；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
+| 状态 | 现行（Rust 自动化测试：14 个集成测试文件 / 66 用例；当前版本 2.0.5；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比，§2.10 完成官方词条真实语料核对与进程检测超时复验；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -32,6 +32,8 @@
 | `full` 模式真实 asar 副本沙箱 + 真实应用隔离回归 | 已完成（2026-12-26，证据见 §2.2～§2.3）：9 项 `modifiedFiles`、两处锚点注入与 3 个模块无占位残留、字面量替换生效、卸载逐字节还原；隔离沙箱中加载遮罩、Hub 引导页与主进程菜单树通过 |
 | 故障注入/网络抓包/运行时 DOM 抽样 | 已完成（2026-12-28，证据见 §2.7）：T-SAFE-01 通过；T-SAFE-02 通过；T-DOM-05/06 引导页段 19/19 通过；该轮真实 `zh-CN.json` 请求失败拦截未取得有效证据（当时标「部分」，已于 2.0.1 周期复验通过，见 §2.8） |
 | 故障注入降级与真实 `zh-CN.json` 拦截复验（2.0.1） | 已完成（2026-12-29，证据见 §2.8）：Rust 版 `agcn` 在真实应用沙箱完成 T-MENU-04 通过（`v4-menu-fault.asar` 三钩子均抛错，官方英文菜单与 role/accelerator 完整保留、无崩溃无白屏、异常 0）与 T-SAFE-04 通过（Fetch 拦截 `zh-CN.json` 后自动回退官方 `en.json`，页面英文无白屏、主进程菜单仍为中文）；真实安装目录三文件哈希与 `.gemini` mtime 前后一致 |
+| `agcn check-official` 真实语料核对（T-LOC-06 / T-M5-01） | 已完成（2027-01-01，证据见 §2.10）：真实 2.43.1 官方 `en.json`/`zh-CN.json` 各 7,577 键，`officialCovered` 44 项 / 89 个消息 ID 无变化；`newlyCovered` 唯一提示 `Delete` 判定保留在 `renderer-extra` |
+| 进程检测超时（`tasklist` 卡死） | 已修复并实机复验（2027-01-01，证据见 §2.10）：修复前 `agcn install` 无限挂起；中间态（仅加超时）18.1 秒中止、退出码 `13`、零写入；改为按镜像名过滤查询后，沙箱 `diagnose → install → status → 重复 install → uninstall → 再次 uninstall(14)` 全链路复跑通过、`app.asar` 逐字节还原 |
 | 真实安装目录复核 | 历次沙箱回归前后一致：`app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ecaae62e…c5bca2cf`、`language_server.exe` `4983d9bd…7b58152674` 未变化；真实 `.gemini` mtime 仍为 `2026-08-12T15:38:59.0727954Z` |
 | v2.0.0 Rust 版验证范围 | 自动化测试与 `agcn build-patch` 基于 `src/fixtures.rs` 合成夹具（`tests/` 内断言覆盖 minimal/full 安装、幂等、诊断、卸载、回滚、模式切换、损坏清单与不兼容拒绝）；2.0.1 周期已用 Rust 版 `agcn`（`install --mode full`）在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04（§2.8），其余真实应用回归证据仍沿用 §2.1～§2.3、§2.7 |
 | 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；已登录真实 profile 的设置页/横幅/菜单点击与聊天区 DOM 抽样；系统对话框、托盘点击与系统通知弹出；SSH/远程/设备授权/计算机使用问答；WSL 菜单项（本机安全策略阻止应用启动 `wsl.exe`，见 §2.8）；真实应用中 JS 运行时的动态行为（无 JS 引擎，仅静态契约 + 真实应用运行时段证据） |
@@ -149,6 +151,30 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 
 **结论**：T-SAFE-05 由「部分」更新为**已验证**——全流程（full 安装 → 状态 → 幂等 → 卸载还原）在隔离副本中逐字节还原，真实安装目录与真实用户数据目录全量哈希零改动；沙箱目录与临时清单验证后已删除。仍未验证的仅剩需登录态/桌面交互的边界与真实 NSIS 自动更新流程（见 §2 状态表与 `docs/TASKS.md` T-M4-01）。
 
+### 2.10 官方词条真实语料核对与进程检测超时复验（2027-01-01，2.0.4）
+
+**目的**：① 为 T-LOC-06（`agcn check-official`）补上此前只有合成夹具的**真实官方语料**验证，并为 T-M5-01 提供 2.43.1 的维护基线结论；② 排查本轮沙箱操作中 `agcn install` 长时间无输出的现象。
+
+**环境与隔离**：Antigravity 2.43.1（真实安装目录 `%LOCALAPPDATA%\Programs\antigravity`，`app.asar` 8,688,903 B / SHA-256 `8f9bc53c…7703d2`，全程未改动）；真实安装目录 `robocopy /E /COPY:DAT` 复制到 `.tmp/acc/app`（458 文件 / 653.4 MB）；沙箱应用以独立 `USERPROFILE`/`HOME`/`APPDATA`/`LOCALAPPDATA`/`TEMP` + `--user-data-dir=.tmp/acc/profile` 启动，未登录、未加载真实 profile。
+
+**官方语料获取（只读）**：真实 asar 内不含 `i18n` 资源，官方词条由应用本地服务在运行时提供。沙箱应用启动后 `main.log` 记录 `Host bridge server listening on http://127.0.0.1:<port>`，据此以 `Invoke-WebRequest` 取 `http://127.0.0.1:<port>/i18n/en.json` 与 `/i18n/zh-CN.json`：`en.json` 596,343 B、`zh-CN.json` 779,693 B，两者均 **7,577 键**（`message` + `placeholders` 结构）。语料仅落 `.tmp/`、只做只读比对，**未入库、未分发、未拼进补丁**，验证后随沙箱删除。
+
+**T-LOC-06 真实数据结果**（`agcn check-official --official-en … --official-zh … --json`，退出码 0）：
+
+- `checkedEntries=44`、`checkedIds=89`、`enKeys=7,577`、`zhKeys=7,577`。
+- `affectedEntries=[]`：`whitelist.officialCovered` 的 44 个覆盖项、89 个消息 ID 在真实 2.43.1 语料中**全部存在且官方英文未变**（无 `missing-key`/`missing-en`/`missing-zh`/`en-changed`）。
+- `newlyCovered=["Delete"]`：官方英文已出现同名词条。核对后**判定保留**在 `renderer-extra.json`——本词库该条目的源值为 `Delete `（带尾随空格），官方语料中不存在该形态（全库仅 2 条尾空格消息，均非此词），其汉化依赖渲染层按 trim 匹配；迁入 `officialCovered` 会让尾空格场景失去兜底、回退英文，故**不改词库**，判定写入 `CHANGELOG.md [Unreleased]` 与 `docs/TASKS.md` T-M5-01。
+- 附带观察：沙箱实例自动更新检查回报 `Update for version 2.43.1 is not available (latest version: 2.43.1)`，即当前无高于 2.43.1 的正式版可跟随。
+
+**进程检测卡死与超时复验**：本轮沙箱 `agcn install --mode full` 长时间无输出。定位：`agcn` 子进程 `tasklist.exe /NH /FO CSV` 卡住不退出（本机直接执行同一命令 20 秒仍未结束；带 `/FI` 过滤参数的查询秒级返回），旧实现 `Command::output()` 无限等待。修复（`src/process_check.rs`，详见 `CHANGELOG.md [Unreleased] Fixed`）：进程检测改为按镜像名逐个过滤查询（`/FI "IMAGENAME eq antigravity.exe"` / `language_server.exe`），输出由独立线程读取、主线程按 15 秒超时轮询。实机复验：
+
+- 修复前（全量枚举）：`agcn install` 挂起 >5 分钟无输出（手工终止）。
+- 中间态（仅加超时、仍全量枚举）：同一沙箱 **18,137 ms 中止**，退出码 `13`，JSON 错误含「进程检测超时：tasklist.exe 在 15 秒内未返回…已中止本次操作」，`reason: tasklist-timeout`；沙箱 `resources\app.asar` 仍为 `8f9bc53c…7703d2`（**零写入**）。
+- 修复后（过滤查询 + 超时兜底）：同一沙箱完整生命周期**复跑通过**——`diagnose` 0（11.7 s）、`install --mode full` 0（19.9 s，`status=patched`、`appVersion=2.43.1`、`patchedSha256=8c68e8f5…abe4dc`、`backupSha256` 与原始一致）、`status` 0（`currentSha256` 等于 `patchedSha256`）、重复 `install` 0（`already-patched`，2.0 s 零写入）、`uninstall` 0（11.2 s，`restored`，沙箱 `app.asar` 回到 `8f9bc53c…7703d2`）、再次 `uninstall` 退出码 14（未检测到补丁清单）；数据目录仅余 `logs/patch.log`（472 B）。
+- 结论：本机 `tasklist` 全量枚举卡死不再是安装链路的阻塞点，超时分支亦保留为兜底（宁可拒绝写入）；§2.9 的 T-SAFE-05 结论不受影响，本轮未重复全量哈希对比。
+
+**清理与真实目录核对**：`RESIDUAL_PROCS=0`；`.tmp/acc/`（沙箱、profile、官方语料、临时脚本）整目录删除；真实安装目录 `app.asar` 仍为 8,688,903 B / `8f9bc53c…7703d2`，真实 `%USERPROFILE%\.gemini` mtime 仍为 `2026-08-12T15:38:59.0727954Z`（未变）。
+
 ## 3. 测试分层
 
 | 层级 | 范围 | 方法 | 载体 |
@@ -206,7 +232,7 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 | T-LOC-03 | 占位符/变量集合（`{name}`、`{count}`、`$1`、`$NAME$` 等）与英文一致 | 已验证（`tests/locale_validation.rs`） |
 | T-LOC-04 | 无非法控制字符、无整句未翻译残留、HTML 标签/快捷键文本一致 | 已验证（`tests/locale_validation.rs`） |
 | T-LOC-05 | 覆盖官方词条的条目必须写明原因；术语与 `docs/glossary.md`/官方词条一致 | 已验证（`tests/locale_validation.rs`） |
-| T-LOC-06 | 官方 `zh-CN.json` / `en.json` 键变化检测：按 `whitelist.officialCovered` 的 `officialIds` 检测 `missing-key` / `missing-en` / `missing-zh` / `en-changed` 并报告受影响项，同时提示已被新版官方英文覆盖、可迁入 `officialCovered` 的 `renderer-extra` 条目 | 已验证（`tests/official_check.rs` 4 用例 + `agcn check-official --official-en/--official-zh`，只读、不打包官方词条；2026-12-29，2.0.3） |
+| T-LOC-06 | 官方 `zh-CN.json` / `en.json` 键变化检测：按 `whitelist.officialCovered` 的 `officialIds` 检测 `missing-key` / `missing-en` / `missing-zh` / `en-changed` 并报告受影响项，同时提示已被新版官方英文覆盖、可迁入 `officialCovered` 的 `renderer-extra` 条目 | 已验证（`tests/official_check.rs` 4 用例 + `agcn check-official --official-en/--official-zh`，只读、不打包官方词条；2026-12-29，2.0.3）；2027-01-01 追加真实语料核对（真实 2.43.1 官方 en/zh-CN 各 7,577 键，44 项 / 89 个消息 ID 无变化，见 §2.10） |
 
 ### 6.2 补丁生命周期（L3）
 

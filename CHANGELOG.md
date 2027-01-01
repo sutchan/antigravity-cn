@@ -2,9 +2,13 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前版本为 `2.0.4`（全量代码审查修复版；`2.0.3` 为 T-LOC-06 官方词条键变化检测版；`2.0.2` 为审查修复、模块拆分与沙箱复验证据回填的发布版；`2.0.0` 为 Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前版本为 `2.0.5`（进程检测健壮性修复 + 官方词条真实语料核对版；`2.0.4` 为全量代码审查修复版；`2.0.3` 为 T-LOC-06 官方词条键变化检测版；`2.0.2` 为审查修复、模块拆分与沙箱复验证据回填的发布版；`2.0.0` 为 Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
+
+暂无未发布变更（下一轮起累计）。
+
+## [2.0.5] - 2027-01-01
 
 ### Added
 
@@ -13,9 +17,17 @@
 - `.gitignore` 追加 `/reports/ci-loop/`、`.env`、`.env.local`、`*.log`（`/reports/ci-loop/` 与 `*.log` 覆盖报告目录与 daemon 日志）。
 - `docs/README.md` 文档清单并入 CI 循环验证文档（升至 v2.2）；`docs/STATE.md` 追加本轮 CI 循环机制落地的停点与本地 mock 验证记录（v5.4）；`docs/TASKS.md` 补充本轮落地说明（v2.7，不新增任务清单条目）；`docs/development.md` 目录约定补充 `scripts/`、`.githooks/`、`reports/`（v2.2）。本机仓库已启用 `git config core.hooksPath .githooks`；未提交、未推送，凭据待用户写入 `.env`，IDE 自动化由主理人另行创建。
 
+### Fixed
+
+- `src/process_check.rs`：进程检测此前用 `tasklist.exe /NH /FO CSV` **全量枚举**并经 `output()` 同步等待，本机实测全量枚举 20 秒以上不退出（带 `/FI` 过滤的查询可正常秒级返回），导致 `agcn install` / `uninstall` / `status` 无限挂起且无输出。改为 ① 按镜像名逐个过滤查询（`/FI "IMAGENAME eq antigravity.exe"` / `language_server.exe`，不再全量枚举）；② 输出由独立线程读取、主线程按 15 秒超时轮询 `try_wait`，超时即结束子进程并返回退出码 `13`（`reason: tasklist-timeout`），宁可拒绝写入也不在应用可能运行时改 `app.asar`。实机复验：修复前 `install` 挂起 >5 分钟；修复后同一沙箱 `diagnose` 0（11.7 s）、`install --mode full` 0（19.9 s，`patchedSha256=8c68e8f5…abe4dc`）、`status` patched、重复 `install` already-patched（2.0 s）、`uninstall` 0（11.2 s，还原 `8f9bc53c…7703d2`）、再次 `uninstall` 退出码 14（2027-01-01）。
+
 ### Changed
 
+- 官方词条真实语料核对（2027-01-01，T-M5-01 / T-LOC-06 首次真实数据验证）：在隔离沙箱启动真实 2.43.1，从本机回环 `http://127.0.0.1:<port>/i18n/{en,zh-CN}.json` 取官方语料（`en.json` / `zh-CN.json` 各 7,577 键，仅用于只读比对，未入库、未分发），`agcn check-official` 结果：`officialCovered` 44 个覆盖项 / 89 个消息 ID 全部存在且英文未变（`affectedEntries` 为空）。`newlyCovered` 提示 1 条（`Delete`）：核对官方语料后判定**保留**在 `renderer-extra`——官方 en 无 `Delete `（带尾随空格）条目（全库仅 2 条尾空格消息且均非该词），该源值依赖渲染层 trim 兜底，迁入 `officialCovered` 会使其在尾空格场景回退英文，故不改词库。
+- 生成词库人工终审对照表（2027-01-01，T-M2-01 准备件）：`reports/lexicon-review/lexicon-review-full.md`（全量 503 行：main 270 + renderer-extra 197 + glossary 30）与 `lexicon-review-sample-40.md`（`seed=20270101` 可复现抽样），供用户抽查确认后统一改标 `reviewed`。
 - 回填 T-SAFE-05 全量哈希对比证据（2027-01-01，纯文档变更，未改产品源码、未升版本号）：`docs/testing.md` 新增 §2.9（`.tmp/safe05/` 隔离副本用 `agcn` 2.0.4 跑 `diagnose → install --mode full → status → 重复 install → uninstall`，副本 458 文件卸载前后逐字节一致；真实安装目录 458 文件与真实 `.gemini` 28,485 文件前后全量 SHA-256 一致），§6.1 与 `docs/TASKS.md` T-M4-01 将 T-SAFE-05 由「部分」更新为「已验证」；`docs/testing.md` 升至 v2.4、`docs/TASKS.md` 升至 v2.10、`docs/STATE.md` 升至 v5.7。
+
+- 版本升级至 `2.0.5`：同步 `VERSION`、`Cargo.toml`、`Cargo.lock`、README 徽章与当前状态标题、`CHANGELOG.md`、`docs/*.md` 与落地页（`landing/index.html` 升至 `v2.0.5`、`agcn-v2.0.5-windows-x64.exe`）；集成测试仍为 14 个文件 / 66 用例；`dist/agcn-v2.0.5-windows-x64.exe`、`dist/antigravity-cn-v2.0.5-source.zip` 与 `dist/build-report.json` 重建（旧 `2.0.2` 产物已移除）。
 
 ## [2.0.4] - 2027-01-01
 
