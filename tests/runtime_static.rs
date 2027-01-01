@@ -1,4 +1,4 @@
-// tests/runtime_static.rs v2.0.0
+// tests/runtime_static.rs v2.0.4
 // 注入运行时脚本与词库的静态契约：菜单/托盘/对话框/辅助页面钩子符号与关键译文存在性。
 // 原 Node 合成沙箱行为测试在无 JS 引擎的纯 Rust 工具链下转为静态契约检查（见 docs/testing.md）。
 
@@ -64,6 +64,8 @@ fn runtime_scripts_contain_required_hook_symbols() {
     }
     assert!(runtime.main_menu_js.contains("__agcnLabel"));
     assert!(runtime.main_menu_js.contains("wrapClick"));
+    // 仅 sublabel 可译时也必须置 changed，否则 buildFromTemplate/setApplicationMenu 会回退到未翻译模板
+    assert!(runtime.main_menu_js.contains("translatedSublabel"));
 }
 
 #[test]

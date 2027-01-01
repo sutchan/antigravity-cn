@@ -3,13 +3,13 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/architecture.md` |
-| 版本 | v2.1 |
-| 日期 | 2026-12-29 |
-| 状态 | 现行（`minimal` 与 `full` 模式均已按本文实现；当前版本 2.0.3，Rust 重构） |
+| 版本 | v2.2 |
+| 日期 | 2027-01-01 |
+| 状态 | 现行（`minimal` 与 `full` 模式均已按本文实现；当前版本 2.0.4，Rust 重构） |
 | 关联文档 | `docs/requirements.md`、`docs/m1-feasibility.md`、`docs/application-analysis.md`、`docs/glossary.md` |
 | 基线版本 | Windows 版 Antigravity `2.43.1`（Electron `44.9.1`） |
 
-> **实现摘要（2.0.3）**：单一 Rust 二进制 `agcn`（库 `antigravity_cn`，`src/lib.rs` 统一声明模块），依赖 `serde`/`serde_json`/`sha2`/`regex`/`flate2`；补丁命令 `install/uninstall/status/diagnose`，工具命令 `validate/check-version/audit-boundaries/review-lexicon/build-patch/check-official`；词库、基线、运行时脚本通过 `include_str!` 在编译期内嵌。`minimal` 改写 `dist/preload.js` 并新增 `dist/agy-i18n-core.js`/`agy-i18n-translator.js`，`full` 另在 `dist/main.js` 两处锚点注入 `dist/agy-i18n-main.js` 并新增 `main-menu.js`/`main-shell.js`，由 `src/main_literals.rs` 定点替换通知标题与托盘状态字面量；不改写 `app_storage.json`。数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14；词库 `locales/zh-CN/` 在构建期内联进注入脚本，不远程加载。测试证据见 `docs/testing.md`。
+> **实现摘要（2.0.4）**：单一 Rust 二进制 `agcn`（库 `antigravity_cn`，`src/lib.rs` 统一声明模块），依赖 `serde`/`serde_json`/`sha2`/`regex`/`flate2`；补丁命令 `install/uninstall/status/diagnose`，工具命令 `validate/check-version/audit-boundaries/review-lexicon/build-patch/check-official`；词库、基线、运行时脚本通过 `include_str!` 在编译期内嵌。`minimal` 改写 `dist/preload.js` 并新增 `dist/agy-i18n-core.js`/`agy-i18n-translator.js`，`full` 另在 `dist/main.js` 两处锚点注入 `dist/agy-i18n-main.js` 并新增 `main-menu.js`/`main-shell.js`，由 `src/main_literals.rs` 定点替换通知标题与托盘状态字面量；不改写 `app_storage.json`。数据目录默认 `%LOCALAPPDATA%\antigravity-cn\`（`backup\app.asar`、`manifest.json`、`logs\patch.log`），退出码 0/1/2/10/11/12/13/14；词库 `locales/zh-CN/` 在构建期内联进注入脚本，不远程加载。测试证据见 `docs/testing.md`。
 
 ## 1. 设计目标与约束
 
@@ -129,7 +129,7 @@
 ```json
 {
   "schema": 1,
-  "toolVersion": "2.0.3",
+  "toolVersion": "2.0.4",
   "mode": "minimal",
   "appVersion": "2.43.1",
   "originalSha256": "…",
@@ -211,7 +211,7 @@
 
 ## 8. 目录结构与技术栈
 
-**仓库现状（2.0.3）**：
+**仓库现状（2.0.4）**：
 
 ```text
 Cargo.toml / Cargo.lock  # Rust 包清单与锁定依赖（serde / serde_json / sha2 / regex / flate2）

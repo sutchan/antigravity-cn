@@ -1,4 +1,4 @@
-// src/locale_validate.rs v2.0.1
+// src/locale_validate.rs v2.0.4
 // 词库校验总入口：汇总补充词库、术语表与白名单校验结果并统计摘要。
 
 use crate::locale_validate_common::is_plain_object;
@@ -16,6 +16,7 @@ pub use crate::locale_validate_glossary::check_glossary;
 pub use crate::locale_validate_whitelist::check_whitelist;
 
 #[derive(Debug, Default, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ValidationSummary {
     pub renderer_entries: usize,
     pub extra_renderer_entries: usize,

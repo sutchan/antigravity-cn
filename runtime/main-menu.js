@@ -1,5 +1,5 @@
 "use strict";
-// runtime/main-menu.js v2.0.0
+// runtime/main-menu.js v2.0.4
 // 主进程应用菜单与托盘钩子：按词库翻译 label/sublabel 并在必要时重建菜单。
 // 保留 role/type/id/accelerator/enabled/visible/checked 与 click 行为；
 // 已翻译的菜单项点击时仍向原 click 传入英文 label，避免 updater 等按英文 label 查找的逻辑失效。
@@ -70,7 +70,13 @@ module.exports = function createMenuHooks(tr) {
           changed = true;
         }
       }
-      if (typeof copy.sublabel === "string") copy.sublabel = tr.translateText(copy.sublabel);
+      if (typeof copy.sublabel === "string") {
+        var translatedSublabel = tr.translateText(copy.sublabel);
+        if (translatedSublabel !== copy.sublabel) {
+          copy.sublabel = translatedSublabel;
+          changed = true;
+        }
+      }
       if (Array.isArray(copy.submenu)) {
         var sub = translateTemplate(copy.submenu);
         copy.submenu = sub.items;

@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/install-deploy.md` |
-| 版本 | v1.10 |
-| 日期 | 2026-12-29 |
-| 状态 | 现行（当前版本 2.0.3；`minimal` 与 `full` 模式均可用） |
+| 版本 | v1.11 |
+| 日期 | 2027-01-01 |
+| 状态 | 现行（当前版本 2.0.4；`minimal` 与 `full` 模式均可用） |
 | 关联文档 | `docs/requirements.md`（FR-09/FR-10）、`docs/architecture.md`、`docs/usage.md`、`docs/faq.md`、`docs/testing.md` |
 
-> **当前状态**：项目版本 `2.0.3`（Rust 重构版）。仓库以单一 Rust 二进制 `agcn` 提供补丁工具与工具子命令（`install/uninstall/status/diagnose/validate/check-version/audit-boundaries/review-lexicon/build-patch/check-official`），词库、基线与运行时脚本编译期内嵌，运行时不依赖 Node.js；从源码构建需 Rust ≥1.80 工具链。当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用并完成真实应用隔离回归；测试证据见 `docs/testing.md` §2.1～§2.4，版本历史见 `CHANGELOG.md`。
+> **当前状态**：项目版本 `2.0.4`（Rust 重构版）。仓库以单一 Rust 二进制 `agcn` 提供补丁工具与工具子命令（`install/uninstall/status/diagnose/validate/check-version/audit-boundaries/review-lexicon/build-patch/check-official`），词库、基线与运行时脚本编译期内嵌，运行时不依赖 Node.js；从源码构建需 Rust ≥1.80 工具链。当前仅支持 Windows 10/11 x64 + Antigravity `2.43.1`。`minimal` 模式（官方中文启用 + 渲染层缺口 DOM 翻译）与 `full` 模式（主进程菜单/对话框/托盘/辅助页面汉化）均已可用并完成真实应用隔离回归；测试证据见 `docs/testing.md` §2.1～§2.4，版本历史见 `CHANGELOG.md`。
 
 ## 1. 适用范围与部署模型
 
@@ -45,7 +45,7 @@
 
 ```bash
 agcn --help          # 查看帮助
-agcn --version       # 查看工具版本（2.0.3）
+agcn --version       # 查看工具版本（2.0.4）
 agcn diagnose        # 只读诊断：环境、路径、基线、版本、锚点、运行中进程
 agcn install         # 检测、备份并安装补丁
 agcn status          # 只读查询安装状态与哈希
@@ -87,7 +87,7 @@ $ agcn install --install-dir <沙箱> --data-dir <沙箱数据目录> --json
   "appVersion": "2.43.1",
   "manifest": {
     "schema": 1,
-    "toolVersion": "2.0.3",
+    "toolVersion": "2.0.4",
     "mode": "minimal",
     "appVersion": "2.43.1",
     "originalSha256": "8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2",
@@ -196,9 +196,9 @@ cargo run --offline -- --help
 - 词库与基线：`locales/zh-CN/`、`manifests/baseline-2.43.1.json`（通过 `src/locale.rs` 的 `include_str!` 内嵌进二进制）；
 - 运行时注入：`runtime/`（`renderer.js` 入口、`renderer-flags.js`、`renderer-dom.js`、`agy-i18n-core.js`、`translator.js`、`translator-html.js`，以及 `full` 模式主进程壳层 `agy-i18n-main.js`/`main-menu.js`/`main-shell.js`；`src/main_literals.rs` 负责主进程定点字面量替换）；注入到应用的产物仍是 JavaScript，结构校验由 `src/js_sanity.rs` 完成。
 
-## 7. 发布流程（当前 2.0.3 口径）
+## 7. 发布流程（当前 2.0.4 口径）
 
-1. **版本号**：`VERSION` 与 `Cargo.toml` 为 `2.0.3`（`Cargo.lock` 同步；历史版本的标签与发布说明见 GitHub Releases）。
+1. **版本号**：`VERSION` 与 `Cargo.toml` 为 `2.0.4`（`Cargo.lock` 同步；历史版本的标签与发布说明见 GitHub Releases）。
 2. **变更记录**：发布前在 `CHANGELOG.md` 将 `[Unreleased]` 内容归档为对应版本小节（`[2.0.0]` 为 Rust 重构版，更早的 `[1.x]` 小节保留）。
 3. **发布前门禁**：
    - `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings` 零告警；
@@ -240,5 +240,5 @@ cargo run --offline -- --help
 
 1. 在 Vercel 导入本仓库，Framework Preset 选择 **Other**，`Root Directory` 保持仓库根；`Output Directory` 由 `vercel.json` 自动设为 `landing`，无需设置 Build Command。
 2. 或使用 CLI 在仓库根执行 `vercel --prod` 部署。
-3. 落地页为纯静态资源（`index.html`、`styles.css`、`app.js`），不加载外部脚本/字体/CDN；页面展示的版本号随 `VERSION` 同步更新（当前 `2.0.3`）。
+3. 落地页为纯静态资源（`index.html`、`styles.css`、`app.js`），不加载外部脚本/字体/CDN；页面展示的版本号随 `VERSION` 同步更新（当前 `2.0.4`）。
 4. `cargo test --offline` 中的 `tests/landing.rs` 检查部署配置、版本口径、关键命令与无外部资源依赖。

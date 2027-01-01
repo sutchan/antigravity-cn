@@ -1,4 +1,4 @@
-// src/cli_tools.rs v2.0.3
+// src/cli_tools.rs v2.0.4
 // 工具命令执行：validate / check-version / audit-boundaries / review-lexicon / build-patch / check-official。
 
 use crate::audit::{audit_boundaries, render_audit_text};
@@ -12,7 +12,7 @@ use crate::paths::resolve_user_path;
 use crate::review_lexicon::{
     build_review_data, render_review_markdown, review_json, ReviewOptions,
 };
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -50,7 +50,20 @@ pub(crate) fn run_tool_command(command: &str, options: &CliOptions) -> Result<i3
     match command {
         "validate" => {
             let result = validate_locale_dir(&root.join("locales").join("zh-CN"));
-            if !result.errors.is_empty() {
+            let passed = result.errors.is_empty();
+            if options.json {
+                let value = json!({
+                    "ok": passed,
+                    "errors": &result.errors,
+                    "summary": &result.summary,
+                });
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&value).unwrap_or_else(|_| "{}".to_string())
+                );
+                return Ok(if passed { 0 } else { 1 });
+            }
+            if !passed {
                 eprintln!("本地化词库校验失败（{} 个问题）：", result.errors.len());
                 for error in &result.errors {
                     eprintln!("  - {error}");
@@ -71,18 +84,40 @@ pub(crate) fn run_tool_command(command: &str, options: &CliOptions) -> Result<i3
             );
             Ok(0)
         }
-        "check-version" => match check_version(&root) {
-            Ok(version) => {
-                println!("版本一致性检查通过：v{version}");
-                Ok(0)
+        "check-version" => {
+            let outcome = check_version(&root);
+            if options.json {
+                let value = match &outcome {
+                    Ok(version) => json!({
+                        "ok": true,
+                        "version": version,
+                        "failures": Vec::<String>::new(),
+                    }),
+                    Err(failures) => json!({
+                        "ok": false,
+                        "version": Value::Null,
+                        "failures": failures,
+                    }),
+                };
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&value).unwrap_or_else(|_| "{}".to_string())
+                );
+                return Ok(if outcome.is_ok() { 0 } else { 1 });
             }
-            Err(failures) => {
-                for message in failures {
-                    eprintln!("版本一致性失败：{message}");
+            match outcome {
+                Ok(version) => {
+                    println!("版本一致性检查通过：v{version}");
+                    Ok(0)
                 }
-                Ok(1)
+                Err(failures) => {
+                    for message in failures {
+                        eprintln!("版本一致性失败：{message}");
+                    }
+                    Ok(1)
+                }
             }
-        },
+        }
         "audit-boundaries" => {
             let report = audit_boundaries(&root).map_err(tool_error)?;
             let output = if options.json {

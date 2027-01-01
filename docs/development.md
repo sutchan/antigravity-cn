@@ -3,8 +3,8 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/development.md` |
-| 版本 | v2.2 |
-| 日期 | 2026-12-29 |
+| 版本 | v2.3 |
+| 日期 | 2027-01-01 |
 | 状态 | 现行（v2.0.3 发布轮更新语言与工具链细则；CI 循环验证轮补充 `scripts/` 与 `.githooks/` 约定） |
 | 关联文档 | `docs/architecture.md`、`docs/testing.md`、`docs/glossary.md`、`docs/README.md` |
 
@@ -106,7 +106,7 @@ Refs: FR-01
 
 ## 4. 版本管理与变更记录
 
-- 项目当前版本 `2.0.3`（版本历史见 `CHANGELOG.md` 与 GitHub Releases）。
+- 项目当前版本 `2.0.4`（版本历史见 `CHANGELOG.md` 与 GitHub Releases）。
 - **文档改动**：每次实质性修改递增对应文档头部版本号，并在 `CHANGELOG.md [Unreleased]` 的 `Added/Changed/Fixed` 等小节登记；纯文档变更不单独发布版本。
 - **代码/交付物改动**（M3 建立版本源后）：每次修改至少递增一次最小版本号（patch）；新增向后兼容功能升 minor；破坏性变更升 major。版本号须同步全部单一来源位置（如 `Cargo.toml` 的 `version`、`Cargo.lock`、`VERSION`、README/发布说明中的版本标注、页脚展示位、`CHANGELOG.md` 新版本小节；未涉及展示位不更新）。
 - 组件/应用若含版本展示，按项目约定格式 `V<语义版本>· build <10位 yymmddhhmm>` 置于页脚唯一展示位，版本取自单一来源，不得硬编码。

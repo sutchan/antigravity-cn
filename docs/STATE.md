@@ -3,14 +3,15 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/STATE.md` |
-| 版本 | v5.5 |
-| 日期 | 2026-12-29 |
+| 版本 | v5.6 |
+| 日期 | 2027-01-01 |
 | 状态 | 现行（每轮结束更新；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/TASKS.md`、`docs/requirements.md`、`docs/testing.md` |
 
 ## 1. 当前阶段与上轮停点
 
-- 阶段：项目版本 **`2.0.3`**（Rust 重构版 + 审查修复与模块拆分 + T-LOC-06 官方词条键变化检测版；`VERSION`、`Cargo.toml`、`Cargo.lock` 已同步）。M0～M4 核心完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 待用户抽查确认）；版本历史与各版本修复见 `CHANGELOG.md`，测试证据见 `docs/testing.md`。
+- 阶段：项目版本 **`2.0.4`**（Rust 重构版 + 审查修复与模块拆分 + T-LOC-06 官方词条键变化检测版 + 全量代码审查修复版；`VERSION`、`Cargo.toml`、`Cargo.lock` 已同步）。M0～M4 核心完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 待用户抽查确认）；版本历史与各版本修复见 `CHANGELOG.md`，测试证据见 `docs/testing.md`。
+- 本轮（2027-01-01，2.0.3 → 2.0.4）：全量代码审查并修复三处缺陷——`runtime/main-menu.js` 仅 `sublabel` 可译时未置 `changed` 导致菜单模板回退为未翻译（新增 `translatedSublabel` 分支与 `tests/runtime_static.rs` 静态契约断言）；`src/build_patch_source.rs` 源码分发包补入 `scripts/` 与 `.githooks/`（CI 循环工具链此前不在包内）；`src/cli_tools.rs` 的 `validate`/`check-version` 补齐 `--json` 输出（此前该选项对这两个命令无效），`ValidationSummary` 输出改 `camelCase`；`VERSION`/`Cargo.toml`/`Cargo.lock`/README/`CHANGELOG.md`/`docs/*.md`/落地页同步到 `2.0.4`。门禁全绿（14 个集成测试文件 / 66 用例），`agcn check-version`（v2.0.4）与 `agcn build-patch` 通过（源码包 131 文件）。
 - 本轮（2026-12-29，2.0.2 → 2.0.3）：实现 T-LOC-06——新增只读子命令 `agcn check-official --official-en <en.json> --official-zh <zh-CN.json>`（`src/official_check.rs`、`src/official_check_io.rs`，CLI 接入 `cli.rs`/`cli_args.rs`/`cli_tools.rs`），按 `whitelist.officialCovered` 的 `officialIds` 报告 `missing-key`/`missing-en`/`missing-zh`/`en-changed` 受影响项，并提示已被新版官方英文覆盖、可迁入 `officialCovered` 的 `renderer-extra` 条目；新增 `tests/official_check.rs`（4 用例）；同步 `VERSION`、`Cargo.toml`、`Cargo.lock`、README、`CHANGELOG.md`、文档与落地页到 `2.0.3`（`docs/testing.md` §6.1 T-LOC-06 标记已验证）。本轮改动尚未提交/推送。
 - 本轮（2026-12-29，CI 循环验证机制落地，未改产品源码、未升版本号）：新增 `scripts/ci-loop.mjs` + `scripts/ci-loop/`（`config`/`git`/`github`/`vercel`/`report`/`state`/`poll`/`orchestrate`，均 ≤200 行，仅 Node 原生 `fetch` 与标准库、零 npm 依赖）、`scripts/ci-loop.config.json`、`.githooks/post-commit`、`docs/CI循环验证.md`；`.gitignore` 追加 `/reports/ci-loop/`、`.env`、`.env.local`、`*.log`；`docs/README.md` 并入索引（v2.2）。本机仓库已执行 `git config core.hooksPath .githooks`（仓库本地配置），未 commit、未 push，未创建 IDE 自动化，未写 `.env`。本地用 `.tmp/` 下 mock HTTP 服务验证全部停机/全绿/诊断分支（§4.3），临时文件已清理，`reports/ci-loop/` 未被真实运行污染。
 - 本轮（2026-12-29，2.0.1 → 2.0.2）：发布轮——把 `docs/testing.md` §2.8 的 T-MENU-04 / T-SAFE-04 真实应用沙箱复验证据随版本号一并发布；同步 `VERSION`、`Cargo.toml`、`Cargo.lock`、README 徽章与当前状态标题、`CHANGELOG.md`（`[Unreleased]` 归档为 `[2.0.2]`）、`docs/*.md`、`.github/` 模板与落地页到 `2.0.2`；`cargo build --release --locked --offline` 重建二进制并产出 `dist/agcn-v2.0.2-windows-x64.exe`、`dist/antigravity-cn-v2.0.2-source.zip` 与 `dist/build-report.json`（旧 `2.0.1` 产物已移除）；本轮**无产品源码变更**，实测见 §4.2。

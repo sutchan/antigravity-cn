@@ -2,7 +2,7 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前版本为 `2.0.3`（T-LOC-06 官方词条键变化检测版；`2.0.2` 为审查修复、模块拆分与沙箱复验证据回填的发布版；`2.0.0` 为 Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前版本为 `2.0.4`（全量代码审查修复版；`2.0.3` 为 T-LOC-06 官方词条键变化检测版；`2.0.2` 为审查修复、模块拆分与沙箱复验证据回填的发布版；`2.0.0` 为 Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
 
@@ -13,6 +13,20 @@
 - `.gitignore` 追加 `/reports/ci-loop/`、`.env`、`.env.local`、`*.log`（`/reports/ci-loop/` 与 `*.log` 覆盖报告目录与 daemon 日志）。
 - `docs/README.md` 文档清单并入 CI 循环验证文档（升至 v2.2）；`docs/STATE.md` 追加本轮 CI 循环机制落地的停点与本地 mock 验证记录（v5.4）；`docs/TASKS.md` 补充本轮落地说明（v2.7，不新增任务清单条目）；`docs/development.md` 目录约定补充 `scripts/`、`.githooks/`、`reports/`（v2.2）。本机仓库已启用 `git config core.hooksPath .githooks`；未提交、未推送，凭据待用户写入 `.env`，IDE 自动化由主理人另行创建。
 
+
+## [2.0.4] - 2027-01-01
+
+### Fixed
+
+- `runtime/main-menu.js`：菜单模板翻译在「只有 `sublabel` 可译」时不置 `changed`，导致 `Menu.buildFromTemplate` 与 `Menu.setApplicationMenu` 回退到未翻译模板、`sublabel` 保持英文（与 `localizeMenuItems` 就地翻译的行为不一致）。改为记录 `translatedSublabel` 并置 `changed`，同时新增 `tests/runtime_static.rs` 静态契约断言防回归。
+- `src/cli_tools.rs`：`validate` 与 `check-version` 此前忽略 `--json`（`--help` 已声明「以 JSON 输出命令结果」），现按同一契约输出 `{ok, errors, summary}` 与 `{ok, version, failures}`，退出码不变；`ValidationSummary` 的 JSON 输出与其他命令统一为 `camelCase`。
+- `src/build_patch_source.rs`：源码分发包（`dist/antigravity-cn-v<版本>-source.zip`）遗漏 `scripts/` 与 `.githooks/`，包内不含 CI 循环验证工具链；现已一并打包，源码包内容与仓库现状一致（文件数 120 → 131）。
+
+### Changed
+
+- 版本升级至 `2.0.4`：同步 `VERSION`、`Cargo.toml`、`Cargo.lock`、README 徽章与当前状态标题、`CHANGELOG.md`、`docs/*.md` 与落地页（`landing/index.html` 升至 `v2.0.4`、`agcn-v2.0.4-windows-x64.exe`）；集成测试仍为 14 个文件 / 66 用例。
+- 安全复核结论：无 `unsafe`、无命令拼接注入面（进程检测使用绝对路径 `tasklist.exe`）、日志与诊断输出统一脱敏（凭据正则 + 用户目录占位化）、注入脚本不含远程加载与外联（`renderer-flags.js` 仅对回环 WebSocket 补实验项）；本轮未发现可利用漏洞。
+- 已知限制（记录，不阻塞）：`src/asar_pack.rs` 重打包对每个条目各复制一次再拼接，峰值内存约为 `app.asar` 的 3 倍（真实 8.7 MB 无压力）；`src/zip.rs` 的 EOCD 条目数为 `u16`、偏移为 `u32`，条目数 >65535 或体积 >4 GiB 时会静默截断/回绕（当前源码包远小于上限）。
 
 ## [2.0.3] - 2026-12-29
 

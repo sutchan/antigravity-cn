@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/TASKS.md` |
-| 版本 | v2.8 |
-| 日期 | 2026-12-29 |
+| 版本 | v2.9 |
+| 日期 | 2027-01-01 |
 | 状态 | 现行（唯一任务清单；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/STATE.md`、`docs/requirements.md`、`docs/testing.md` |
 
-本文件只保留未完成与受阻项。已完成阶段（M0～M4 核心）与各版本交付物见 `CHANGELOG.md`、`docs/requirements.md` §8 与 `docs/testing.md`，不在本文件重复维护。v2.0.0（Rust 重构版）、v2.0.1（审查修复与模块拆分）、v2.0.2（沙箱复验证据回填与发布产物重建）与 v2.0.3（T-LOC-06 官方词条键变化检测，当前版本）已交付：单一二进制 `agcn`、14 个 Rust 集成测试文件 / 66 用例、文档/CI/落地页同步，详见 `CHANGELOG.md` [2.0.3]/[2.0.2]/[2.0.1]/[2.0.0] 与 `docs/STATE.md`。2026-12-29 另落地「CI 循环验证」工程机制（`scripts/ci-loop.mjs`、`scripts/ci-loop/*.mjs`、`scripts/ci-loop.config.json`、`.githooks/post-commit`、`docs/CI循环验证.md`，不新增本文任务条目、不升版本号，见 `CHANGELOG.md [Unreleased]` 与 `docs/STATE.md` §4.3）。
+本文件只保留未完成与受阻项。已完成阶段（M0～M4 核心）与各版本交付物见 `CHANGELOG.md`、`docs/requirements.md` §8 与 `docs/testing.md`，不在本文件重复维护。v2.0.0（Rust 重构版）、v2.0.1（审查修复与模块拆分）、v2.0.2（沙箱复验证据回填与发布产物重建）、v2.0.3（T-LOC-06 官方词条键变化检测）与 v2.0.4（全量代码审查修复，当前版本）已交付：单一二进制 `agcn`、14 个 Rust 集成测试文件 / 66 用例、文档/CI/落地页同步，详见 `CHANGELOG.md` [2.0.3]/[2.0.2]/[2.0.1]/[2.0.0] 与 `docs/STATE.md`。2026-12-29 另落地「CI 循环验证」工程机制（`scripts/ci-loop.mjs`、`scripts/ci-loop/*.mjs`、`scripts/ci-loop.config.json`、`.githooks/post-commit`、`docs/CI循环验证.md`，不新增本文任务条目、不升版本号，见 `CHANGELOG.md [Unreleased]` 与 `docs/STATE.md` §4.3）。
 
 ## 1. 未完成且未被阻塞（按执行顺序）
 

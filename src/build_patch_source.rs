@@ -1,4 +1,4 @@
-// src/build_patch_source.rs v2.0.1
+// src/build_patch_source.rs v2.0.4
 // 源码分发文件收集：仓库白名单文件与源码目录遍历（跳过 .tmp/node_modules/target）。
 
 use std::fs;
@@ -22,6 +22,8 @@ const SOURCE_DIRS: &[&str] = &[
     "tests",
     "docs",
     ".github",
+    ".githooks",
+    "scripts",
     "landing",
 ];
 
