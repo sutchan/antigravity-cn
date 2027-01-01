@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/STATE.md` |
-| 版本 | v5.3 |
+| 版本 | v5.4 |
 | 日期 | 2026-12-29 |
 | 状态 | 现行（每轮结束更新；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/TASKS.md`、`docs/requirements.md`、`docs/testing.md` |
@@ -11,6 +11,7 @@
 ## 1. 当前阶段与上轮停点
 
 - 阶段：项目版本 **`2.0.2`**（Rust 重构版 + 审查修复与模块拆分 + 沙箱复验证据回填的发布版；`VERSION`、`Cargo.toml`、`Cargo.lock` 已同步）。M0～M4 核心完成（M2 词条仍为 `ai-reviewed`，人工终审 T-M2-01 待用户抽查确认）；版本历史与各版本修复见 `CHANGELOG.md`，测试证据见 `docs/testing.md`。
+- 本轮（2026-12-29，CI 循环验证机制落地，未改产品源码、未升版本号）：新增 `scripts/ci-loop.mjs` + `scripts/ci-loop/`（`config`/`git`/`github`/`vercel`/`report`/`state`/`poll`/`orchestrate`，均 ≤200 行，仅 Node 原生 `fetch` 与标准库、零 npm 依赖）、`scripts/ci-loop.config.json`、`.githooks/post-commit`、`docs/CI循环验证.md`；`.gitignore` 追加 `/reports/ci-loop/`、`.env`、`.env.local`、`*.log`；`docs/README.md` 并入索引（v2.2）。本机仓库已执行 `git config core.hooksPath .githooks`（仓库本地配置），未 commit、未 push，未创建 IDE 自动化，未写 `.env`。本地用 `.tmp/` 下 mock HTTP 服务验证全部停机/全绿/诊断分支（§4.3），临时文件已清理，`reports/ci-loop/` 未被真实运行污染。
 - 本轮（2026-12-29，2.0.1 → 2.0.2）：发布轮——把 `docs/testing.md` §2.8 的 T-MENU-04 / T-SAFE-04 真实应用沙箱复验证据随版本号一并发布；同步 `VERSION`、`Cargo.toml`、`Cargo.lock`、README 徽章与当前状态标题、`CHANGELOG.md`（`[Unreleased]` 归档为 `[2.0.2]`）、`docs/*.md`、`.github/` 模板与落地页到 `2.0.2`；`cargo build --release --locked --offline` 重建二进制并产出 `dist/agcn-v2.0.2-windows-x64.exe`、`dist/antigravity-cn-v2.0.2-source.zip` 与 `dist/build-report.json`（旧 `2.0.1` 产物已移除）；本轮**无产品源码变更**，实测见 §4.2。
 - 2.0.1 轮（2026-12-29，2.0.0 → 2.0.1）：全面审查并修复——`diagnose` 在未安装原版 `app.asar` 上误报 `anchorsOk=false`（改为 `webFrame` 锚点判定，已安装时再要求补丁标记，并补回归测试）；安装回滚默认删除函数不再吞错；`zip` deflate 失败退回 stored 并同步方法号；按单文件 ≤200 行规范拆出 20 余个子模块（`cli_*`、`locale_validate_*`、`audit_*`、`build_patch_*`、`inject_*`、`install_*`、`review_lexicon_*`、`manifest_validate`、`js_sanity_scan`），公开 API 路径保持不变；版本与文档/落地页/CHANGELOG 同步。
 - 停点：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline --locked` 全绿（13 个集成测试文件 / 62 用例）；`agcn check-version`（v2.0.2）、`agcn validate`、`agcn audit-boundaries`、`agcn build-patch` 通过；release 二进制 `dist/agcn-v2.0.2-windows-x64.exe`、源码包 `dist/antigravity-cn-v2.0.2-source.zip` 与 `dist/build-report.json` 已重建（真实 `app.asar` 隔离副本上的 `minimal`/`full` 安装、幂等、模式切换拒绝、卸载逐字节还原为 2.0.1 轮次实测，本轮未改产品源码、未重跑沙箱）。2.0.2 改动已提交 `main` 并打 `v2.0.2` 标签，推送经本机代理执行（§4.2）。
@@ -19,7 +20,7 @@
 
 ## 2. 下一步
 
-按 `docs/TASKS.md` 推进：用户抽查词库对照表后完成 T-M2-01 改标 `reviewed`（`agcn review-lexicon --out <文件>`）；剩余人工边界验收（T-M4-01，需登录态或桌面交互）；T-M5-01 持续维护。开始前先实查 `git status`、`git log`、`VERSION`/`Cargo.toml` 并跑 `cargo test --offline` 确认基线。
+按 `docs/TASKS.md` 推进：用户抽查词库对照表后完成 T-M2-01 改标 `reviewed`（`agcn review-lexicon --out <文件>`）；剩余人工边界验收（T-M4-01，需登录态或桌面交互）；T-M5-01 持续维护。开始前先实查 `git status`、`git log`、`VERSION`/`Cargo.toml` 并跑 `cargo test --offline` 确认基线。CI 循环验证机制已落地（`docs/CI循环验证.md`）：待用户把 `GITHUB_TOKEN` / `VERCEL_TOKEN` / `VERCEL_PROJECT_ID` 写入仓库根 `.env`（已 gitignore）后由 `.githooks/post-commit` 自动触发；IDE 自动化代理由主理人另行创建，本轮未提交、未推送。
 
 ## 3. 已知坑与约束
 
@@ -166,4 +167,57 @@ cargo 1.99.0（5f94df478 2026-08-27）/ rustc 1.99.0（b940084d7 2026-09-28）�
 ```
 
 本轮仅版本号与文档同步 + 产物重建，未改产品源码、未重跑真实应用沙箱；2.0.1 轮次的 T-MENU-04 / T-SAFE-04 真实应用沙箱证据（`docs/testing.md` §2.8）仍为当前有效记录，其余手工边界仍列在 `docs/TASKS.md` T-M4-01。
+
+### 4.3 CI 循环验证机制落地与本地 mock 验证（2026-12-29，本轮）
+
+```text
+$ for f in scripts/ci-loop.mjs scripts/ci-loop/*.mjs; do node --check "$f" || exit 1; done
+9 个文件逐个通过（`node --check` 只检查首个文件，必须逐文件执行；行数：ci-loop.mjs 42 / config 188 / git 43 / github 167 / vercel 166 / report 104 / state 169 / poll 125 / orchestrate 133，均 ≤200 行）
+$ node -e "JSON.parse(scripts/ci-loop.config.json)"
+CONFIG_JSON_OK sutchan/antigravity-cn CI 3 3600000
+$ bash -n .githooks/post-commit
+BASH_SYNTAX_OK（-rwxr-xr-x）
+$ git config core.hooksPath .githooks; git config --get core.hooksPath
+.githooks
+
+$ 分支 a（缺凭据，GITHUB_TOKEN= VERCEL_TOKEN= VERCEL_PROJECT_ID= node scripts/ci-loop.mjs start）
+[ci-loop] start → stopped：缺少外部凭据，无法监控 GitHub Actions CI / Vercel 部署（外部阻塞，未尝试匿名访问）
+stopped.json: category=external；blockers 列出「缺少 GITHUB_TOKEN（…）」「缺少 VERCEL_TOKEN（…）」「缺少 VERCEL_PROJECT_ID（Vercel 项目未关联）」
+
+$ 分支 b（本地 mock 8791：GitHub success + Vercel READY，node scripts/ci-loop.mjs poll）
+{"status":"green","sha":"306b9acf…","round":0,"github":{"id":9001,…},"vercel":{"id":"dpl_antigravity_1",…}}
+green.json 写出；status: status=green、nextAction=done、greenFile=…/green.json；grep 报告目录未命中 dummy token 与 webhook 地址（NO_SECRET_OR_WEBHOOK_LEAK）
+
+$ 分支 c（本地 mock 8792：GitHub failure（job「Windows / Rust stable」、step「版本一致性、词库校验、边界静态审计与全量测试」、日志含 `test result: FAILED` 与 `panicked at tests\cli_lifecycle.rs`）+ Vercel ERROR（No output directory named "landing"）→ poll）
+{"status":"fixing","round":1,…}
+failure.json: source=github、failedJobs 1 条、failedSteps 1 条、log_excerpt 已抽取、root_cause_hint=「cargo test 未通过：按失败用例的断言与 stdout 修复源码或测试（基线为 13 个集成测试文件 / 62 用例全绿）。」、needsDecision=false、failures[] 两条（github + vercel，vercel 提示 outputDirectory landing 不一致）、fixRoundFile=<sha>/fix-round-1.md
+summary.md 生成；status: status=fixing、nextAction=read_failure_report、round=1
+
+$ 分支 d（同一报告目录再 poll，无代码改动）
+{"status":"stopped","round":2,"category":"duplicate","reason":"连续 2 次相同失败原因且无代码改动，停止自动修正"}
+status: status=stopped、nextAction=read_failure_report、stoppedFile=…/stopped.json
+
+$ 分支 e（CI_LOOP_MAX_FIX_ROUNDS=1，poll 两次）
+poll#1 → {"status":"fixing","round":1,…}；poll#2 → {"status":"stopped","round":2,"category":"limit","reason":"已达到 1 次自动修正上限，停止"}
+
+$ 分支 f（CI_LOOP_ENABLED=0）
+[ci-loop] CI_LOOP_ENABLED=0，已禁用（start 与 status 均直接退出，exit 0）；空报告目录 status 输出合法 JSON：status=idle、nextAction=await_git_commit
+
+$ hintFromFailure / hintFromVercelLogs 规则矩阵（12 例）
+GitHub：cargo fmt / cargo clippy / cargo test / build-patch / 未命中 → needsDecision=false；check-version（Cargo.toml version 与 VERSION 不一致）、依赖（failed to select a version / --locked 锁文件）、release.yml + Resource not accessible → needsDecision=true
+Vercel：outputDirectory / vercel.json 配置 / 通用构建失败 → needsDecision=false；Project not found → needsDecision=true
+
+$ 清理
+.tmp/ci-loop-verify/ 全部删除（.tmp 剩余 0 项）；仓库根未生成 reports/；mock 端口无 LISTENING 残留
+
+$ 门禁基线（本轮仅新增 Node 脚本与文档，未改产品源码/Rust 依赖）
+cargo fmt --all -- --check → FMT_EXIT=0
+cargo clippy --offline --all-targets -- -D warnings → CLIPPY_EXIT=0
+cargo test --offline --locked → 13 个集成测试文件 / 62 用例全部通过（TEST_EXIT=0）
+cargo run --offline --locked -- build-patch → 补丁构建验证通过：v2.0.2（合成夹具 minimal/full 与生命周期通过）；产物 dist/antigravity-cn-v2.0.2-source.zip（117 文件，字节数随工作树文档改动变化）与 dist/build-report.json（BUILDPATCH_EXIT=0；dist/ 已 gitignore）
+```
+
+本轮 mock 验证的临时报告目录位于 `.tmp/ci-loop-verify/reports-*`（未写入仓库 `reports/ci-loop/`），验证后已删除；测试机系统时钟显示为 2027-01-01，报告内 `timestamp` 取自本机时钟，不影响逻辑判定。凭据尚未写入 `.env`，真实 GitHub Actions / Vercel 链路待用户配置后由 post-commit 自动触发验证；IDE 自动化由主理人另行创建。
+
+**QA 独立验收（38 项断言全过，临时产物验证后删除）**：QA 自写 mock harness（仅 `127.0.0.1` 随机端口，dummy 凭据，与工程师实现无关）复验——缺凭据 `start` → `stopped.json` `external`（3 条 blockers，无外部 API 请求）；全绿 → `green.json` + `status=green` + `nextAction=done` + webhook 收到 `green`；失败 → `fixing` / `round=1`，`failure.json` 两条 `failures`（GitHub 为 cargo test 提示、Vercel 为 `outputDirectory` 提示），`needsDecision=false`，`/events` 404 回退 `/build-logs`；步骤名含「版本一致性」但日志为 cargo test 失败时不误判为版本门禁；版本一致性 / 依赖锁 / 发布权限三类日志 → `stopped` `decision`；`duplicate`（二次 poll，round 2）、`limit`（`maxFixRounds=1` 二次 poll 与预置 round=3）、`timeout`（过期 `startedAt`，无 API 请求）、`external`（401 / 403 / `x-ratelimit-remaining: 0` / 429 不重试；500 重试 2 次；不可达 `NETWORK`；GitHub 绿但无对应部署 `PROJECT_NOT_LINKED`）；`CI_LOOP_ENABLED=0` 全链路禁用且不产生文件；空目录 `status` 为合法 JSON（`idle` / `await_git_commit`）；`events.ndjson` 字段齐全、`latest.md` 可读；报告目录 grep 无 token 与 webhook 地址；规则矩阵 14 例（GitHub 9 + Vercel 5）；`VERCEL_DEPLOY_HOOK_URL` 显式 POST 一次。`.githooks/post-commit` 在临时 git 仓库实测：`main` 普通提交触发 `start` 并写 `daemon.log`，`CI_LOOP_ENABLED=0` / `[ci-loop skip]` / 非 `main` 提交均跳过（git 自身在 merge / rebase / cherry-pick 时不调用 `post-commit`，对应分支判断属额外防御）。门禁独立复跑：`cargo fmt` / `clippy` / `test`（13 文件 / 62 用例）/ `check-version`（v2.0.2）/ `build-patch` 全部 exit 0。**遗留小瑕疵（非阻塞）**：Vercel 侧返回 401 时 `normalizeGithubError` 统一改写为「GITHUB_TOKEN 失效或权限不足（401）」，阻断码 `AUTH_INVALID` 正确但提示文案误指 GitHub token，建议后续按错误来源区分文案。
 

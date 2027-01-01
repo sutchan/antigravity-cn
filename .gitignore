@@ -1,3 +1,7 @@
 .tmp/
 /target/
 /dist/
+/reports/ci-loop/
+.env
+.env.local
+*.log

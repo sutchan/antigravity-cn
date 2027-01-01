@@ -3,8 +3,8 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/README.md` |
-| 版本 | v2.1 |
-| 日期 | 2026-12-26 |
+| 版本 | v2.2 |
+| 日期 | 2026-12-29 |
 | 状态 | 现行（新增/调整文档时同步维护） |
 | 关联文档 | 全部项目文档 |
 
@@ -26,6 +26,7 @@
 | 安装与部署指南 | [`install-deploy.md`](install-deploy.md) | 用户/开发/发布者 | CLI 命令与选项、安装/还原/重打流程、备份路径、沙箱要求、发布策略（MIT / GitHub / 2.43.1） | 现行 |
 | 使用说明 | [`usage.md`](usage.md) | 最终用户/词库维护者 | 日常使用、语言切换、自动更新后处理、还原、词库维护、诊断、许可与免责声明 | 现行 |
 | 开发规范 | [`development.md`](development.md) | 贡献者/维护者 | 分支与提交、版本与变更记录、编码与词库规范、文档规范、安全红线、评审清单 | 现行 |
+| CI 循环验证 | [`CI循环验证.md`](CI循环验证.md) | 开发/维护者/AI | 提交后自动推送并轮询 GitHub Actions `CI` 与 Vercel 落地页部署；失败生成诊断报告供修正代理消费，含停止条件、凭据说明、`status` 协议与安全红线 | 现行 |
 | 测试说明 | [`testing.md`](testing.md) | 开发/测试 | 测试分层、沙箱方法、矩阵、用例清单、当前测试状态与证据、验收指标与缺陷流程 | 现行（13 个集成测试文件 / 62 用例） |
 | 常见问题说明 | [`faq.md`](faq.md) | 所有用户 | 常见疑问与官方/实测依据的解答 | 现行（随问题积累更新） |
 | 术语表 | [`glossary.md`](glossary.md) | 所有人 | 统一术语、界面译名、生命周期状态、关键路径与配置键 | 现行 |
@@ -38,6 +39,7 @@
 - **准备开发或评审**：`docs/architecture.md` → `docs/m1-feasibility.md` → `docs/development.md` → `docs/testing.md`。
 - **词库建设（M2）**：`docs/requirements.md` §4（FR-03/FR-08）→ `docs/architecture.md` §5 → `docs/glossary.md` → `docs/usage.md` §4 → `docs/testing.md` §6。
 - **安装/还原/排障**：`docs/install-deploy.md` → `docs/usage.md` → `docs/faq.md`。
+- **CI 循环与自动修正**：`docs/CI循环验证.md` → `docs/STATE.md` §4.3。
 - **接力执行**：`PROMPT.md` → `docs/TASKS.md` → `docs/STATE.md` → `docs/requirements.md` §7/§8。
 
 ## 3. 文档状态约定

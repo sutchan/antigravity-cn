@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/development.md` |
-| 版本 | v2.1 |
+| 版本 | v2.2 |
 | 日期 | 2026-12-29 |
-| 状态 | 现行（v2.0.2 发布轮更新语言与工具链细则） |
+| 状态 | 现行（v2.0.2 发布轮更新语言与工具链细则；CI 循环验证轮补充 `scripts/` 与 `.githooks/` 约定） |
 | 关联文档 | `docs/architecture.md`、`docs/testing.md`、`docs/glossary.md`、`docs/README.md` |
 
 ## 1. 基本原则
@@ -29,8 +29,11 @@ locales/     # 补充词库、术语表与校验配置（zh-CN/；编译期内�
 manifests/   # 应用版本适配基线（编译期内嵌，可用 --baseline 覆盖）
 tests/       # Rust 集成测试（13 个文件 / 62 用例）与公共/合成夹具
 landing/     # Vercel 静态落地页（index.html / styles.css / app.js）
+scripts/     # 工程脚本（CI 循环验证：ci-loop.mjs、ci-loop/*.mjs 与 ci-loop.config.json；仅 Node 原生 API，零 npm 依赖）
+.githooks/   # git 钩子（post-commit 触发 CI 循环；启用：git config core.hooksPath .githooks）
 docs/        # 项目文档（唯一文档目录，索引 docs/README.md）
 dist/        # 构建产物（源码分发 zip、build-report.json、发布 exe，已 gitignore）
+reports/     # 本地报告（reports/ci-loop/，已 gitignore，不入库）
 .tmp/        # 会话级临时文件（已 gitignore，不入库，任务结束清理）
 ```
 

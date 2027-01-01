@@ -6,7 +6,13 @@
 
 ## [Unreleased]
 
-（暂无未发布变更）
+### Added
+
+- CI 循环验证机制落地（2026-12-29，仅新增工程脚本与文档，未改产品源码、未升版本号）：新增 `scripts/ci-loop.mjs`（CLI：`start` / `poll` / `status`）与 `scripts/ci-loop/`（`config` / `git` / `github` / `vercel` / `report` / `state` / `poll` / `orchestrate`，均 ≤200 行，仅 Node 原生 `fetch` 与标准库，零 npm 依赖）、`scripts/ci-loop.config.json`（`owner: sutchan`、`repo: antigravity-cn`、`branch: main`、`workflow: CI`、`maxFixRounds: 3`、`timeoutMs: 3600000`、`identicalFailureStopCount: 2`、`pollIntervalMs: 30000`、`deploymentGraceMs: 600000`、`maxApiRetries: 2`、`apiTimeoutMs: 20000`）与 `.githooks/post-commit`（过滤 merge/rebase/cherry-pick、`CI_LOOP_ENABLED=0`、`[ci-loop skip]`、非 `main`，后台启动 `start`，Windows Git Bash 兼容，不阻塞提交）。凭据从 `process.env > .env.local > .env` 读取（缺 `GITHUB_TOKEN` / `VERCEL_TOKEN` / `VERCEL_PROJECT_ID` 即 `stopped.json` category=`external`，不匿名访问、不伪造结果）；推送为普通 `git push origin main`（禁止 force push）；仅当 GitHub `CI` 成功且 Vercel 部署 `READY` 才写 `green.json`，失败时按 Rust 项目规则产出中文 `root_cause_hint` / `needsDecision` 并写入 `reports/ci-loop/<sha>/failure.json` 与 `summary.md`（依赖与 `Cargo.lock`、版本一致性、发布/标签/权限三类需用户拍板；`cargo fmt`/`cargo clippy`/`cargo test`/`build-patch` 与 Vercel `landing` 输出目录、`vercel.json` 配置可自动定位）；停止类别含 `limit`/`duplicate`/`timeout`/`external`/`decision`/`local`；`reports/ci-loop/` 下写 `active.json`/`stopped.json`/`green.json`/`events.ndjson`/`latest.md`/`daemon.log` 并支持可选 `CI_LOOP_WEBHOOK_URL`（`CI_LOOP_WEBHOOK_ENABLED=0` 可关闭，地址与 token 不落盘）。
+- 新增文档 `docs/CI循环验证.md`（触发条件、推送前置与安全边界、`.env` 凭据说明、监控与诊断、3 次修正上限与停止条件表、日志/状态/通知、手工命令、`status` JSON 示例、CodeBuddy 自动化代理衔接协议、13 项本地验证 override 变量与安全红线）。
+- `.gitignore` 追加 `/reports/ci-loop/`、`.env`、`.env.local`、`*.log`（`/reports/ci-loop/` 与 `*.log` 覆盖报告目录与 daemon 日志）。
+- `docs/README.md` 文档清单并入 CI 循环验证文档（升至 v2.2）；`docs/STATE.md` 追加本轮 CI 循环机制落地的停点与本地 mock 验证记录（v5.4）；`docs/TASKS.md` 补充本轮落地说明（v2.7，不新增任务清单条目）；`docs/development.md` 目录约定补充 `scripts/`、`.githooks/`、`reports/`（v2.2）。本机仓库已启用 `git config core.hooksPath .githooks`；未提交、未推送，凭据待用户写入 `.env`，IDE 自动化由主理人另行创建。
+
 
 ## [2.0.2] - 2026-12-29
 
