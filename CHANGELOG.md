@@ -2,7 +2,7 @@
 
 本文件记录 antigravity-cn 项目的所有重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本（SemVer）。
 
-> 说明：当前版本为 `2.0.2`（审查修复与模块拆分 + 沙箱复验证据回填的发布版；`2.0.0` 为 Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
+> 说明：当前版本为 `2.0.3`（T-LOC-06 官方词条键变化检测版；`2.0.2` 为审查修复、模块拆分与沙箱复验证据回填的发布版；`2.0.0` 为 Rust 重构版：整套工具链由 Node.js ESM 重写为单一 Rust 二进制 `agcn` + 库 `antigravity_cn`；此前 `1.0.6` 为 Vercel 落地页与 npm 脚本同步版本、`1.0.5` 沙箱证据与 Windows 脚本、`1.0.4` 文档精简、`1.0.3` 中低危加固、`1.0.2` 高危运行时修复、`1.0.1` 构建与发布工作流、`1.0.0` 首个正式版；`0.9.0` 为预发布基线，`0.1.0` 为早期文档基线）。未发布变更记入 `[Unreleased]`，发布时归档为对应版本小节。变更类型：`Added`（新增）、`Changed`（变更）、`Deprecated`（弃用）、`Removed`（移除）、`Fixed`（修复）、`Security`（安全）。
 
 ## [Unreleased]
 
@@ -13,6 +13,17 @@
 - `.gitignore` 追加 `/reports/ci-loop/`、`.env`、`.env.local`、`*.log`（`/reports/ci-loop/` 与 `*.log` 覆盖报告目录与 daemon 日志）。
 - `docs/README.md` 文档清单并入 CI 循环验证文档（升至 v2.2）；`docs/STATE.md` 追加本轮 CI 循环机制落地的停点与本地 mock 验证记录（v5.4）；`docs/TASKS.md` 补充本轮落地说明（v2.7，不新增任务清单条目）；`docs/development.md` 目录约定补充 `scripts/`、`.githooks/`、`reports/`（v2.2）。本机仓库已启用 `git config core.hooksPath .githooks`；未提交、未推送，凭据待用户写入 `.env`，IDE 自动化由主理人另行创建。
 
+
+## [2.0.3] - 2026-12-29
+
+### Added
+
+- 实现 T-LOC-06 官方词条键变化检测（FR-08）：新增只读工具命令 `agcn check-official --official-en <en.json> --official-zh <zh-CN.json>`（支持 `--root`、`--json`、`--out`），按 `whitelist.officialCovered` 的 `officialIds` 检测 `missing-key` / `missing-en` / `missing-zh` / `en-changed` 并报告受影响的自定义覆盖项，同时提示已被新版官方英文覆盖、可评估迁入 `officialCovered` 的 `renderer-extra` 条目；输入语言包直接读取用户本机文件，不修改、不打包、不分发官方词条。核心实现见 `src/official_check.rs`、`src/official_check_io.rs`，CLI 接入 `src/cli.rs`/`src/cli_args.rs`/`src/cli_tools.rs`。
+- 新增 `tests/official_check.rs`（4 用例：匹配基线无影响项、缺失中文/缺失键/英文变化检测、`renderer-extra` 新增官方覆盖提示、CLI 退出码与 JSON 输出）。
+
+### Changed
+
+- 版本升级至 `2.0.3`：`VERSION`、`Cargo.toml`、`Cargo.lock`、README、`CHANGELOG.md`、文档与落地页版本口径同步；`docs/testing.md` §6.1 T-LOC-06 由「待实现」更新为「已验证」。
 
 ## [2.0.2] - 2026-12-29
 

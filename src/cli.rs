@@ -1,6 +1,6 @@
-// src/cli.rs v2.0.1
+// src/cli.rs v2.0.3
 // agcn 单一命令行入口：补丁命令 install/uninstall/status/diagnose 与仓库工具命令
-// validate/check-version/audit-boundaries/review-lexicon/build-patch。
+// validate/check-version/audit-boundaries/review-lexicon/build-patch/check-official。
 
 use crate::cli_args::parse_args;
 use crate::cli_core::run_core_command;
@@ -32,9 +32,8 @@ fn run_inner(argv: &[String]) -> Result<i32, PatchError> {
             print_result(&value, options.json, &text);
             Ok(0)
         }
-        "validate" | "check-version" | "audit-boundaries" | "review-lexicon" | "build-patch" => {
-            run_tool_command(&command, &options)
-        }
+        "validate" | "check-version" | "audit-boundaries" | "review-lexicon" | "build-patch"
+        | "check-official" => run_tool_command(&command, &options),
         _ => Err(usage_error(format!("未知命令：{command}"))),
     }
 }

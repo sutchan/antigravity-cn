@@ -1,4 +1,4 @@
-// src/lib.rs v2.0.1
+// src/lib.rs v2.0.3
 // antigravity-cn 库入口：统一声明共享模块并导出核心 API，二进制 agcn 与集成测试复用。
 
 pub mod asar;
@@ -41,6 +41,8 @@ pub mod logger;
 pub mod main_literals;
 pub mod manifest;
 pub(crate) mod manifest_validate;
+pub mod official_check;
+pub(crate) mod official_check_io;
 pub mod paths;
 pub mod process_check;
 pub mod review_lexicon;

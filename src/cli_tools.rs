@@ -1,5 +1,5 @@
-// src/cli_tools.rs v2.0.1
-// 工具命令执行：validate / check-version / audit-boundaries / review-lexicon / build-patch。
+// src/cli_tools.rs v2.0.3
+// 工具命令执行：validate / check-version / audit-boundaries / review-lexicon / build-patch / check-official。
 
 use crate::audit::{audit_boundaries, render_audit_text};
 use crate::build_patch::run_build_patch;
@@ -7,6 +7,7 @@ use crate::check_version::check_version;
 use crate::cli_args::CliOptions;
 use crate::errors::{usage_error, ExitCode, PatchError};
 use crate::locale_validate::validate_locale_dir;
+use crate::official_check::{check_official_locales, render_official_report};
 use crate::paths::resolve_user_path;
 use crate::review_lexicon::{
     build_review_data, render_review_markdown, review_json, ReviewOptions,
@@ -148,6 +149,48 @@ pub(crate) fn run_tool_command(command: &str, options: &CliOptions) -> Result<i3
                 Ok(1)
             }
         },
+        "check-official" => {
+            let en_arg = options
+                .official_en
+                .as_deref()
+                .ok_or_else(|| tool_error("缺少 --official-en <path>"))?;
+            let zh_arg = options
+                .official_zh
+                .as_deref()
+                .ok_or_else(|| tool_error("缺少 --official-zh <path>"))?;
+            let en_path = resolve_user_path(Some(en_arg), Path::new("."))?;
+            let zh_path = resolve_user_path(Some(zh_arg), Path::new("."))?;
+            let en_text = fs::read_to_string(&en_path).map_err(|err| {
+                PatchError::new(ExitCode::IoFailed, format!("无法读取官方 en.json：{err}"))
+            })?;
+            let zh_text = fs::read_to_string(&zh_path).map_err(|err| {
+                PatchError::new(
+                    ExitCode::IoFailed,
+                    format!("无法读取官方 zh-CN.json：{err}"),
+                )
+            })?;
+            let report = check_official_locales(&root, &en_text, &zh_text)?;
+            let output = if options.json {
+                let mut text = serde_json::to_string_pretty(&report).map_err(|err| {
+                    PatchError::new(ExitCode::Internal, format!("报告序列化失败：{err}"))
+                })?;
+                text.push('\n');
+                text
+            } else {
+                render_official_report(&report)
+            };
+            if let Some(target) = resolve_out(&options.out)? {
+                write_output_file(&target, &output)?;
+                println!("已写入官方词条检测报告：{}", target.display());
+            } else {
+                print!("{output}");
+            }
+            Ok(if report.affected_entries.is_empty() {
+                0
+            } else {
+                1
+            })
+        }
         _ => Err(usage_error(format!("未知命令：{command}"))),
     }
 }

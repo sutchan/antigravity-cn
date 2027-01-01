@@ -5,7 +5,7 @@
 | 文档路径 | `docs/testing.md` |
 | 版本 | v2.2 |
 | 日期 | 2026-12-29 |
-| 状态 | 现行（Rust 自动化测试：13 个集成测试文件 / 62 用例；当前版本 2.0.2；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
+| 状态 | 现行（Rust 自动化测试：14 个集成测试文件 / 66 用例；当前版本 2.0.3；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -22,7 +22,7 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 自动化测试套件（`tests/*.rs`） | 13 个集成测试文件 / 62 用例，`cargo test --offline` 全绿：`cli_hardening`（6）、`cli_lifecycle`（7）、`cli_rollback`（3）、`cli_rollback_resilience`（1）、`core_hardening`（5）、`full_build`（7）、`landing`（3）、`lexicon_tools`（5）、`locale_validation`（6）、`main_literals`（3）、`runtime_contract`（7）、`runtime_static`（5）、`tool_commands`（4） |
+| 自动化测试套件（`tests/*.rs`） | 14 个集成测试文件 / 66 用例，`cargo test --offline` 全绿：`cli_hardening`（6）、`cli_lifecycle`（7）、`cli_rollback`（3）、`cli_rollback_resilience`（1）、`core_hardening`（5）、`full_build`（7）、`landing`（3）、`lexicon_tools`（5）、`locale_validation`（6）、`main_literals`（3）、`official_check`（4）、`runtime_contract`（7）、`runtime_static`（5）、`tool_commands`（4） |
 | CI 配置 | `.github/workflows/ci.yml`：push/PR 到 `main`/`develop` 时于 `windows-latest` / Rust stable 运行 `cargo fmt --all -- --check`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked`、`cargo run --locked -- --version`、`cargo run --locked -- build-patch` 并上传构建产物与报告；`release.yml` 在 `push tag v*` 时校验标签与 `VERSION`、运行测试与构建、编译 release 二进制并发布资产，详见 §10 |
 | 词库静态校验 | `src/locale_validate.rs`（`agcn validate`）：校验 `locales/zh-CN/` 四份词库（结构、占位符、术语、白名单、候选覆盖自洽），当前通过：renderer-extra 197、main 270、glossary 30 术语、whitelist 293 候选 |
 | 工具子命令端到端 | `tests/tool_commands.rs`：`--version`/`--help`/无参数、`validate`、`check-version`、`build-patch`（报告与源码 zip）以编译产物子进程真实运行 |
@@ -186,7 +186,7 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 | T-LOC-03 | 占位符/变量集合（`{name}`、`{count}`、`$1`、`$NAME$` 等）与英文一致 | 已验证（`tests/locale_validation.rs`） |
 | T-LOC-04 | 无非法控制字符、无整句未翻译残留、HTML 标签/快捷键文本一致 | 已验证（`tests/locale_validation.rs`） |
 | T-LOC-05 | 覆盖官方词条的条目必须写明原因；术语与 `docs/glossary.md`/官方词条一致 | 已验证（`tests/locale_validation.rs`） |
-| T-LOC-06 | 官方 `zh-CN.json` 键变化检测：报告受影响的自定义覆盖项 | 待实现 |
+| T-LOC-06 | 官方 `zh-CN.json` / `en.json` 键变化检测：按 `whitelist.officialCovered` 的 `officialIds` 检测 `missing-key` / `missing-en` / `missing-zh` / `en-changed` 并报告受影响项，同时提示已被新版官方英文覆盖、可迁入 `officialCovered` 的 `renderer-extra` 条目 | 已验证（`tests/official_check.rs` 4 用例 + `agcn check-official --official-en/--official-zh`，只读、不打包官方词条；2026-12-29，2.0.3） |
 
 ### 6.2 补丁生命周期（L3）
 
@@ -285,7 +285,7 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 ## 10. CI 配置
 
 - 运行环境：GitHub Actions `windows-latest`（Rust stable），工作流 `.github/workflows/ci.yml`；触发为 `push` / `pull_request` 到 `main` / `develop`（`permissions: contents: read`、按分支取消过期运行、20 分钟超时）。
-- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（13 个集成测试文件 / 62 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch` 端到端）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
+- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（14 个集成测试文件 / 66 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch`/`check-official` 端到端）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
 - 版本一致性：`src/check_version.rs`（`agcn check-version`）以 `VERSION` 与 `Cargo.toml` 为基准，核对 README 徽章/当前状态标题、`CHANGELOG.md` 对应版本小节、关键文档版本示例与两项工作流关键步骤。
 - 补丁构建门禁：`agcn build-patch`（`src/build_patch.rs`）以 `src/fixtures.rs` 合成夹具验证 `minimal`/`full` 构建与生命周期，输出 `dist/build-report.json` 与 `dist/antigravity-cn-v<版本>-source.zip`；报告标注 `fixtureOnly: true`，产物不含 Antigravity 官方文件，写入 `dist/` 并 gitignore。
 - 标签发布：`.github/workflows/release.yml` 在 `push tag v*` 时校验标签与 `VERSION` 一致、运行 `cargo test --locked` 与 `build-patch`、`cargo build --release --locked` 编译 `agcn.exe`，通过 `softprops/action-gh-release@v2` 上传源码 zip、构建报告与 `dist/agcn-v<版本>-windows-x64.exe`。

@@ -3,12 +3,12 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/TASKS.md` |
-| 版本 | v2.7 |
+| 版本 | v2.8 |
 | 日期 | 2026-12-29 |
 | 状态 | 现行（唯一任务清单；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/STATE.md`、`docs/requirements.md`、`docs/testing.md` |
 
-本文件只保留未完成与受阻项。已完成阶段（M0～M4 核心）与各版本交付物见 `CHANGELOG.md`、`docs/requirements.md` §8 与 `docs/testing.md`，不在本文件重复维护。v2.0.0（Rust 重构版）、v2.0.1（审查修复与模块拆分）与 v2.0.2（沙箱复验证据回填与发布产物重建，当前版本）已交付：单一二进制 `agcn`、13 个 Rust 集成测试文件 / 62 用例、文档/CI/落地页同步，详见 `CHANGELOG.md` [2.0.2]/[2.0.1]/[2.0.0] 与 `docs/STATE.md`。2026-12-29 另落地「CI 循环验证」工程机制（`scripts/ci-loop.mjs`、`scripts/ci-loop/*.mjs`、`scripts/ci-loop.config.json`、`.githooks/post-commit`、`docs/CI循环验证.md`，不新增本文任务条目、不升版本号，见 `CHANGELOG.md [Unreleased]` 与 `docs/STATE.md` §4.3）。
+本文件只保留未完成与受阻项。已完成阶段（M0～M4 核心）与各版本交付物见 `CHANGELOG.md`、`docs/requirements.md` §8 与 `docs/testing.md`，不在本文件重复维护。v2.0.0（Rust 重构版）、v2.0.1（审查修复与模块拆分）、v2.0.2（沙箱复验证据回填与发布产物重建）与 v2.0.3（T-LOC-06 官方词条键变化检测，当前版本）已交付：单一二进制 `agcn`、14 个 Rust 集成测试文件 / 66 用例、文档/CI/落地页同步，详见 `CHANGELOG.md` [2.0.3]/[2.0.2]/[2.0.1]/[2.0.0] 与 `docs/STATE.md`。2026-12-29 另落地「CI 循环验证」工程机制（`scripts/ci-loop.mjs`、`scripts/ci-loop/*.mjs`、`scripts/ci-loop.config.json`、`.githooks/post-commit`、`docs/CI循环验证.md`，不新增本文任务条目、不升版本号，见 `CHANGELOG.md [Unreleased]` 与 `docs/STATE.md` §4.3）。
 
 ## 1. 未完成且未被阻塞（按执行顺序）
 
@@ -25,6 +25,6 @@
 
 ## 3. 待确认决策（暂停并弹窗，不写死口径）
 
-已确认（见 `docs/requirements.md` §0 与 §10）：许可 MIT；仅通过 GitHub 仓库/Release 分发（不发布 npm）；支持政策仅 Windows 10/11 x64 + Antigravity 2.43.1；工具形态维持 CLI，不提供图形界面也不提供 `.cmd`/`.ps1` 包装脚本（§10 第 1 条）；不提供守护模式，更新后用户手动重跑 `install`，已有 `repatch-after-update` 检测与提示（第 3 条）；词库人工终审采用「抽查确认后统一改标 `reviewed`」流程（第 4 条）；当前版本 `2.0.1`（首个正式版本 `1.0.0` 于 2026-12-26 发布）。
+已确认（见 `docs/requirements.md` §0 与 §10）：许可 MIT；仅通过 GitHub 仓库/Release 分发（不发布 npm）；支持政策仅 Windows 10/11 x64 + Antigravity 2.43.1；工具形态维持 CLI，不提供图形界面也不提供 `.cmd`/`.ps1` 包装脚本（§10 第 1 条）；不提供守护模式，更新后用户手动重跑 `install`，已有 `repatch-after-update` 检测与提示（第 3 条）；词库人工终审采用「抽查确认后统一改标 `reviewed`」流程（第 4 条）；当前版本 `2.0.3`（首个正式版本 `1.0.0` 于 2026-12-26 发布）。
 
-仍待确认：无（工具形态、守护模式、词库终审流程三项已于 2026-12-28 确认）；`T-M2-01` 待用户抽查确认，`T-LOC-06`（官方 `zh-CN.json` 键变化检测）仍待实现，二者分别在 §2 与 `docs/testing.md` §6.1 跟踪。
+仍待确认：无（工具形态、守护模式、词库终审流程三项已于 2026-12-28 确认）；`T-M2-01` 待用户抽查确认（§2）；`T-LOC-06`（官方 `zh-CN.json` 键变化检测）已于 2026-12-29 随 2.0.3 实现并经 `tests/official_check.rs` 验证，见 `docs/testing.md` §6.1。

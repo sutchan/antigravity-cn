@@ -5,10 +5,10 @@
 | 文档路径 | `docs/usage.md` |
 | 版本 | v1.8 |
 | 日期 | 2026-12-29 |
-| 状态 | 现行（当前版本 2.0.2；`minimal` 与 `full` 模式均可用） |
+| 状态 | 现行（当前版本 2.0.3；`minimal` 与 `full` 模式均可用） |
 | 关联文档 | `docs/install-deploy.md`、`docs/faq.md`、`docs/glossary.md`、`docs/requirements.md` |
 
-> **当前状态提示**：项目版本 `2.0.2`（Rust 重构版），补丁工具以单一 Rust 二进制 `agcn` 提供（词库、基线与运行时脚本编译期内嵌，运行时不依赖 Node.js），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式；未逐项验证的手工边界见 `docs/testing.md` §2.3 与 §6。
+> **当前状态提示**：项目版本 `2.0.3`（Rust 重构版），补丁工具以单一 Rust 二进制 `agcn` 提供（词库、基线与运行时脚本编译期内嵌，运行时不依赖 Node.js），支持 `minimal`（官方 zh-CN 启用 + 渲染层缺口 DOM 翻译）与 `full`（主进程菜单/对话框/托盘/辅助页面汉化）两种模式；未逐项验证的手工边界见 `docs/testing.md` §2.3 与 §6。
 
 ## 1. 适用对象
 
@@ -126,7 +126,7 @@ Antigravity 会自动更新并整体替换安装目录，已打补丁会被覆�
 
 1. 提取新版 `app.asar`，核对版本、文件哈希与注入锚点是否变化；
 2. 更新适配清单（`manifests/baseline-<版本>.json`，含原始哈希与锚点）；
-3. 对比官方 `zh-CN.json` 键变化，报告受影响的自定义覆盖项；
+3. 运行 `agcn check-official --official-en <en.json> --official-zh <zh-CN.json>` 对比官方 `zh-CN.json` / `en.json` 键变化，报告受影响的自定义覆盖项（`missing-key` / `missing-en` / `missing-zh` / `en-changed`）与可迁入 `officialCovered` 的 `renderer-extra` 条目；输入文件只读，不修改、不打包官方词条；
 4. 复跑 `cargo test --offline` 与沙箱回归（见 `docs/testing.md`），记录结果；
 5. 发布适配更新并在 `CHANGELOG.md` 注明支持版本区间（当前支持政策：仅 Windows 10/11 x64 + Antigravity `2.43.1`）。
 
@@ -139,7 +139,7 @@ agcn status [--json]     # 只读查看安装状态、当前哈希、版本、�
 agcn diagnose [--json]   # 只读输出环境、路径、基线、检测版本、锚点、运行中进程与状态
 ```
 
-`diagnose` 输出包含：工具版本、平台、安装目录/数据目录/备份/清单/日志/基线路径、基线是否存在、基线信息、检测到的应用版本、锚点是否正常、运行中进程列表、当前状态与哈希摘要。`--version` 查看工具版本（当前 `2.0.2`），`--help` 查看全部选项与退出码。
+`diagnose` 输出包含：工具版本、平台、安装目录/数据目录/备份/清单/日志/基线路径、基线是否存在、基线信息、检测到的应用版本、锚点是否正常、运行中进程列表、当前状态与哈希摘要。`--version` 查看工具版本（当前 `2.0.3`），`--help` 查看全部选项与退出码。
 
 `status` 可能返回 `not-installed`、`patched`、`cleanup-only` 或 `manifest-invalid`（清单损坏时附带 `manifestError`，不崩溃）；`--json` 模式下错误以 `{ "error": { "exitCode", "message" } }` JSON 输出到 stderr。卸载时若 `app.asar` 哈希与补丁记录不一致，会区分 `cleanup-only` 的 `already-original`（已是原版）/`app-updated`（版本变化）原因，同版本未知改动则保留备份与清单并以退出码 12 拒绝。工具日志位于 `<data-dir>/logs/patch.log`（默认 `%LOCALAPPDATA%\antigravity-cn\logs\patch.log`），不写入应用日志目录；日志仅记录操作与哈希，不记录账号、Cookie、Token，并对凭据字段与用户目录路径做脱敏（Bearer/Token/密码值替换为 `[redacted]`，用户目录替换为 `%USER%` 占位符）。
 

@@ -1,6 +1,6 @@
 # Antigravity 简体中文汉化（antigravity-cn）
 
-[![Version](https://img.shields.io/badge/version-2.0.2-brightgreen.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-2.0.3-brightgreen.svg)](VERSION)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue.svg)](docs/install-deploy.md)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.43.1-blueviolet.svg)](manifests/baseline-2.43.1.json)
@@ -49,7 +49,8 @@ agcn check-version                  # 版本一致性检查（VERSION / Cargo.to
 agcn audit-boundaries               # M4 边界静态审计（词库覆盖与注入符号，仅静态检查）
 agcn review-lexicon                 # 词库人工终审对照表（支持 --kind/--module/--status/--sample/--seed/--format/--out）
 agcn build-patch                    # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
-cargo test --offline                # 全量自动化测试（13 个集成测试文件 / 62 用例，含 validate/check-version/边界审计）
+agcn check-official --official-en <en.json> --official-zh <zh-CN.json>  # 官方词条键变化检测（T-LOC-06，只读）
+cargo test --offline                # 全量自动化测试（14 个集成测试文件 / 66 用例，含 validate/check-version/check-official/边界审计）
 cargo run --offline -- build-patch  # 等价于 agcn build-patch
 ```
 
@@ -57,7 +58,7 @@ cargo run --offline -- build-patch  # 等价于 agcn build-patch
 - 机器可读输出：普通命令加 `--json`；退出码 `0/1/2/10/11/12/13/14` 含义见 [`docs/install-deploy.md`](docs/install-deploy.md)。
 - 完整步骤、注意事项与卸载/重打流程见 [`docs/install-deploy.md`](docs/install-deploy.md) 与 [`docs/usage.md`](docs/usage.md)。
 
-## 当前状态（`2.0.2` 正式版）
+## 当前状态（`2.0.3` 正式版）
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
@@ -69,8 +70,8 @@ cargo run --offline -- build-patch  # 等价于 agcn build-patch
 | M5 持续维护 | 跟随 Antigravity 新版本适配 | 规划中 |
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
-- 项目版本：`2.0.2`（Rust 重构版；历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
-- 门禁：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（13 个集成测试文件 / 62 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）与 `agcn build-patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产（源码 zip、构建报告与 Windows 二进制）。
+- 项目版本：`2.0.3`（Rust 重构版；历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
+- 门禁：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（14 个集成测试文件 / 66 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）与 `agcn build-patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产（源码 zip、构建报告与 Windows 二进制）。
 
 ## 安全与退出码
 
@@ -118,14 +119,14 @@ cargo run --offline -- build-patch  # 等价于 agcn build-patch
 antigravity-cn/
 ├─ README.md                     # 项目说明（本文件）
 ├─ LICENSE                       # MIT 许可（不含官方词条与 Antigravity 程序文件）
-├─ VERSION / Cargo.toml / Cargo.lock  # 版本号（2.0.2）与 Rust 包清单（依赖锁定）
+├─ VERSION / Cargo.toml / Cargo.lock  # 版本号（2.0.3）与 Rust 包清单（依赖锁定）
 ├─ vercel.json / landing/        # Vercel 静态落地页部署配置与页面资源
 ├─ PROMPT.md / CHANGELOG.md      # 接力执行指令与版本变更记录
 ├─ src/                          # Rust 源码：main/lib 入口、CLI 子命令、补丁核心（asar、原子写入、注入构建、安装/卸载/诊断、词库校验与审校、审计、zip、构建验证）
 ├─ runtime/                      # 注入到应用内的运行时脚本（渲染层字典、主进程菜单/壳层、翻译核心，随二进制编译期内嵌）
 ├─ locales/zh-CN/                # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist）
 ├─ manifests/                    # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点）
-├─ tests/                        # Rust 集成测试（13 个文件 / 62 用例）、公共夹具与合成 asar 夹具
+├─ tests/                        # Rust 集成测试（14 个文件 / 66 用例）、公共夹具与合成 asar 夹具
 ├─ docs/                         # 项目文档（索引见 docs/README.md）
 ├─ dist/                         # 构建产物（源码分发 zip、build-report.json、发布 exe，已 gitignore）
 ├─ .github/                      # CI（workflows/ci.yml）、标签发布（workflows/release.yml）、社区健康文件与 Issue / PR 模板

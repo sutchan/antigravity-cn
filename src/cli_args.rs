@@ -1,4 +1,4 @@
-// src/cli_args.rs v2.0.1
+// src/cli_args.rs v2.0.3
 // CLI 参数定义与解析：帮助文本、选项结构体与参数校验（拒绝未知参数与缺失值）。
 
 use crate::errors::{usage_error, PatchError};
@@ -23,6 +23,7 @@ pub fn help_text() -> String {
   audit-boundaries   静态审计系统 UI 词库覆盖与注入符号（--json / --out）
   review-lexicon     生成词库人工终审对照表（--kind/--module/--status/--sample/--seed/--format/--out）
   build-patch        合成夹具验证 minimal/full 构建与生命周期，输出 dist 报告与源码 zip
+  check-official     官方 en.json / zh-CN.json 键变化检测（--official-en/--official-zh，只读）
 
 选项：
   --install-dir <path>  覆盖 Antigravity 安装目录（默认 {}）
@@ -30,6 +31,8 @@ pub fn help_text() -> String {
   --baseline <path>     覆盖应用适配基线文件（默认使用编译期内嵌基线）
   --mode <minimal|full> 安装模式（默认 minimal；full 含主进程壳层中文汉化）
   --root <path>         工具命令的仓库根目录（默认当前目录）
+  --official-en <path>  官方 en.json 路径（check-official 必填，只读）
+  --official-zh <path>  官方 zh-CN.json 路径（check-official 必填，只读）
   --json                以 JSON 输出命令结果（错误时向 stderr 输出 JSON）
   -h, --help            显示帮助
   -v, --version         显示版本
@@ -52,6 +55,8 @@ pub struct CliOptions {
     pub baseline: Option<String>,
     pub mode: String,
     pub root: Option<String>,
+    pub official_en: Option<String>,
+    pub official_zh: Option<String>,
     pub out: Option<String>,
     pub kind: String,
     pub module: Option<String>,
@@ -72,6 +77,8 @@ impl Default for CliOptions {
             baseline: None,
             mode: "minimal".to_string(),
             root: None,
+            official_en: None,
+            official_zh: None,
             out: None,
             kind: "all".to_string(),
             module: None,
@@ -95,7 +102,8 @@ pub fn parse_args(argv: &[String]) -> Result<(Option<String>, CliOptions), Patch
             "-v" | "--version" => options.version = true,
             "--all" => options.sample = 0,
             "--install-dir" | "--data-dir" | "--baseline" | "--mode" | "--root" | "--out"
-            | "--kind" | "--module" | "--status" | "--sample" | "--seed" | "--format" => {
+            | "--official-en" | "--official-zh" | "--kind" | "--module" | "--status"
+            | "--sample" | "--seed" | "--format" => {
                 let Some(value) = argv.get(i + 1) else {
                     return Err(usage_error(format!("选项 {arg} 缺少参数值")));
                 };
@@ -108,6 +116,8 @@ pub fn parse_args(argv: &[String]) -> Result<(Option<String>, CliOptions), Patch
                     "--baseline" => options.baseline = Some(value.clone()),
                     "--mode" => options.mode = value.clone(),
                     "--root" => options.root = Some(value.clone()),
+                    "--official-en" => options.official_en = Some(value.clone()),
+                    "--official-zh" => options.official_zh = Some(value.clone()),
                     "--out" => options.out = Some(value.clone()),
                     "--kind" => options.kind = value.clone(),
                     "--module" => options.module = Some(value.clone()),
