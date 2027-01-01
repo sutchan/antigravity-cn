@@ -6,6 +6,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- 真实应用沙箱验证证据回填（2026-12-29，仅文档，未改产品代码/未提升版本号）：`docs/testing.md` 新增 §2.8「T-MENU-04 与 T-SAFE-04 真实应用沙箱复验（2026-12-29，2.0.1）」，记录 Rust 版 `agcn`（`install --mode full`）在真实 Antigravity 2.43.1 沙箱中的故障变体构造、注入命中、主进程菜单树、渲染层词库拦截回退、网络/存储/Cookie 核对、清理与真实安装目录哈希复核；`docs/TASKS.md` T-M4-01 移除已闭环的两项；`docs/STATE.md` 追加本轮门禁实测输出。
+
+### Changed
+
+- 验证状态更新：T-MENU-04（主进程菜单重建异常时保留官方菜单）与 T-SAFE-04（词库请求失败回退官方 `en`）由「部分」改为「已验证（`docs/testing.md` §2.8）」——`v4-menu-fault.asar` 三个菜单钩子均抛错后官方英文菜单与 role/accelerator 完整保留、异常 0、无白屏（`stableAtMs=9,370 ms`）；CDP `Fetch` 拦截真实 `zh-CN.json` 后应用自动请求官方 `en.json`，页面英文无白屏且主进程菜单仍为中文（`stableAtMs=9,214 ms`）。
+- `docs/STATE.md` §3 已知坑校准：本机 MSVC 实测版本为 `14.44.35207`（原记 `14.52.37025` 在本机不存在），链接器 `PATH`/`LIB` 路径按实测更新。
+- 本轮实测未发现产品源码缺陷；`docs/testing.md` §2.7 与 §6 中受影响的「部分」口径同步修正，其余真实手工边界（设置页/横幅/系统对话框/托盘/SSH/远程/设备授权/计算机使用/WSL 菜单/聊天区 DOM/T-SAFE-05 全量哈希）保持未验证记录。
+
 ## [2.0.1] - 2026-12-29
 
 ### Fixed

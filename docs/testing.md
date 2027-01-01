@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v2.0 |
+| 版本 | v2.1 |
 | 日期 | 2026-12-29 |
-| 状态 | 现行（Rust 自动化测试：13 个集成测试文件 / 62 用例；当前版本 2.0.1；部分手工边界未逐项验证，见 §2.3、§2.7 与 §6） |
+| 状态 | 现行（Rust 自动化测试：13 个集成测试文件 / 62 用例；当前版本 2.0.1；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -18,7 +18,7 @@
 
 ## 2. 当前测试状态
 
-截至 2026-12-29（项目版本 2.0.1，Rust 重构版；M1/M2/M3 完成，M4 `minimal` 真实 CDP 沙箱回归、`full` 真实应用隔离回归与故障注入/网络抓包/DOM 抽样在 Node 版时期完成并保留证据）：
+截至 2026-12-29（项目版本 2.0.1，Rust 重构版；M1/M2/M3 完成，M4 `minimal` 真实 CDP 沙箱回归、`full` 真实应用隔离回归与故障注入/网络抓包/DOM 抽样在 Node 版时期完成并保留证据；同日另以 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，见 §2.8）：
 
 | 项 | 状态 |
 | --- | --- |
@@ -30,12 +30,13 @@
 | M1 沙箱 PoC 实测 | 已完成（Node 版时期，证据见 `docs/m1-feasibility.md`）：官方中文启用、主进程菜单重建、补丁生命周期与 DOM 翻译层 |
 | M4 真实应用 CDP 沙箱回归（`minimal`） | 已完成（2026-12-26，证据见 §2.1）：真实 2.43.1 安装目录复制到 `.tmp/` 沙箱，`lang=zh-CN`、页面中文、DOM 翻译与跳过规则通过，真实目录哈希前后一致 |
 | `full` 模式真实 asar 副本沙箱 + 真实应用隔离回归 | 已完成（2026-12-26，证据见 §2.2～§2.3）：9 项 `modifiedFiles`、两处锚点注入与 3 个模块无占位残留、字面量替换生效、卸载逐字节还原；隔离沙箱中加载遮罩、Hub 引导页与主进程菜单树通过 |
-| 故障注入/网络抓包/运行时 DOM 抽样 | 已完成（2026-12-28，证据见 §2.7）：T-SAFE-01 通过；T-SAFE-02 通过；T-DOM-05/06 引导页段 19/19 通过；T-SAFE-04 真实 `zh-CN.json` 请求失败拦截未取得有效证据（标「部分」） |
+| 故障注入/网络抓包/运行时 DOM 抽样 | 已完成（2026-12-28，证据见 §2.7）：T-SAFE-01 通过；T-SAFE-02 通过；T-DOM-05/06 引导页段 19/19 通过；该轮真实 `zh-CN.json` 请求失败拦截未取得有效证据（当时标「部分」，已于 2.0.1 周期复验通过，见 §2.8） |
+| 故障注入降级与真实 `zh-CN.json` 拦截复验（2.0.1） | 已完成（2026-12-29，证据见 §2.8）：Rust 版 `agcn` 在真实应用沙箱完成 T-MENU-04 通过（`v4-menu-fault.asar` 三钩子均抛错，官方英文菜单与 role/accelerator 完整保留、无崩溃无白屏、异常 0）与 T-SAFE-04 通过（Fetch 拦截 `zh-CN.json` 后自动回退官方 `en.json`，页面英文无白屏、主进程菜单仍为中文）；真实安装目录三文件哈希与 `.gemini` mtime 前后一致 |
 | 真实安装目录复核 | 历次沙箱回归前后一致：`app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ecaae62e…c5bca2cf`、`language_server.exe` `4983d9bd…7b58152674` 未变化；真实 `.gemini` mtime 仍为 `2026-08-12T15:38:59.0727954Z` |
-| v2.0.0 Rust 版验证范围 | 自动化测试与 `agcn build-patch` 基于 `src/fixtures.rs` 合成夹具（`tests/` 内断言覆盖 minimal/full 安装、幂等、诊断、卸载、回滚、模式切换、损坏清单与不兼容拒绝）；**未重跑**真实应用隔离沙箱（Rust 版与 Node 版的注入脚本与词库字节一致，真实应用回归证据沿用 Node 版时期记录） |
-| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；已登录真实 profile 的设置页/横幅/菜单点击与聊天区 DOM 抽样；系统对话框、托盘点击与系统通知弹出；SSH/远程/设备授权/计算机使用问答；真实 `zh-CN.json` 请求失败回退（T-SAFE-04 部分，§2.7）；主进程菜单钩子抛错降级（T-MENU-04 变体已生成未运行）；T-SAFE-05 全量哈希对比；T-LOC-06 未实现；真实应用中 JS 运行时的动态行为（无 JS 引擎，仅静态契约 + 原有 Node 版时期实测证据） |
+| v2.0.0 Rust 版验证范围 | 自动化测试与 `agcn build-patch` 基于 `src/fixtures.rs` 合成夹具（`tests/` 内断言覆盖 minimal/full 安装、幂等、诊断、卸载、回滚、模式切换、损坏清单与不兼容拒绝）；2.0.1 周期已用 Rust 版 `agcn`（`install --mode full`）在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04（§2.8），其余真实应用回归证据仍沿用 §2.1～§2.3、§2.7 |
+| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；已登录真实 profile 的设置页/横幅/菜单点击与聊天区 DOM 抽样；系统对话框、托盘点击与系统通知弹出；SSH/远程/设备授权/计算机使用问答；WSL 菜单项（本机安全策略阻止应用启动 `wsl.exe`，见 §2.8）；T-SAFE-05 全量哈希对比；T-LOC-06 未实现；真实应用中 JS 运行时的动态行为（无 JS 引擎，仅静态契约 + 真实应用运行时段证据） |
 
-> **v2.0.0 测试迁移说明**：原 Node 版 25 个 `tests/*.test.mjs`（74 用例）在 Rust 版重构为 13 个 `tests/*.rs`（62 用例）。其中依赖 `node:vm` 的「翻译核心行为」「菜单/壳层假 Electron 对象行为」测试改为静态契约断言（`tests/runtime_static.rs`）；`inject_build` 的锚点/重复/缺失/balance 校验在 `tests/full_build.rs`、`tests/main_literals.rs` 与 `tests/runtime_contract.rs` 中直接对 Rust 构建函数执行；其余生命周期、回滚、加固、词库校验、审校/审计与端到端命令测试保持等价覆盖。历史 Node 版时期的真实应用证据（§2.1～§2.7）仍为当前发布的有效记录。
+> **v2.0.0 测试迁移说明**：原 Node 版 25 个 `tests/*.test.mjs`（74 用例）在 Rust 版重构为 13 个 `tests/*.rs`（62 用例）。其中依赖 `node:vm` 的「翻译核心行为」「菜单/壳层假 Electron 对象行为」测试改为静态契约断言（`tests/runtime_static.rs`）；`inject_build` 的锚点/重复/缺失/balance 校验在 `tests/full_build.rs`、`tests/main_literals.rs` 与 `tests/runtime_contract.rs` 中直接对 Rust 构建函数执行；其余生命周期、回滚、加固、词库校验、审校/审计与端到端命令测试保持等价覆盖。历史 Node 版时期的真实应用证据（§2.1～§2.7）仍为当前发布的有效记录；2.0.1 周期由 Rust 版 `agcn` 在真实应用沙箱取得的证据见 §2.8。
 
 ### 2.1 M4 真实应用 CDP 沙箱回归记录（2026-12-26，Node 版时期）
 
@@ -88,13 +89,45 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 | `v1-fault-all.asar` | preload 内联主世界脚本与 `agy-i18n-main.js` 整体替换为抛错脚本 | 回退英文正常启动、无白屏，仅 1 条预期异常（T-SAFE-01 通过） |
 | `v2-dict-empty.asar` | 主世界词典与 `MAIN_PAIRS` 置空 | 官方中文正常、DOM 层停用、无异常（T-SAFE-04 变体通过） |
 | `v3-fallback-en.asar` | 去掉 flags/WebSocket 包装且词典清空、`MAIN_PAIRS=[]` | 回退官方 `en`、无白屏（T-SAFE-04 变体通过） |
-| `v4-menu-fault.asar` | `agy-i18n-main-menu.js` 菜单/托盘/应用菜单函数均抛错 | **已生成未运行**（T-MENU-04 真实降级待验） |
+| `v4-menu-fault.asar` | `agy-i18n-main-menu.js` 菜单/托盘/应用菜单函数均抛错 | 该轮**已生成未运行**；2.0.1 周期已运行并通过（T-MENU-04，见 §2.8） |
 
-**真实 `zh-CN.json` 请求失败拦截**：因宿主机 CPU 持续 100% 负载下应用本地服务未就绪（仅 Document 请求、`Missing LS CSRF token cookie`），未取得有效回退证据，**不计为通过**（T-SAFE-04 部分）。
+**真实 `zh-CN.json` 请求失败拦截（1.0.5 轮）**：因宿主机 CPU 持续 100% 负载下应用本地服务未就绪（仅 Document 请求、`Missing LS CSRF token cookie`），该轮未取得有效回退证据，**当轮不计为通过**；2.0.1 周期低负载复验通过（T-SAFE-04，见 §2.8）。
 
 **网络抓包与存储核对（T-SAFE-02）**：原版/补丁/故障场景请求主机集合一致（仅本机回环与 `fonts.googleapis.com`/`fonts.gstatic.com`）；WebSocket 均为回环 `connect-websocket`，含 `enable-i18n` 帧为 0；`document.cookie` 为空、叠加 Cookie 0 个、`localStorage` 仅官方 `agy_session_csrf_token`、`sessionStorage` 空；运行时脚本静态审计无网络/存储 API。
 
 **运行时 DOM 动态抽样（T-DOM-05/06，真实引导页 19/19 通过）**：动态插入文本、`placeholder/title/aria-label` 属性、`characterData`、`replaceChildren` 均被翻译；`PRE`/`contenteditable`/`data-agy-i18n-skip`/`TEXTAREA`/嵌套跳过保持英文；整句、半句、中英混合、路径、品牌、模板 `Open {appName}` 不误译；首尾空白保留。
+
+### 2.8 T-MENU-04 与 T-SAFE-04 真实应用沙箱复验（2026-12-29，2.0.1）
+
+**环境与基线**：Windows 11 IoT Enterprise LTSC 2024 x64；Antigravity 2.43.1（真实安装目录 `%LOCALAPPDATA%\Programs\antigravity`，测试期间未改动）。真实基线：`app.asar` 8,688,903 B / SHA-256 `8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2`、`Antigravity.exe` 246,746,776 B / `ecaae62e…c5bca2cf`、`resources\bin\language_server.exe` 256,059,616 B / `4983d9bd…7b58152674`、真实 `.gemini` mtime `2026-08-12T15:38:59.0727954Z`。
+
+**本轮门禁实测（QA 独立复跑，2026-12-29）**：`cargo fmt --all -- --check` → 0；`cargo clippy --offline --all-targets -- -D warnings` → 0；`cargo test --offline --locked` → 0（13 个集成测试文件 / 62 用例，逐文件计数与 §2 状态表一致）；`cargo run --offline --locked -- build-patch` → 0（`minimal` 1101 B → 92627 B、`full` 1101 B → 127632 B，`patchedSha256` 与 `docs/STATE.md` §4 记录一致）；`dist/agcn-v2.0.1-windows-x64.exe` 的 `--version`（2.0.1）/`check-version`/`validate`/`audit-boundaries` 均通过。宿主机可用空间：E 盘 208.6 GB、C 盘 23.3 GB；本机 MSVC 实测版本 `14.44.35207`（`docs/STATE.md` §3 已校准）。
+
+**沙箱构造**：真实安装目录完整复制到 `.tmp/sb1/app`（458 文件 / 653.4 MB）；新构建 `agcn.exe install --mode full --install-dir … --data-dir … --json` 退出码 0：`status=patched`、`appVersion=2.43.1`、`patchedSha256=eda67063c601961cf447e748a977e680c2a477a81e2b503bb759382b8bef5d92`、`modifiedFiles` 9 项。两个场景各自独立重定向 `USERPROFILE`/`HOME`/`APPDATA`/`LOCALAPPDATA`/`TEMP` 并传 `--user-data-dir`，清除 `*_PROXY`；CDP 连接 `Runtime`/`Page`/`Network`/`Log`（zh-fail 场景另加 `Fetch`）；主进程 Inspector 经 `process.mainModule.require("electron")` 回读菜单树。
+
+**T-MENU-04（主进程菜单钩子抛错降级）→ 通过**：在补丁后 asar 基础上，将 `dist/agy-i18n-main-menu.js`（7,261 B，与仓库 `runtime/main-menu.js` 同尺寸）同尺寸替换为 `patchMenu`/`patchTray`/`applyApplicationMenu` 均抛错并累加 `global.__AGCN_V4_MENU_FAULT__` 的故障模块（759 B + 尾部空格补齐，asar 头与其他条目偏移不变），得 `v4-menu-fault.asar`（8,815,446 B / SHA-256 `5ba3b205704fce690827824e3a833f59b39cb7bea0368715ed9d69df81d4c12f`），仅写入沙箱 `resources/app.asar`。
+
+- 启动：`stableAtMs=9,370 ms`，探针总耗时 9,384 ms；无崩溃、无白屏。
+- 故障注入命中：`global.__AGCN_V4_MENU_FAULT__ = {patchMenu: 1, patchTray: 1, applyApplicationMenu: 1}`——三个钩子均被实际调用并抛错，与 `runtime/agy-i18n-main.js` 的调用点（`install()` → `patchMenu`/`patchTray`，`applyMenu()` → `applyApplicationMenu`）一一对应。
+- 主进程菜单树（`menuPresent=true`，官方英文菜单完整保留）：顶层 `File`(`filemenu`, 2 子项) / `Edit`(`editmenu`, 9) / `View`(`viewmenu`, 10) / `Window`(`windowmenu`, 3)；role 与 accelerator 保留（`New Window CmdOrCtrl+Shift+N`、`Undo CommandOrControl+Z`、`Force Reload Shift+CmdOrCtrl+R`、`Toggle Developer Tools Ctrl+Shift+I`、`Toggle Full Screen F11`、`Minimize CommandOrControl+M`、`Close CommandOrControl+W` 等）；5 个 `dialog.*` 包装标记均 true（对话框包装来自 `runtime/main-shell.js`，不受菜单模块抛错影响）；`app.getLocale()=zh-CN`。
+- 页面：`href=http://127.0.0.1:57170/onboarding`、`lang=zh-CN`、`title=Antigravity`、`textLen=51`、中文字符 23，文本「欢迎使用 Antigravity 使用 Google 账号继续 使用企业 SSO 遇到问题？请告诉我们」；`wsHook=true`、`domHook=true`。
+- 异常与网络：`Runtime.exceptionThrown=0`、`consoleErrors=0`；`requestCount=5`，请求主机仅 `127.0.0.1:57170`、`fonts.googleapis.com`、`fonts.gstatic.com`；`i18n/zh-CN.json?v=ab5ba791` 正常请求。
+- 存储：`document.cookie=""`、`Network.getCookies=0`；`localStorage` 仅官方 `agy_session_csrf_token`；`sessionStorage` 空。
+
+**T-SAFE-04（真实 `zh-CN.json` 请求失败回退官方 `en`，低负载复验）→ 通过**：CDP `Fetch.enable` 仅匹配 `*zh-CN.json*`，命中即 `Fetch.failRequest(errorReason="Failed")`，并以 `Page.reload(ignoreCache:true)` 保证拦截首次请求；本地服务已就绪（`http://127.0.0.1:48776/`）。
+
+- 启动：`stableAtMs=9,214 ms`，探针总耗时 9,228 ms。
+- 拦截与回退：命中 1 次 `http://127.0.0.1:48776/i18n/zh-CN.json?v=ab5ba791`（XHR，`atMs=7,382`）→ `net::ERR_FAILED`；应用随后自动请求 `http://127.0.0.1:48776/i18n/en.json?v=ab5ba791` → HTTP 200。
+- 页面：`href=http://127.0.0.1:48776/onboarding`、`lang=en`、中文字符 0、`textLen=90`，文本「Welcome to Antigravity Continue with Google Use enterprise SSO Having trouble? Let us know」，无白屏；`wsHook=true`、`domHook=true`。
+- 异常与网络：`Runtime.exceptionThrown=0`、`consoleErrors=0`；仅 1 条预期 Chromium 错误日志 `Failed to load resource: net::ERR_FAILED`；`requestCount=10`，请求主机仅 `127.0.0.1:48776`、`fonts.googleapis.com`、`fonts.gstatic.com`。
+- 存储：`document.cookie=""`、`Network.getCookies=0`；`localStorage` 仅官方 `agy_session_csrf_token`；`sessionStorage` 空。
+- 主进程菜单仍为中文「文件/编辑/视图/窗口」（role/accelerator 保留）：渲染层官方词库请求失败只回退渲染层语言，主进程汉化（内嵌 `main.json`）不受影响。
+
+**缺陷与环境备注**：本轮未发现产品源码缺陷，未改动源码、测试或词库（文档回填见 `CHANGELOG.md` [Unreleased]）。沙箱安全策略拦截应用尝试启动 `wsl.exe`（`main.log` `spawn EPERM` / `PROGRAM BLOCKED BY SECURITY POLICY`），与 T-MENU-03 的已知限制一致，不影响上述两场景结论。
+
+**清理与真实目录核对**：`RESIDUAL_PROCS=0`；`.tmp/` 全部删除（`TMP_REMAINING=0`）。真实安装目录复核未变（QA 本轮再次独立复核一致）：`app.asar` 8,688,903 B / `8f9bc53c…7703d2`、`Antigravity.exe` 246,746,776 B / `ecaae62e…c5bca2cf`、`language_server.exe` 256,059,616 B / `4983d9bd…7b58152674`、`.gemini` mtime `2026-08-12T15:38:59.0727954Z`；`Antigravity`/`language_server`/`wsl` 残留进程 0。
+
+**证据留档说明**：按 `PROMPT.md` 的清理要求，沙箱目录与变体 asar 已在当轮整目录删除（`v4-menu-fault.asar`、CDP 探针脚本与日志为临时产物，未入库），本节数值取自当轮执行日志。QA 本轮可独立复核的部分已复核：全量门禁、真实安装目录三文件哈希与 `.gemini` mtime、`runtime/main-menu.js` 7,261 B 与 `runtime/agy-i18n-main.js` 三处钩子调用点，以及对话框包装位于 `runtime/main-shell.js`（与「三钩子均抛错但 5 个 `dialog.*` 仍 true」的记录自洽）。
 
 ## 3. 测试分层
 
@@ -104,9 +137,9 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 | L2 单元/静态契约 | 运行时脚本结构、钩子符号、词典译文、清单校验、asar 边界、原子写入、日志脱敏、JS 结构配对 | Rust 纯函数 + `src/js_sanity.rs` | `tests/core_hardening.rs`、`tests/runtime_contract.rs`、`tests/runtime_static.rs`、`tests/main_literals.rs` |
 | L3 生命周期集成 | 安装/幂等/重打/不兼容/卸载/占用中止/备份校验/回滚/模式切换 | `.tmp` 沙箱副本 + 合成 asar 夹具，注入空进程检测与写入闭包 | `tests/cli_lifecycle.rs`、`tests/cli_hardening.rs`、`tests/cli_rollback.rs`、`tests/cli_rollback_resilience.rs`、`tests/full_build.rs` |
 | L4 工具链端到端 | `--version/--help/validate/check-version/build-patch/audit-boundaries/review-lexicon`、落地页静态资源与安全头 | 编译产物子进程 + 文件系统断言 | `tests/tool_commands.rs`、`tests/lexicon_tools.rs`、`tests/landing.rs` |
-| L5 沙箱端到端（真实应用） | 官方中文启用、页面文案、菜单树、降级 | 完整复制安装目录 + 隔离 profile 启动沙箱 `Antigravity.exe` + CDP 断言 | 手工/临时脚本（历史证据 §2.1～§2.3、§2.7；未纳入 CI） |
+| L5 沙箱端到端（真实应用） | 官方中文启用、页面文案、菜单树、降级 | 完整复制安装目录 + 隔离 profile 启动沙箱 `Antigravity.exe` + CDP 断言 | 手工/临时脚本（历史证据 §2.1～§2.3、§2.7、§2.8；未纳入 CI） |
 | L6 手工验收 | 对话框、托盘、更新提示、向导、远程断连、SSH 问答、设备授权、计算机使用、guest 提示 | 按 §6.6 逐项触发并记录截图/结果 | 待执行（T-M4-01） |
-| L7 性能与安全 | 启动耗时增量、安装耗时、无外部请求、日志脱敏、注入失败降级 | 计时对比、网络抓包/日志检查、故障注入 | 历史实测 §2.4、§2.7 + Rust 日志脱敏断言 |
+| L7 性能与安全 | 启动耗时增量、安装耗时、无外部请求、日志脱敏、注入失败降级 | 计时对比、网络抓包/日志检查、故障注入 | 历史实测 §2.4、§2.7、§2.8 + Rust 日志脱敏断言 |
 
 ## 4. 测试环境与数据准备
 
@@ -186,7 +219,7 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 | T-MENU-01 | 菜单树回读：`File/Edit/View/Window` → `文件/编辑/视图/窗口`，所有可见子项中文 | 已验证（历史真实应用菜单树 §2.3 + `tests/runtime_static.rs` 符号/词库契约） |
 | T-MENU-02 | role 型菜单项（quit/minimize/zoom/close/togglefullscreen 等）行为保留，accelerator 不变 | 已验证（历史真实菜单树 role/accelerator 保留 §2.3；真实点击触发未执行） |
 | T-MENU-03 | 异步追加项（如 WSL 菜单）完成后同样被翻译，无中英混杂残留 | 部分（Node 版合成测试已验证；真实应用 WSL 菜单未触发，本机安全策略阻止 `wsl.exe`） |
-| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 部分（`v4-menu-fault.asar` 已生成未运行） |
+| T-MENU-04 | 主进程菜单重建异常时保留官方菜单，应用正常启动 | 已验证（§2.8：`v4-menu-fault.asar` 真实应用沙箱，`patchMenu`/`patchTray`/`applyApplicationMenu` 均抛错 → 官方英文菜单与 role/accelerator 完整保留、无异常无白屏，`dialog.*` 包装不受影响） |
 
 ### 6.5 渲染层 DOM 翻译层（L3/L4）
 
@@ -222,7 +255,7 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 | T-SAFE-01 | 注入脚本失效时应用仍以英文正常启动，无白屏/崩溃 | 已验证（§2.7 故障注入） |
 | T-SAFE-02 | 注入不发起外部网络请求，不修改 Cookie/Token/认证数据 | 已验证（§2.7 抓包 + 静态审计） |
 | T-SAFE-03 | 工具日志不包含账号/Cookie/Token 等敏感信息 | 已验证（`tests/core_hardening.rs` 脱敏断言） |
-| T-SAFE-04 | 词库请求失败回退官方 `en`，不白屏 | 部分（§2.7：变体通过；真实 `zh-CN.json` 拦截未取得有效证据） |
+| T-SAFE-04 | 词库请求失败回退官方 `en`，不白屏 | 已验证（§2.7 变体通过；§2.8 真实 `zh-CN.json` 拦截 → 自动回退官方 `en.json`，页面英文无白屏、主进程菜单仍中文） |
 | T-SAFE-05 | 全流程无用户会话/项目数据改动 | 部分（关键文件哈希与 `.gemini` mtime 复核一致；全量哈希对比未做） |
 
 ## 7. 验收标准
