@@ -18,7 +18,7 @@
 - 本轮（2026-12-29，CI 循环验证机制落地，未改产品源码、未升版本号）：新增 `scripts/ci-loop.mjs` + `scripts/ci-loop/`（`config`/`git`/`github`/`vercel`/`report`/`state`/`poll`/`orchestrate`，均 ≤200 行，仅 Node 原生 `fetch` 与标准库、零 npm 依赖）、`scripts/ci-loop.config.json`、`.githooks/post-commit`、`docs/CI循环验证.md`；`.gitignore` 追加 `/reports/ci-loop/`、`.env`、`.env.local`、`*.log`；`docs/README.md` 并入索引（v2.2）。本机仓库已执行 `git config core.hooksPath .githooks`（仓库本地配置），未 commit、未 push，未创建 IDE 自动化，未写 `.env`。本地用 `.tmp/` 下 mock HTTP 服务验证全部停机/全绿/诊断分支（§4.3），临时文件已清理，`reports/ci-loop/` 未被真实运行污染。
 - 本轮（2026-12-29，2.0.1 → 2.0.2）：发布轮——把 `docs/testing.md` §2.8 的 T-MENU-04 / T-SAFE-04 真实应用沙箱复验证据随版本号一并发布；同步 `VERSION`、`Cargo.toml`、`Cargo.lock`、README 徽章与当前状态标题、`CHANGELOG.md`（`[Unreleased]` 归档为 `[2.0.2]`）、`docs/*.md`、`.github/` 模板与落地页到 `2.0.2`；`cargo build --release --locked --offline` 重建二进制并产出 `dist/agcn-v2.0.2-windows-x64.exe`、`dist/antigravity-cn-v2.0.2-source.zip` 与 `dist/build-report.json`（旧 `2.0.1` 产物已移除）；本轮**无产品源码变更**，实测见 §4.2。
 - 2.0.1 轮（2026-12-29，2.0.0 → 2.0.1）：全面审查并修复——`diagnose` 在未安装原版 `app.asar` 上误报 `anchorsOk=false`（改为 `webFrame` 锚点判定，已安装时再要求补丁标记，并补回归测试）；安装回滚默认删除函数不再吞错；`zip` deflate 失败退回 stored 并同步方法号；按单文件 ≤200 行规范拆出 20 余个子模块（`cli_*`、`locale_validate_*`、`audit_*`、`build_patch_*`、`inject_*`、`install_*`、`review_lexicon_*`、`manifest_validate`、`js_sanity_scan`），公开 API 路径保持不变；版本与文档/落地页/CHANGELOG 同步。
-- 停点：`cargo fmt --all -- --check`、`cargo clippy --offline --locked --all-targets -- -D warnings`、`cargo test --offline --locked` 全绿（14 个集成测试文件 / 66 用例）；`agcn check-version`（v2.0.5）、`agcn build-patch` 通过。本轮改动已随 `2.0.5` 升版并归档 `CHANGELOG.md [2.0.5]`，`dist/` 产物重建（`agcn-v2.0.5-windows-x64.exe` 2,297,856 B、`antigravity-cn-v2.0.5-source.zip` 131 文件 / 369,345 B、`build-report.json`，旧 2.0.2～2.0.4 产物已移除，见 §4.5）；已**本地提交 `50a0183`、工作区干净**，**未推送、未打 tag、未发 GitHub Release**。2.0.4 及更早版本已提交并打标签，见 §4.2。
+- 停点：`cargo fmt --all -- --check`、`cargo clippy --offline --locked --all-targets -- -D warnings`、`cargo test --offline --locked` 全绿（14 个集成测试文件 / 66 用例）；`agcn check-version`（v2.0.5）、`agcn build-patch` 通过。本轮改动已随 `2.0.5` 升版并归档 `CHANGELOG.md [2.0.5]`，`dist/` 产物重建（`agcn-v2.0.5-windows-x64.exe` 2,297,856 B、`antigravity-cn-v2.0.5-source.zip` 131 文件、`build-report.json`，旧 2.0.2～2.0.4 产物已移除，见 §4.5）；已**本地提交 `50a0183`、工作区干净**，**未推送、未打 tag、未发 GitHub Release**。2.0.4 及更早版本已提交并打标签，见 §4.2。
 - 2.0.1 轮补测（2026-12-29，QA 复核并回填 `docs/testing.md` §2.8）：用 Rust 版 `agcn` 在真实应用沙箱完成两项此前标「部分」的边界——**T-MENU-04 已验证**（`v4-menu-fault.asar`：`dist/agy-i18n-main-menu.js` 7,261 B 同尺寸替换为 `patchMenu`/`patchTray`/`applyApplicationMenu` 均抛错的故障模块，三钩子命中计数各 1；官方英文菜单与 role/accelerator 完整保留、`dialog.*` 包装仍 true、异常 0、无白屏，`stableAtMs=9,370 ms`）与 **T-SAFE-04 已验证**（CDP `Fetch` 拦截 `i18n/zh-CN.json?v=ab5ba791` → `net::ERR_FAILED` 后应用自动请求 `en.json` → HTTP 200，页面 `lang=en`、中文 0 字、无白屏，主进程菜单仍为中文，`stableAtMs=9,214 ms`）。两场景请求主机仅本机回环与 `fonts.googleapis.com`/`fonts.gstatic.com`，Cookie 0、`localStorage` 仅官方 `agy_session_csrf_token`。QA 独立复跑的门禁与真实安装目录三文件哈希、`.gemini` mtime 均一致；清理后残留进程 0、`.tmp` 已删。剩余人工边界（已登录 profile 设置页/横幅、真实系统对话框、托盘点击/通知、SSH/远程/设备授权/计算机使用问答、WSL 菜单项、聊天区 DOM、T-SAFE-05 全量哈希）保留在 `docs/TASKS.md` T-M4-01，不宣称全部手工验收通过。
 - 环境限制：本机安全策略拦截应用启动 `wsl.exe`（`main.log` `spawn EPERM` / `PROGRAM BLOCKED BY SECURITY POLICY`），WSL 菜单项（T-MENU-03）仍不可验。
 
@@ -266,7 +266,8 @@ $ cargo run --offline --locked -- build-patch
   minimal: 1101 B → 92627 B｜patchedSha256=16752c47110eb448d2552384fa1ef5d29c02b6b3f9bb3d6f0188b496783b90a4
   full: 1101 B → 127793 B｜检查 9 个 JS｜patchedSha256=a5fe100b8552448b4e2c24f081699304d9b9beabe79edae1ef38f493dfdbbc9f
   生命周期：minimal/full install → status → diagnose → already-patched → uninstall（逐字节还原）通过
-产物：dist/antigravity-cn-v2.0.5-source.zip（131 文件，369345 B）；报告：dist/build-report.json
+产物：dist/antigravity-cn-v2.0.5-source.zip（131 文件）；报告：dist/build-report.json
+（文档定稿后再用发布二进制跑一次 `build-patch` 重打包，产物为最终版本：131 文件，BP_EXIT=0）
 
 $ dist\agcn-v2.0.5-windows-x64.exe --version / check-version / validate / audit-boundaries
 2.0.5；版本一致性检查通过：v2.0.5；词库校验通过（renderer-extra 197（含扫描外补充 2）/ main 270 /
@@ -278,7 +279,7 @@ $ dist\agcn-v2.0.5-windows-x64.exe check-official（缺参数）
 
 $ Get-FileHash -Algorithm SHA256
 7889110a9164def3c3c35f479f26905aec646726bd972959d4a5b959929dff59  agcn-v2.0.5-windows-x64.exe（2,297,856 B）
-fa0690721d6d12522768debe02c6b5d9a923eac8aa7df0252f009a3891b43b07  antigravity-cn-v2.0.5-source.zip（369,345 B）
+源码分发包含 `docs/`，每次文档定稿后需重打包，大小与哈希随最后一次 `build-patch` 变化（以该次输出为准；本轮最终包见 `git log` 定稿后重打包记录）
 （`dist/` 现仅保留 2.0.5 三件产物，旧 2.0.2/2.0.3/2.0.4 产物已移除）
 
 $ cargo fmt --all -- --check → FMT_EXIT=0
