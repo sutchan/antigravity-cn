@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v2.3 |
+| 版本 | v2.4 |
 | 日期 | 2027-01-01 |
-| 状态 | 现行（Rust 自动化测试：14 个集成测试文件 / 66 用例；当前版本 2.0.4；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
+| 状态 | 现行（Rust 自动化测试：14 个集成测试文件 / 66 用例；当前版本 2.0.4；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -34,7 +34,7 @@
 | 故障注入降级与真实 `zh-CN.json` 拦截复验（2.0.1） | 已完成（2026-12-29，证据见 §2.8）：Rust 版 `agcn` 在真实应用沙箱完成 T-MENU-04 通过（`v4-menu-fault.asar` 三钩子均抛错，官方英文菜单与 role/accelerator 完整保留、无崩溃无白屏、异常 0）与 T-SAFE-04 通过（Fetch 拦截 `zh-CN.json` 后自动回退官方 `en.json`，页面英文无白屏、主进程菜单仍为中文）；真实安装目录三文件哈希与 `.gemini` mtime 前后一致 |
 | 真实安装目录复核 | 历次沙箱回归前后一致：`app.asar` `8f9bc53c…7703d2`、`Antigravity.exe` `ecaae62e…c5bca2cf`、`language_server.exe` `4983d9bd…7b58152674` 未变化；真实 `.gemini` mtime 仍为 `2026-08-12T15:38:59.0727954Z` |
 | v2.0.0 Rust 版验证范围 | 自动化测试与 `agcn build-patch` 基于 `src/fixtures.rs` 合成夹具（`tests/` 内断言覆盖 minimal/full 安装、幂等、诊断、卸载、回滚、模式切换、损坏清单与不兼容拒绝）；2.0.1 周期已用 Rust 版 `agcn`（`install --mode full`）在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04（§2.8），其余真实应用回归证据仍沿用 §2.1～§2.3、§2.7 |
-| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；已登录真实 profile 的设置页/横幅/菜单点击与聊天区 DOM 抽样；系统对话框、托盘点击与系统通知弹出；SSH/远程/设备授权/计算机使用问答；WSL 菜单项（本机安全策略阻止应用启动 `wsl.exe`，见 §2.8）；T-SAFE-05 全量哈希对比；T-LOC-06 未实现；真实应用中 JS 运行时的动态行为（无 JS 引擎，仅静态契约 + 真实应用运行时段证据） |
+| 未验证边界 | 真实 NSIS 自动更新流程（以「新版原版 asar 整体替换」模拟）；已登录真实 profile 的设置页/横幅/菜单点击与聊天区 DOM 抽样；系统对话框、托盘点击与系统通知弹出；SSH/远程/设备授权/计算机使用问答；WSL 菜单项（本机安全策略阻止应用启动 `wsl.exe`，见 §2.8）；真实应用中 JS 运行时的动态行为（无 JS 引擎，仅静态契约 + 真实应用运行时段证据） |
 
 > **v2.0.0 测试迁移说明**：原 Node 版 25 个 `tests/*.test.mjs`（74 用例）在 Rust 版重构为 13 个 `tests/*.rs`（62 用例）。其中依赖 `node:vm` 的「翻译核心行为」「菜单/壳层假 Electron 对象行为」测试改为静态契约断言（`tests/runtime_static.rs`）；`inject_build` 的锚点/重复/缺失/balance 校验在 `tests/full_build.rs`、`tests/main_literals.rs` 与 `tests/runtime_contract.rs` 中直接对 Rust 构建函数执行；其余生命周期、回滚、加固、词库校验、审校/审计与端到端命令测试保持等价覆盖。历史 Node 版时期的真实应用证据（§2.1～§2.7）仍为当前发布的有效记录；2.0.1 周期由 Rust 版 `agcn` 在真实应用沙箱取得的证据见 §2.8。
 
@@ -128,6 +128,26 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 **清理与真实目录核对**：`RESIDUAL_PROCS=0`；`.tmp/` 全部删除（`TMP_REMAINING=0`）。真实安装目录复核未变（QA 本轮再次独立复核一致）：`app.asar` 8,688,903 B / `8f9bc53c…7703d2`、`Antigravity.exe` 246,746,776 B / `ecaae62e…c5bca2cf`、`language_server.exe` 256,059,616 B / `4983d9bd…7b58152674`、`.gemini` mtime `2026-08-12T15:38:59.0727954Z`；`Antigravity`/`language_server`/`wsl` 残留进程 0。
 
 **证据留档说明**：按 `PROMPT.md` 的清理要求，沙箱目录与变体 asar 已在当轮整目录删除（`v4-menu-fault.asar`、CDP 探针脚本与日志为临时产物，未入库），本节数值取自当轮执行日志。QA 本轮可独立复核的部分已复核：全量门禁、真实安装目录三文件哈希与 `.gemini` mtime、`runtime/main-menu.js` 7,261 B 与 `runtime/agy-i18n-main.js` 三处钩子调用点，以及对话框包装位于 `runtime/main-shell.js`（与「三钩子均抛错但 5 个 `dialog.*` 仍 true」的记录自洽）。
+
+### 2.9 T-SAFE-05 全量哈希对比（2027-01-01，2.0.4）
+
+**目的**：补齐 T-SAFE-05「全流程无用户会话/项目数据改动」的剩余边界——此前仅核对关键文件哈希与 `.gemini` mtime，本轮对真实安装目录与真实用户数据目录做**全量文件 SHA-256 对比**。
+
+**环境与隔离**：Windows 11 IoT Enterprise LTSC 2024 x64；Antigravity 2.43.1；`target/debug/agcn.exe`（`--version` = 2.0.4）；无 Antigravity / language_server 进程运行。真实安装目录完整复制到 `.tmp/safe05/antigravity`（458 文件 / 655 MB，robocopy 退出码 1 表示复制成功），复制后与真实目录全量哈希逐行一致（`COPY_IDENTICAL`）；数据目录使用独立 `.tmp/safe05/data`；未启动应用、未修改真实安装目录与 `.gemini`。
+
+**全量哈希口径**：递归遍历目录内全部普通文件（含隐藏文件与所有子目录），逐文件计算 `size + SHA-256`，按相对路径排序输出 JSONL；`diff -q` 比较前后清单。
+
+**执行链路与结果**：
+
+1. 基线哈希：真实安装目录 458 个文件、真实 `%USERPROFILE%\.gemini` 28,485 个文件，分别记录前后清单（`.tmp/safe05/`，验证后删除）。
+2. `agcn diagnose --install-dir <沙箱> --data-dir <沙箱数据> --json` → 退出码 0：`toolVersion=2.0.4`、`detectedVersion=2.43.1`、`anchorsOk=true`、`runningProcesses=[]`、`status=not-installed`。
+3. `agcn install --mode full --install-dir <沙箱> --data-dir <沙箱数据> --json` → 退出码 0：`status=patched`、`appVersion=2.43.1`、`originalSha256=8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2`、`backupSha256` 与 original 一致、`patchedSha256=8c68e8f5ab5585d105f048a1e7e4c8cd0663b0a35d15817668cbf5392babe4dc`、`modifiedFiles` 9 项、`configKeysChanged=[]`。
+4. `agcn status --json` → 退出码 0：`status=patched`、`backupIntact=true`、`mode=full`、`currentSha256 == patchedSha256`。
+5. 再次 `agcn install --mode full` → 退出码 0：`status=already-patched`（幂等零写入）。
+6. `agcn uninstall --json` → 退出码 0：`status=restored`、`sha256=8f9bc53c9069bb8d97568f45016224e7e7b937028272543bd6f58c816e7703d2`；数据目录仅余 `logs/patch.log`（备份与清单已按预期清理）。
+7. 全量对比：沙箱安装目录卸载后与安装前 458 个文件逐文件 SHA-256 完全一致（`SANDBOX_FULL_RESTORE_IDENTICAL`）；真实安装目录前后 458 个文件哈希完全一致（`REAL_INSTALL_UNCHANGED`）；真实 `%USERPROFILE%\.gemini` 前后 28,485 个文件哈希完全一致（`REAL_GEMINI_UNCHANGED`）。
+
+**结论**：T-SAFE-05 由「部分」更新为**已验证**——全流程（full 安装 → 状态 → 幂等 → 卸载还原）在隔离副本中逐字节还原，真实安装目录与真实用户数据目录全量哈希零改动；沙箱目录与临时清单验证后已删除。仍未验证的仅剩需登录态/桌面交互的边界与真实 NSIS 自动更新流程（见 §2 状态表与 `docs/TASKS.md` T-M4-01）。
 
 ## 3. 测试分层
 
@@ -256,7 +276,7 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 | T-SAFE-02 | 注入不发起外部网络请求，不修改 Cookie/Token/认证数据 | 已验证（§2.7 抓包 + 静态审计） |
 | T-SAFE-03 | 工具日志不包含账号/Cookie/Token 等敏感信息 | 已验证（`tests/core_hardening.rs` 脱敏断言） |
 | T-SAFE-04 | 词库请求失败回退官方 `en`，不白屏 | 已验证（§2.7 变体通过；§2.8 真实 `zh-CN.json` 拦截 → 自动回退官方 `en.json`，页面英文无白屏、主进程菜单仍中文） |
-| T-SAFE-05 | 全流程无用户会话/项目数据改动 | 部分（关键文件哈希与 `.gemini` mtime 复核一致；全量哈希对比未做） |
+| T-SAFE-05 | 全流程无用户会话/项目数据改动 | 已验证（§2.9 全量哈希对比：沙箱 458 文件卸载前后逐字节一致；真实安装目录 458 文件与真实 `.gemini` 28,485 文件前后 SHA-256 完全一致） |
 
 ## 7. 验收标准
 

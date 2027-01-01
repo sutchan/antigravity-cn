@@ -13,6 +13,9 @@
 - `.gitignore` 追加 `/reports/ci-loop/`、`.env`、`.env.local`、`*.log`（`/reports/ci-loop/` 与 `*.log` 覆盖报告目录与 daemon 日志）。
 - `docs/README.md` 文档清单并入 CI 循环验证文档（升至 v2.2）；`docs/STATE.md` 追加本轮 CI 循环机制落地的停点与本地 mock 验证记录（v5.4）；`docs/TASKS.md` 补充本轮落地说明（v2.7，不新增任务清单条目）；`docs/development.md` 目录约定补充 `scripts/`、`.githooks/`、`reports/`（v2.2）。本机仓库已启用 `git config core.hooksPath .githooks`；未提交、未推送，凭据待用户写入 `.env`，IDE 自动化由主理人另行创建。
 
+### Changed
+
+- 回填 T-SAFE-05 全量哈希对比证据（2027-01-01，纯文档变更，未改产品源码、未升版本号）：`docs/testing.md` 新增 §2.9（`.tmp/safe05/` 隔离副本用 `agcn` 2.0.4 跑 `diagnose → install --mode full → status → 重复 install → uninstall`，副本 458 文件卸载前后逐字节一致；真实安装目录 458 文件与真实 `.gemini` 28,485 文件前后全量 SHA-256 一致），§6.1 与 `docs/TASKS.md` T-M4-01 将 T-SAFE-05 由「部分」更新为「已验证」；`docs/testing.md` 升至 v2.4、`docs/TASKS.md` 升至 v2.10、`docs/STATE.md` 升至 v5.7。
 
 ## [2.0.4] - 2027-01-01
 
