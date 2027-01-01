@@ -19,6 +19,7 @@
 | 术语表 | 30 个术语（与官方 zh-CN 用语核对）+ 8 条翻译约定，明确 `Skill`/`Sidecar` 等保留策略 | `locales/zh-CN/glossary.json` |
 | 校验脚本 | 校验 schema、键唯一、占用/重复、占位符集合、非法控制字符、疑似未翻译、白名单交叉与候选覆盖自洽；M2 时期用 `node scripts/validate-locales.mjs` 通过（v2.0.0 起迁移为 `agcn validate`，实现见 `src/locale_validate.rs`） | `src/locale_validate.rs` |
 
+> （2027-01-01 更新：抽样 80 条已改标 `reviewed`，其余仍 `ai-reviewed`，以 `reports/lexicon-review/` 为准。）
 > 所有增量条目审校状态均为 `ai-reviewed`（AI 按术语表初译并自检，**待人工终审**）。人工确认后可将对应条目 `status` 改为 `reviewed`，校验脚本同时接受两种状态。
 
 ## 1. 基线数据与来源

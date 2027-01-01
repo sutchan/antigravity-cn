@@ -31,7 +31,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "官方部分词条保留 Orchestrator；独立入口统一按“编排器”处理",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "New Side Question",
@@ -112,7 +112,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Manage and delete your data anytime",
@@ -139,7 +139,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Know the security risks",
@@ -184,7 +184,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Coordinator name",
@@ -247,7 +247,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Failed to read image file:",
@@ -283,7 +283,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Choose Jetski's Voice",
@@ -328,7 +328,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "原文末尾含空格",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Default (Gemini Pro)",
@@ -391,7 +391,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "片段，后接法律条款链接",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Prohibited Use Policy",
@@ -400,7 +400,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Google Antigravity Terms of Service",
@@ -544,7 +544,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Google3 projects are deprecated",
@@ -607,7 +607,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "What should this agent accomplish?",
@@ -688,7 +688,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "片段，后接数量与右括号",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Close new agents popover",
@@ -697,7 +697,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Password Prompt Blocked",
@@ -706,7 +706,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "For corp passwords (such as",
@@ -715,7 +715,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "片段，后接示例文本",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Allow Next Non-Corp Prompt",
@@ -724,7 +724,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "⚠️ Failed to render Mermaid diagram:",
@@ -733,7 +733,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "原文末尾含空格",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Mermaid diagram",
@@ -760,7 +760,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Open Trajectory Debug View",
@@ -778,7 +778,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Project 4K interface without developer tooling.",
@@ -814,7 +814,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Customize Global Skills",
@@ -940,7 +940,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Telemetry is disabled for enterprise and Google Cloud plans.",
@@ -949,7 +949,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Electron (Desktop)",
@@ -958,7 +958,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Electron (Gemini App)",
@@ -1003,7 +1003,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Web (desktop, remote control)",
@@ -1048,7 +1048,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Web (desktop, remote agents, enterprise, PWA)",
@@ -1138,7 +1138,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Extension (remote agents, enterprise)",
@@ -1147,7 +1147,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Extension (Cider)",
@@ -1165,7 +1165,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Extension (VS Code)",
@@ -1228,7 +1228,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Files and resources in cloud workspaces",
@@ -1246,7 +1246,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "This side question isn't available in this conversation.",
@@ -1264,7 +1264,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Search Google Drive",
@@ -1318,7 +1318,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Terminal window",
@@ -1462,7 +1462,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Chief of Staff voice mode is active",
@@ -1516,7 +1516,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Determines the markup language of the output.",
@@ -1525,7 +1525,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Render display math in leqno style (left-justified tags).",
@@ -1534,7 +1534,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Render display math flush left.",
@@ -1561,7 +1561,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Last 7 days",
@@ -1570,7 +1570,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Current workspace",
@@ -1624,7 +1624,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "Platform Token",
@@ -1759,7 +1759,7 @@
       "module": "renderer",
       "location": "ui/main.js（Hub 渲染包 createElement 子节点/属性/数据表）",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "System Settings",

@@ -10,6 +10,7 @@
 
 - 新增 `reports/lexicon-review/sample-40-verdicts.md`：T-M2-01 `sample=40 seed=20270101` 抽样复核结论（`main.json` 40/40、`renderer-extra.json` 40/40 通过，占位符集合与术语/标点约定无违背；另列 4 条润色候选，均未改译文），并给出按抽样范围改标 `reviewed` 的执行清单与连带影响；词库 `zh`/`status` 本轮未改动（仍 270 / 197 条 `ai-reviewed`）。
 - `docs/TASKS.md` T-M4-01 记录「2027-01-01 用户确认本轮不做登录态/桌面交互验收」，相关项继续按未验证记录。
+- 词条状态改标：按 `sample=40 seed=20270101` 抽样复核结论，把命中的 40 条 `main.json` 与 40 条 `renderer-extra.json` 词条 `status` 由 `ai-reviewed` 改为 `reviewed`（合计 80 条；`agcn validate` 通过）。`tests/lexicon_tools.rs` 同步状态断言（`ai-reviewed` 230/157、`reviewed` 40/40、`unreviewedEntries` 387），`lexicon-review-full.md` 与 `lexicon-review-sample-40.md` 重新生成。剩余 387 条仍为 `ai-reviewed`；本版 `reviewed` 口径为「按可复现抽样复核通过」，非全量人工逐条。
 
 ## [2.0.5] - 2027-01-01
 

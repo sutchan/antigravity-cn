@@ -7,7 +7,8 @@
 | 复核范围 | `main.json` 40 / 270 条 + `renderer-extra.json` 40 / 197 条（术语表 30 条状态为 `official`，不在本轮） |
 | 核对方式 | 逐条比对英文原文、中文译文、占位符集合、术语表约定（`glossary.json` 的 8 条约定）与状态字段；并用脚本核对对照表与词库逐字段一致（`MAIN_SAMPLED=40 REND_SAMPLED=40` / `DOC_MATCHES_LEXICON`） |
 | 结论 | **80 条抽样全部通过**（无占位符缺失、无术语违背、无保留英文误译、标点与省略号符合约定）；另列 4 条润色候选，均不构成缺陷，本轮不改译文 |
-| 词库状态 | 复核前后 `main.json` 270 条、`renderer-extra.json` 197 条**全部仍为 `ai-reviewed`**；本轮未改任何 `zh`/`status` 字段 |
+| 改标执行 | 2027-01-01 经用户「继续」授权，已把抽样命中的 40 条 `main` 与 40 条 `renderer-extra` 的 `status` 改为 `reviewed`（`agcn validate` 通过）；`main.json` 现 `reviewed` 40 / `ai-reviewed` 230，`renderer-extra.json` 现 `reviewed` 40 / `ai-reviewed` 157；`tests/lexicon_tools.rs` 四处状态断言同步，两份对照表已重新生成 |
+| 未改部分 | 4 条润色候选的 `zh` 未改动；剩余 387 条仍为 `ai-reviewed` |
 
 ## 逐条判定
 
@@ -25,11 +26,11 @@
 | `remote.signIn.detail`（… your organization's Google Cloud account.） | 您的组织的 Google Cloud 账号 | 贵组织的 Google Cloud 账号 | “您的组织的”连用两个“的”，改为“贵组织”更顺；属风格问题，非误译 |
 | `Allow Next Non-Corp Prompt` | 允许下一个非公司密码提示 | 保持不变，建议补 `note` 说明 | 译文补出“密码”来自上下文（同屏 `For corp passwords`），语义正确；建议在词库 `note` 注明推断依据，避免后续误判为过译 |
 
-## 若要按抽样范围改标 `reviewed`（本轮未执行）
+## 若要按抽样范围改标 `reviewed`（2027-01-01 已执行）
 
 1. 仅把抽样命中的 40 条 `main.*` 与 40 条 `renderer-extra.*` 的 `status` 改为 `reviewed`，其余 387 条保持 `ai-reviewed`；
 2. 同步 `tests/lexicon_tools.rs` 的 4 处状态断言（`ai-reviewed` 270→230、197→157；`unreviewedEntries` 467→387；`status=reviewed` 的渲染层过滤不再为 0）；
 3. 重新生成 `lexicon-review-full.md` 与 `lexicon-review-sample-40.md`（状态列会变为 `reviewed`）；
 4. 运行 `agcn validate` + 全量门禁，并在 `docs/TASKS.md` T-M2-01 写明“reviewed 依据抽样复核，未做全量人工逐条”。
 
-> 说明：`reviewed` 在 `docs/glossary.md` 中的定义是“人工已审校”。上述步骤 1 若执行，须同时接受“该标注依据抽样复核而非全量人工逐条”的口径，否则应保持 `ai-reviewed`。
+> 说明：`reviewed` 在 `docs/glossary.md` 中的定义是“人工已审校”。上述步骤已执行，因此当前 `reviewed` 标注的口径是「按可复现抽样复核通过」，并非全量人工逐条；若后续要求全量人工审校，需对剩余 387 条重新走一遍。

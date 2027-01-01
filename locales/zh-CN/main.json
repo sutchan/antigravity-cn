@@ -22,7 +22,7 @@
       "module": "menu",
       "location": "dist/menu.js + Electron 默认菜单模板",
       "note": "顶层菜单",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "menu.view",
@@ -49,7 +49,7 @@
       "module": "menu",
       "location": "dist/menu.js + Electron 默认菜单模板",
       "note": "顶层菜单",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "menu.file.newWindow",
@@ -85,7 +85,7 @@
       "module": "menu",
       "location": "dist/menu.js + Electron 默认菜单模板",
       "note": "异步追加到 File 菜单",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "menu.file.reopenLocally",
@@ -103,7 +103,7 @@
       "module": "menu",
       "location": "dist/menu.js + Electron 默认菜单模板",
       "note": "macOS 应用菜单项",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "menu.edit.undo",
@@ -202,7 +202,7 @@
       "module": "menu",
       "location": "dist/menu.js; Electron 默认 role",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "menu.view.actualSize",
@@ -256,7 +256,7 @@
       "module": "menu",
       "location": "dist/menu.js + Electron 默认菜单模板",
       "note": "Window 菜单窗口缩放项",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "menu.window.close",
@@ -283,7 +283,7 @@
       "module": "menu",
       "location": "dist/menu.js + Electron 默认菜单模板",
       "note": "macOS 模板项",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "menu.app.about",
@@ -409,7 +409,7 @@
       "module": "tray",
       "location": "dist/tray.js",
       "note": "中文使用全角括号；title 为智能体数量状态",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "tray.agents.none",
@@ -427,7 +427,7 @@
       "module": "tray",
       "location": "dist/tray.js",
       "note": "源按 count===1 分支；中文单复数同形",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "tray.agents.other",
@@ -436,7 +436,7 @@
       "module": "tray",
       "location": "dist/tray.js",
       "note": "中文单复数同形",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "tray.menu.openApp",
@@ -535,7 +535,7 @@
       "module": "tray",
       "location": "dist/computer/desktopTrayController.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "tray.computer.notification.needsConfirmation",
@@ -544,7 +544,7 @@
       "module": "tray",
       "location": "dist/computer/computerTray.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "tray.computer.notification.needsPermission",
@@ -778,7 +778,7 @@
       "module": "deviceChooser",
       "location": "dist/deviceChooser.js",
       "note": "设备名缺失时的兜底",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "deviceChooser.message",
@@ -796,7 +796,7 @@
       "module": "deviceChooser",
       "location": "dist/deviceChooser.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "deviceChooser.none",
@@ -841,7 +841,7 @@
       "module": "disconnected",
       "location": "dist/remote/disconnectedPage.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "disconnected.button.reconnect",
@@ -850,7 +850,7 @@
       "module": "disconnected",
       "location": "dist/remote/disconnectedPage.js",
       "note": "data: 页面按钮，保持 href/token 逻辑",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "disconnected.button.stop",
@@ -859,7 +859,7 @@
       "module": "disconnected",
       "location": "dist/remote/disconnectedPage.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "disconnected.button.close",
@@ -895,7 +895,7 @@
       "module": "disconnected",
       "location": "dist/remote/disconnectedPage.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "disconnected.body.serverRestarting",
@@ -967,7 +967,7 @@
       "module": "windowControls",
       "location": "dist/customWindowControls.js",
       "note": "aria-label/title",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "wizard.window.title",
@@ -985,7 +985,7 @@
       "module": "wizard",
       "location": "dist/ideInstall/wizardHtml.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "wizard.welcome.title",
@@ -1003,7 +1003,7 @@
       "module": "wizard",
       "location": "dist/ideInstall/wizardHtml.js",
       "note": "保留 <b> 标签",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "wizard.downloadIde",
@@ -1039,7 +1039,7 @@
       "module": "splash",
       "location": "dist/provisionSplash.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "ssh.page.connectingTo",
@@ -1120,7 +1120,7 @@
       "module": "ssh-prompts",
       "location": "dist/remote/sshPrompts.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "ssh.prompt.passphrase",
@@ -1165,7 +1165,7 @@
       "module": "ssh-prompts",
       "location": "dist/remote/sshPrompts.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "ssh.prompt.title.passwordFor",
@@ -1228,7 +1228,7 @@
       "module": "ssh-prompts",
       "location": "dist/remote/sshPrompts.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "ssh.prompt.dialog.yes",
@@ -1246,7 +1246,7 @@
       "module": "ssh-prompts",
       "location": "dist/remote/sshPrompts.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "ssh.prompt.dialog.cancel",
@@ -1318,7 +1318,7 @@
       "module": "remote",
       "location": "dist/remote/remoteManager.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.configProblem.invalidPrefix",
@@ -1354,7 +1354,7 @@
       "module": "remote",
       "location": "dist/remote/sshConfigHosts.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.configProblem.notConfigKey",
@@ -1363,7 +1363,7 @@
       "module": "remote",
       "location": "dist/remote/sshConfigHosts.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.configProblem.notConfigPublicKeys",
@@ -1471,7 +1471,7 @@
       "module": "remote",
       "location": "dist/remote/remoteManager.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.error.reconnectFailed",
@@ -1516,7 +1516,7 @@
       "module": "remote",
       "location": "dist/remote/remoteManager.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.error.couldNotLoadWindow",
@@ -1615,7 +1615,7 @@
       "module": "remote",
       "location": "dist/remote/remoteManager.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.signIn.confirmButton",
@@ -1642,7 +1642,7 @@
       "module": "remote",
       "location": "dist/remote/remoteManager.js",
       "note": "源由 3 个相邻字符串与换行拼接，词条按整句归一",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.signIn.finish.message",
@@ -1651,7 +1651,7 @@
       "module": "remote",
       "location": "dist/remote/remoteManager.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.signIn.finish.detail",
@@ -1876,7 +1876,7 @@
       "module": "remote-error",
       "location": "dist/remote/sshArgs.js",
       "note": "源在 prompts===\"no\" 时追加 \" without a prompt\"，M3 组合时补充“且无法应答提示”",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.error.sshConfigInvalid",
@@ -1975,7 +1975,7 @@
       "module": "remote-error",
       "location": "dist/remote/sshArgs.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.error.codeAndLogs",
@@ -2038,7 +2038,7 @@
       "module": "remote-error",
       "location": "dist/remote/sshConnection.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "remote.status.installed",
@@ -2227,7 +2227,7 @@
       "module": "popup-security",
       "location": "dist/webviewPopupSecurity.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "popup.security.secureBody",
@@ -2290,7 +2290,7 @@
       "module": "popup-security",
       "location": "dist/webviewPopupSecurity.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "popup.security.certificate.issuedTo",
@@ -2398,7 +2398,7 @@
       "module": "wsl",
       "location": "dist/wsl.js; dist/ipcHandlers.js",
       "note": "",
-      "status": "ai-reviewed"
+      "status": "reviewed"
     },
     {
       "key": "wsl.warning.windowsFilesystem",

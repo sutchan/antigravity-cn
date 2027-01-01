@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/TASKS.md` |
-| 版本 | v2.14 |
+| 版本 | v2.15 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（唯一任务清单；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/STATE.md`、`docs/requirements.md`、`docs/testing.md` |
@@ -21,7 +21,7 @@
 
 | 编号 | 任务 | 阻塞原因 | 所需决策 |
 | --- | --- | --- | --- |
-| T-M2-01 | 词库人工终审：`locales/zh-CN/` 词条当前全部为 `ai-reviewed` | 流程已确认（抽查确认后统一改标 `reviewed`）；对照表已按流程生成（2027-01-01）：`reports/lexicon-review/lexicon-review-full.md`（全量 503 行）与 `lexicon-review-sample-40.md`（`seed=20270101` 可复现抽样）；2027-01-01 已完成 **sample=40 抽样复核**，结论写入 `reports/lexicon-review/sample-40-verdicts.md`：`main.json` 40/40、`renderer-extra.json` 40/40 通过（占位符集合一致、术语与标点约定无违背），另列 4 条润色候选（不构成缺陷、未改译文），复核前后词库状态仍全部为 `ai-reviewed`（未改动任何 `zh`/`status`）。按用户指示「先用 40 条抽样结果再定」，改标范围与是否接受“`reviewed` 依据抽样复核而非全量人工逐条”的口径待一句话确认（执行清单见该结论文档末节） | 用户确认改标口径与范围（`docs/requirements.md` §0 与 §10 第 4 条） |
+| T-M2-01 | 词库人工终审：`locales/zh-CN/` 词条当前 **80 条 `reviewed`、387 条 `ai-reviewed`**（`main.json` 40 / 270、`renderer-extra.json` 40 / 197） | 流程已确认（抽查确认后按范围改标 `reviewed`）；对照表已生成并于 2027-01-01 按 `sample=40 seed=20270101` 复核：结论见 `reports/lexicon-review/sample-40-verdicts.md`（`main.json` 40/40、`renderer-extra.json` 40/40 通过，4 条润色候选未改译文）；当日经用户「继续」授权，已把抽样命中的 80 条 `status` 改为 `reviewed`（`agcn validate` 通过；`tests/lexicon_tools.rs` 四处状态断言同步 230/157/387），两份对照表重新生成（`lexicon-review-full.md`、`lexicon-review-sample-40.md` 状态列已显示改标结果）。**剩余 387 条仍为 `ai-reviewed`**，需继续抽样/全量复核才能改标；`reviewed` 当前口径为「按可复现抽样复核通过」，非全量人工逐条，已在 `docs/m2-dictionary.md` 与结论文档写明 | 剩余 387 条的复核范围与改标口径确认（`docs/requirements.md` §0 与 §10 第 4 条） |
 
 ## 3. 待确认决策（暂停并弹窗，不写死口径）
 
