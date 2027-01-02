@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 发布前本地核对（只读，不创建 tag、不推送、不发布）
-// 用法：node scripts/pre-release.mjs [--json]
+// 用法：node scripts/pre-release.mjs [--json] [--ci]
+//   --ci  跳过「发布二进制存在」一项（CI 只跑 build-patch，不产出 release exe）
 // 退出码：0 全部通过 / 1 有失败项 / 2 环境缺失（无法核对）
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,19 +21,17 @@ function fileSize(rel) {
 function checkVersionConsistency(version) {
   const cargo = read('Cargo.toml') ?? '';
   const lock = read('Cargo.lock') ?? '';
-  const results = [];
-  results.push(['VERSION 与 Cargo.toml 一致', new RegExp(`^version\\s*=\\s*"${version.replace(/\./g, '\\.')}"`, 'm').test(cargo)]);
-  results.push(['Cargo.lock 已记入该版本', lock.includes(`version = "${version}"`)]);
-  return results;
+  return [
+    ['VERSION 与 Cargo.toml 一致', new RegExp(`^version\\s*=\\s*"${version.replace(/\./g, '\\.')}"`, 'm').test(cargo)],
+    ['Cargo.lock 已记入该版本', lock.includes(`version = "${version}"`)],
+  ];
 }
 
 function checkChangelog(version) {
   const text = read('CHANGELOG.md') ?? '';
-  const released = new RegExp(`^## \\[${version.replace(/\./g, '\\.')}\\]`, 'm').test(text);
-  const unreleased = /^## \[Unreleased\]/m.test(text);
   return [
-    [`CHANGELOG 有 [${version}] 小节`, released],
-    ['CHANGELOG 保留 [Unreleased] 段', unreleased],
+    [`CHANGELOG 有 [${version}] 小节`, new RegExp(`^## \\[${version.replace(/\./g, '\\.')}\\]`, 'm').test(text)],
+    ['CHANGELOG 保留 [Unreleased] 段', /^## \[Unreleased\]/m.test(text)],
   ];
 }
 
@@ -44,7 +43,7 @@ function checkReadme(version) {
   ];
 }
 
-function checkDist(version) {
+function checkDist(version, skipExe) {
   const exe = `dist/agcn-v${version}-windows-x64.exe`;
   const zip = `dist/antigravity-cn-v${version}-source.zip`;
   const report = 'dist/build-report.json';
@@ -63,7 +62,7 @@ function checkDist(version) {
     }
   }
   return [
-    [`发布二进制存在（${exe}）`, Boolean(exeSize)],
+    [`发布二进制存在（${exe}）`, skipExe ? null : Boolean(exeSize)],
     [`源码包存在（${zip}）`, Boolean(zipSize)],
     ['build-report.json 存在', Boolean(reportText)],
     ['build-report 的 toolVersion 与 VERSION 一致', reportVersion === version],
@@ -83,7 +82,9 @@ function checkDocs(version) {
 }
 
 function main() {
-  const json = process.argv.includes('--json');
+  const argv = process.argv.slice(2);
+  const json = argv.includes('--json');
+  const skipExe = argv.includes('--ci');
   const version = (read('VERSION') ?? '').trim();
   if (!/^\d+\.\d+\.\d+$/.test(version)) {
     console.error('VERSION 缺失或格式非法，无法核对');
@@ -93,21 +94,29 @@ function main() {
     ['版本一致性', checkVersionConsistency(version)],
     ['变更记录', checkChangelog(version)],
     ['README', checkReadme(version)],
-    ['发布产物', checkDist(version)],
+    ['发布产物', checkDist(version, skipExe)],
     ['文档', checkDocs(version)],
   ];
   const flat = groups.flatMap(([group, items]) => items.map(([name, ok]) => ({ group, name, ok })));
-  const failures = flat.filter((item) => !item.ok);
+  const failures = flat.filter((item) => item.ok === false);
+  const skipped = flat.filter((item) => item.ok === null);
 
   if (json) {
-    console.log(JSON.stringify({ version, checked: flat.length, failures, ok: failures.length === 0 }, null, 2));
+    console.log(
+      JSON.stringify(
+        { version, checked: flat.length, failures, skipped: skipped.length, ok: failures.length === 0 },
+        null,
+        2,
+      ),
+    );
   } else {
     for (const [group, items] of groups) {
       console.log(`[${group}]`);
-      for (const [name, ok] of items) console.log(`  ${ok ? 'OK  ' : 'FAIL'} ${name}`);
+      for (const [name, ok] of items) console.log(`  ${ok === null ? 'SKIP' : ok ? 'OK  ' : 'FAIL'} ${name}`);
     }
     if (failures.length === 0) {
-      console.log(`\n核对通过：${flat.length} 项（v${version}）。发布动作仍需人工确认：`);
+      const note = skipped.length > 0 ? `，${skipped.length} 项跳过（${skipExe ? '未构建发布二进制' : '不适用'}）` : '';
+      console.log(`\n核对通过：${flat.length - skipped.length} 项${note}（v${version}）。发布动作仍需人工确认：`);
       console.log(`  git tag -a v${version} -m "v${version}" && git push origin v${version}`);
       console.log('  （tag push 会触发 release.yml 自动构建并公开发布 GitHub Release，不可撤回）');
     } else {

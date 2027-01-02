@@ -204,7 +204,7 @@ cargo run --offline -- --help
    - `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings` 零告警；
    - `cargo test --offline` 全绿（当前 17 个测试套件 / 0 失败，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）；
    - `agcn build-patch` 全绿（`minimal`/`full` 合成夹具构建校验 + 生命周期验证，输出 `dist/build-report.json` 与源码 zip）；
-   - `node scripts/pre-release.mjs` 15 项核对全通过（版本一致性、`CHANGELOG` 版本小节与 `[Unreleased]`、README 徽章/状态标题、`dist/` 三件产物与 `build-report.toolVersion`、文档版本示例；任何一项 FAIL 即 `exit 1`）；
+   - `node scripts/pre-release.mjs` 15 项核对全通过（版本一致性、`CHANGELOG` 版本小节与 `[Unreleased]`、README 徽章/状态标题、`dist/` 三件产物与 `build-report.toolVersion`、文档版本示例；任何一项 FAIL 即 `exit 1`。CI 内用 `--ci` 运行，只跳过「发布二进制存在」一项，本地发布前须跑不带 `--ci` 的严格模式）；
    - 补丁生命周期全量回归通过（安装/幂等/更新重打/不兼容拒绝/逐字节还原/进程占用中止/cleanup-only）；
    - 真实应用隔离沙箱回归通过并记录证据（`minimal` §2.1、`full` §2.3，asar 副本生命周期 §2.2）；
    - 文档同步更新（本文、`docs/usage.md`、`docs/faq.md` 等）。

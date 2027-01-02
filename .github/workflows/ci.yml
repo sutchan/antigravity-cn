@@ -48,7 +48,7 @@ jobs:
         run: cargo run --locked -- build-patch
 
       - name: 发布前核对（只读，不发布）
-        run: node scripts/pre-release.mjs
+        run: node scripts/pre-release.mjs --ci
 
       - name: 上传构建产物与报告
         uses: actions/upload-artifact@v4
