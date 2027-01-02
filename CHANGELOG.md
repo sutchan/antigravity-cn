@@ -23,6 +23,7 @@
 
 ### 文档与审校
 
+- 新增 `docs/manual-acceptance.md`：把 T-M4-01 中必须登录态/桌面交互的项（T-I18N-02/03/04、T-SHELL-01/02/03/04/06/07、T-MENU-03、T-DOM-05/06 聊天区）写成可照做的步骤表（前置条件、触发方式、通过判据、反例记录与收口口径），并明确「未执行即记未验证、不得推断通过」，`docs/TASKS.md`（v2.20）T-M4-01 验收列已指向该清单。
 - `docs/TASKS.md` 复核 T-MENU-03：本机 `wsl.exe` 已可执行（原「安全策略阻止」结论作废），但 `wsl -l -v` 显示无已安装发行版，菜单项仍无真实呈现条件，记为「待装发行版后复验」，TASKS 版本升至 v2.19。
 - `docs/faq.md` 新增 Q21（如何检查官方新版本、要不要重新适配：`node scripts/check-official-version.mjs`，退出码含义与离线自检）与 Q22（发版前 `node scripts/pre-release.mjs` 只读核对 15 项、不建 tag 不推送），文档版本升至 v1.9。
 - 新增 `reports/lexicon-review/sample-40-verdicts.md`：T-M2-01 `sample=40 seed=20270101` 抽样复核结论（`main.json` 40/40、`renderer-extra.json` 40/40 通过，占位符集合与术语/标点约定无违背；另列 4 条润色候选，均未改译文），并给出按抽样范围改标 `reviewed` 的执行清单与连带影响；词库 `zh`/`status` 本轮未改动（仍 270 / 197 条 `ai-reviewed`）。

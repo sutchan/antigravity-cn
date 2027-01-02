@@ -101,6 +101,35 @@ fn ci_workflow_runs_maintenance_scripts() {
 }
 
 #[test]
+fn manual_acceptance_checklist_covers_remaining_items() {
+    let doc = read("docs/manual-acceptance.md");
+    for id in [
+        "T-I18N-02",
+        "T-I18N-03",
+        "T-I18N-04",
+        "T-SHELL-01",
+        "T-SHELL-04",
+        "T-SHELL-06",
+        "T-SHELL-07",
+        "T-MENU-03",
+        "T-DOM-05",
+    ] {
+        assert!(
+            doc.contains(id),
+            "docs/manual-acceptance.md 缺少验收项 {id}"
+        );
+    }
+    assert!(
+        doc.contains("不得推断通过"),
+        "docs/manual-acceptance.md 未写明「未执行不得推断通过」的口径"
+    );
+    assert!(
+        read("docs/TASKS.md").contains("docs/manual-acceptance.md"),
+        "docs/TASKS.md 的 T-M4-01 未指向验收清单"
+    );
+}
+
+#[test]
 fn docs_reference_maintenance_scripts() {
     let testing = read("docs/testing.md");
     assert!(
