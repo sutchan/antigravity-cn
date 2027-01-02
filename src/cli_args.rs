@@ -133,7 +133,7 @@ pub fn parse_args(argv: &[String]) -> Result<(Option<String>, CliOptions), Patch
                             .parse::<u32>()
                             .map_err(|_| usage_error("--seed 必须为整数"))?;
                     }
-                    _ => unreachable!(),
+                    _ => return Err(usage_error(format!("选项 {arg} 缺少赋值分支"))),
                 }
                 i += 1;
             }

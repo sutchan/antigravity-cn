@@ -22,7 +22,7 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 自动化测试套件（`tests/*.rs`） | 15 个集成测试文件 / 72 用例，`cargo test --offline` 全绿：`cli_hardening`（6）、`cli_lifecycle`（7）、`cli_rollback`（3）、`cli_rollback_resilience`（1）、`core_hardening`（5）、`full_build`（7）、`landing`（3）、`lexicon_tools`（5）、`locale_validation`（6）、`main_literals`（3）、`maintenance_scripts`（6）、`official_check`（4）、`runtime_contract`（7）、`runtime_static`（5）、`tool_commands`（4） |
+| 自动化测试套件（`tests/*.rs`） | 15 个集成测试文件 / 73 用例，`cargo test --offline` 全绿：`cli_hardening`（7）、`cli_lifecycle`（7）、`cli_rollback`（3）、`cli_rollback_resilience`（1）、`core_hardening`（5）、`full_build`（7）、`landing`（3）、`lexicon_tools`（5）、`locale_validation`（6）、`main_literals`（3）、`maintenance_scripts`（6）、`official_check`（4）、`runtime_contract`（7）、`runtime_static`（5）、`tool_commands`（4） |
 | CI 配置 | `.github/workflows/ci.yml`：push/PR 到 `main`/`develop` 时于 `windows-latest` / Rust stable 运行 `cargo fmt --all -- --check`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked`、`cargo run --locked -- --version`、`cargo run --locked -- build-patch` 并上传构建产物与报告；`release.yml` 在 `push tag v*` 时校验标签与 `VERSION`、运行测试与构建、编译 release 二进制并发布资产，详见 §10 |
 | 词库静态校验 | `src/locale_validate.rs`（`agcn validate`）：校验 `locales/zh-CN/` 四份词库（结构、占位符、术语、白名单、候选覆盖自洽），当前通过：renderer-extra 197、main 270、glossary 30 术语、whitelist 293 候选 |
 | 工具子命令端到端 | `tests/tool_commands.rs`：`--version`/`--help`/无参数、`validate`、`check-version`、`build-patch`（报告与源码 zip）以编译产物子进程真实运行 |

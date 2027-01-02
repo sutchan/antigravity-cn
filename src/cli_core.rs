@@ -115,6 +115,6 @@ pub(crate) fn run_core_command(
             );
             Ok((diagnose_json(&result)?, text))
         }
-        _ => unreachable!(),
+        other => Err(usage_error(format!("未知命令：{other}"))),
     }
 }

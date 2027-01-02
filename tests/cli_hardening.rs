@@ -209,3 +209,25 @@ fn binary_writes_json_error_to_stderr_in_json_mode() {
         .contains("未检测到补丁清单"));
     assert!(output.stdout.is_empty());
 }
+
+#[test]
+fn unknown_command_and_missing_option_value_exit_with_usage_code() {
+    let exe = env!("CARGO_BIN_EXE_agcn");
+    let unknown = Command::new(exe)
+        .arg("bogus")
+        .output()
+        .expect("运行 agcn 失败");
+    assert_eq!(unknown.status.code(), Some(1), "未知命令应按 Usage 退出");
+    let stderr = String::from_utf8_lossy(&unknown.stderr);
+    assert!(
+        stderr.contains("未知命令") || stderr.contains("bogus"),
+        "未知命令应给出可读错误：{stderr}"
+    );
+
+    let missing = Command::new(exe)
+        .args(["install", "--mode"])
+        .output()
+        .expect("运行 agcn 失败");
+    assert_eq!(missing.status.code(), Some(1), "缺参数值应按 Usage 退出");
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("缺少参数值"));
+}
