@@ -25,6 +25,10 @@ fn official_version_script_keeps_offline_selftest() {
         "巡检脚本未解析官方下载页的版本徽章"
     );
     assert!(
+        script.contains("antigravity-hub"),
+        "巡检脚本未解析下载链接里的 antigravity-hub/<版本> 路径"
+    );
+    assert!(
         script.contains("baseline-"),
         "巡检脚本未读取 manifests/baseline-*.json 基线"
     );

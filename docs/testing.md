@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v2.8 |
+| 版本 | v2.9 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（Rust 自动化测试：18 个测试套件 / 0 失败；当前版本 2.0.5；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比，§2.10 完成官方词条真实语料核对与进程检测超时复验，§2.11 给出官方新版本跟随的轻量检查脚本；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
@@ -177,7 +177,7 @@ base64 data URL 乱码、WebSocket 仅限回环、移除原生 `MenuItem` 的 `P
 
 ### 2.11 官方新版本跟随检查（2027-01-01，轻量通道）
 
-沙箱起应用看自动更新回报是终局证据，但每次要复制 653 MB 安装目录。为让 T-M5-01 的日常巡检可低成本执行，新增只读脚本 `scripts/check-official-version.mjs`：读 `manifests/baseline-*.json` 的 `appVersion` 作为适配基线，抓官方下载页由站点渲染的 `data-hub-latest-version` 徽章作为官方最新版，两者比对后按状态退出（`0` 一致 / `1` 有新版 / `2` 查询失败），不写任何文件、不联网上传。
+沙箱起应用看自动更新回报是终局证据，但每次要复制 653 MB 安装目录。为让 T-M5-01 的日常巡检可低成本执行，新增只读脚本 `scripts/check-official-version.mjs`：读 `manifests/baseline-*.json` 的 `appVersion` 作为适配基线，抓官方下载页的桌面版下载链接（`/antigravity-hub/<版本>-<构建号>/windows-x64/`）解析出官方最新版（旧页面的 `data-hub-latest-version` 徽章解析保留为兼容分支），两者比对后按状态退出（`0` 一致 / `1` 有新版 / `2` 查询失败），不写任何文件、不联网上传。
 
 本机实测（2027-01-01）：
 
@@ -193,11 +193,11 @@ $ node scripts/check-official-version.mjs --json
 
 `--url` 可换语言页（`?hl=zh-cn` 实测同一结果）。新版本出现时脚本按 `exit 1` 打印三步跟随流程（取沙箱语料 → `check-official` 核对漂移 → 新增 `baseline-<ver>.json` 并重跑门禁）。
 
-**离线可测（2027-01-02 补充）**：脚本增加 `--selftest`（内嵌 4 个解析用例：徽章优先 / 徽章带空白 / 无徽章回退 / 无版本号，全通过才 `exit 0`）与 `--html <file>`（从本地页面解析，不发网络请求），因此解析逻辑可在无网环境验证；CI 只跑 `node --check` + `--selftest`，**不跑联网查询**——GitHub Actions 侧访问官方站点会引入网络抖动与外部依赖，真实巡检仍由维护者本地执行。本机实测：
+**离线可测（2027-01-02 补充）**：脚本增加 `--selftest`（内嵌 6 个解析用例：徽章 / 下载链接取版本 / 优先 windows-x64 / 不误取 IDE 版本 / 徽章带空白 / 无版本号，全通过才 `exit 0`）与 `--html <file>`（从本地页面解析，不发网络请求），因此解析逻辑可在无网环境验证；CI 只跑 `node --check` + `--selftest`，**不跑联网查询**——GitHub Actions 侧访问官方站点会引入网络抖动与外部依赖，真实巡检仍由维护者本地执行。本机实测：
 
 ```
 $ node scripts/check-official-version.mjs --selftest
-自检通过：4 个解析用例（徽章优先 / 空白 / 回退 / 无版本）（exit 0）
+自检通过：6 个解析用例（徽章 / 下载链接 / windows 优先 / 不误取 IDE / 无版本）（exit 0）
 
 $ node scripts/check-official-version.mjs --html .tmp/fixture.html   # 夹具含 v2.99.0
 发现官方新版本 v2.99.0（基线 v2.43.1）：…（exit 1）

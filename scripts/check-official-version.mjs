@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 官方新版本跟随检查（T-M5-01 轻量通道）
 // 读取 manifests/baseline-*.json 的 appVersion 作为当前适配基线，
-// 抓取 antigravity.google 下载页的 data-hub-latest-version 作为官方最新版，
+// 抓取 antigravity.google 下载页取官方最新版（下载链接里的 antigravity-hub/<版本>-<构建号>/），
 // 两者一致即视为「无需跟随」。用法：
 //   node scripts/check-official-version.mjs [--json] [--url <url>] [--html <file>] [--selftest]
 //   --html     离线模式：从本地 HTML 文件解析，不发网络请求
@@ -31,10 +31,15 @@ function parseArgs(argv) {
 }
 
 export function extractLatest(html) {
+  // 1) 旧版页面的版本徽章（保留兼容）
   const chip = html.match(/data-hub-latest-version[^>]*>\s*v?(\d+\.\d+\.\d+)/i);
   if (chip) return chip[1];
-  const any = html.match(/\bv(2\.\d{1,3}\.\d{1,3})\b/);
-  return any ? any[1] : null;
+  // 2) 现行页面：桌面版下载链接 /antigravity-hub/<版本>-<构建号>/，优先 windows-x64
+  const win = html.match(/antigravity-hub\/(\d+\.\d+\.\d+)-\d+\/windows-x64\//i);
+  if (win) return win[1];
+  const anyHub = html.match(/antigravity-hub\/(\d+\.\d+\.\d+)-\d+\//i);
+  if (anyHub) return anyHub[1];
+  return null;
 }
 
 function readBaseline() {
@@ -60,7 +65,21 @@ export function runSelftest() {
   const cases = [
     ['徽章优先', '<a data-hub-latest-version>v2.43.1</a><span>v2.9.0</span>', '2.43.1'],
     ['徽章带空白', '<a data-hub-latest-version>  v2.44.0</a>', '2.44.0'],
-    ['无徽章回退', 'no chip here, but v2.10.0 appears', '2.10.0'],
+    [
+      '下载链接取版本',
+      '<a href="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.45.0-4643/darwin-arm/Antigravity.dmg">x</a>',
+      '2.45.0',
+    ],
+    [
+      '优先 windows-x64',
+      '<a href="https://x/antigravity-hub/2.46.0-1/darwin-arm/Antigravity.dmg">a</a><a href="https://x/antigravity-hub/2.46.1-2/windows-x64/Antigravity-x64.exe">b</a>',
+      '2.46.1',
+    ],
+    [
+      '不误取 IDE 版本',
+      '<a href="https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/2.10.0-564/darwin-arm/Antigravity%20IDE.dmg">ide</a><a href="https://x/antigravity-hub/2.43.1-77/windows-x64/Antigravity-x64.exe">hub</a>',
+      '2.43.1',
+    ],
     ['无版本号', '<html>nothing useful</html>', null],
   ];
   const failures = [];
@@ -72,7 +91,7 @@ export function runSelftest() {
     for (const f of failures) console.error(`自检失败 ${f}`);
     return 1;
   }
-  console.log(`自检通过：${cases.length} 个解析用例（徽章优先 / 空白 / 回退 / 无版本）`);
+  console.log(`自检通过：${cases.length} 个解析用例（徽章 / 下载链接 / windows 优先 / 不误取 IDE / 无版本）`);
   return 0;
 }
 

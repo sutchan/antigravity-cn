@@ -16,10 +16,12 @@
 
 - 新增 `scripts/source-zip-drift.mjs`（只读，纯 `fs`）：解析 `dist/antigravity-cn-v<版本>-source.zip` 的 zip 中央目录，把条目名集合与未压缩大小和「按 `src/build_patch_source.rs` 打包规则遍历磁盘得到的现状」逐项比对，用于发现文档或脚本改动后忘记重打包导致的源码包漂移；已接入 `scripts/pre-release.mjs`（核对项 15 → 17，新增「源码包」一组），首次接入即抓到一次真实漂移（`STATE.md` 改动后 zip 仍是旧内容），重跑 `build-patch` 后 17 项全过。
 
-### 测试
-
 - 新增 `tests/maintenance_scripts.rs`（4 用例）：静态契约检查两个维护脚本的关键行为（`--selftest`/`--html`/徽章解析/基线读取、`--ci`/不可撤回提示、无外部命令执行）与 CI 工作流确实调用它们，防止门禁被无声降级；`docs/testing.md` §3 分层与套件计数同步为 18 个套件。
 - 新增 `tests/maintenance_scripts.rs` 第 5 用例 `pre_release_detects_source_zip_drift`：断言发布前核对已接入漂移检测、检测脚本解析 zip 中央目录结尾（`0x06054b50`）、打包目录规则含 `docs`/`scripts`/`tests`、且不执行外部命令；CI 的维护脚本自检新增 `node --check scripts/source-zip-drift.mjs`；套件数仍为 18，`maintenance_scripts.rs` 用例数 4 → 5。
+
+### Fixed
+
+- 修复 `scripts/check-official-version.mjs` 的资料源失效：官方下载页改版后不再渲染 `data-hub-latest-version` 徽章（原解析会退化为「查询失败」），改为从桌面版下载链接 `/antigravity-hub/<版本>-<构建号>/windows-x64/` 解析版本（优先 windows-x64、不误取 `Antigravity IDE` 的 `2.10.0`），旧徽章解析保留为兼容分支；`--selftest` 用例 4 → 6。实测三类入口全部一致：`--html` 离线 = 在线 = v2.43.1 与基线一致。另：官方页面需带浏览器 User-Agent 才返回正文（裸 `curl` 返回 0 字节），脚本已内置 UA。
 
 ### 文档与审校
 
@@ -42,6 +44,7 @@
 
 ### Fixed
 
+
 - `src/process_check.rs`：进程检测此前用 `tasklist.exe /NH /FO CSV` **全量枚举**并经 `output()` 同步等待，本机实测全量枚举 20 秒以上不退出（带 `/FI` 过滤的查询可正常秒级返回），导致 `agcn install` / `uninstall` / `status` 无限挂起且无输出。改为 ① 按镜像名逐个过滤查询（`/FI "IMAGENAME eq antigravity.exe"` / `language_server.exe`，不再全量枚举）；② 输出由独立线程读取、主线程按 15 秒超时轮询 `try_wait`，超时即结束子进程并返回退出码 `13`（`reason: tasklist-timeout`），宁可拒绝写入也不在应用可能运行时改 `app.asar`。实机复验：修复前 `install` 挂起 >5 分钟；修复后同一沙箱 `diagnose` 0（11.7 s）、`install --mode full` 0（19.9 s，`patchedSha256=8c68e8f5…abe4dc`）、`status` patched、重复 `install` already-patched（2.0 s）、`uninstall` 0（11.2 s，还原 `8f9bc53c…7703d2`）、再次 `uninstall` 退出码 14（2027-01-01）。
 
 ### Changed
@@ -55,6 +58,8 @@
 ## [2.0.4] - 2027-01-01
 
 ### Fixed
+
+- 修复 `scripts/check-official-version.mjs` 的资料源失效：官方下载页改版后不再渲染 `data-hub-latest-version` 徽章（原解析会退化为「查询失败」），改为从桌面版下载链接 `/antigravity-hub/<版本>-<构建号>/windows-x64/` 解析版本（优先 windows-x64、不误取 `Antigravity IDE` 的 `2.10.0`），旧徽章解析保留为兼容分支；`--selftest` 用例 4 → 6。实测三类入口全部一致：`--html` 离线 = 在线 = v2.43.1 与基线一致。另：官方页面需带浏览器 User-Agent 才返回正文（裸 `curl` 返回 0 字节），脚本已内置 UA。
 
 - `runtime/main-menu.js`：菜单模板翻译在「只有 `sublabel` 可译」时不置 `changed`，导致 `Menu.buildFromTemplate` 与 `Menu.setApplicationMenu` 回退到未翻译模板、`sublabel` 保持英文（与 `localizeMenuItems` 就地翻译的行为不一致）。改为记录 `translatedSublabel` 并置 `changed`，同时新增 `tests/runtime_static.rs` 静态契约断言防回归。
 - `src/cli_tools.rs`：`validate` 与 `check-version` 此前忽略 `--json`（`--help` 已声明「以 JSON 输出命令结果」），现按同一契约输出 `{ok, errors, summary}` 与 `{ok, version, failures}`，退出码不变；`ValidationSummary` 的 JSON 输出与其他命令统一为 `camelCase`。
@@ -95,6 +100,8 @@
 ## [2.0.1] - 2026-12-29
 
 ### Fixed
+
+- 修复 `scripts/check-official-version.mjs` 的资料源失效：官方下载页改版后不再渲染 `data-hub-latest-version` 徽章（原解析会退化为「查询失败」），改为从桌面版下载链接 `/antigravity-hub/<版本>-<构建号>/windows-x64/` 解析版本（优先 windows-x64、不误取 `Antigravity IDE` 的 `2.10.0`），旧徽章解析保留为兼容分支；`--selftest` 用例 4 → 6。实测三类入口全部一致：`--html` 离线 = 在线 = v2.43.1 与基线一致。另：官方页面需带浏览器 User-Agent 才返回正文（裸 `curl` 返回 0 字节），脚本已内置 UA。
 
 - `diagnose` 在未安装的原版 `app.asar` 上误报 `anchorsOk=false`：`src/inspect.rs` 的 `inspect_asar` 恢复以 `webFrame` 锚点判定可注入，仅在已安装（`mode` 非空）时额外要求补丁特征标记，`full` 模式再校验 `dist/main.js` 两处主进程标记；新增 `tests/cli_lifecycle.rs::diagnose_reports_anchors_ok_for_pristine_asar` 回归测试（集成测试用例 61 → 62）。
 - `src/install.rs` 默认回滚删除函数不再静默吞掉删除失败（仅 `NotFound` 视为成功），回滚失败可被记录并上报。
@@ -171,6 +178,8 @@
 
 ### Fixed
 
+- 修复 `scripts/check-official-version.mjs` 的资料源失效：官方下载页改版后不再渲染 `data-hub-latest-version` 徽章（原解析会退化为「查询失败」），改为从桌面版下载链接 `/antigravity-hub/<版本>-<构建号>/windows-x64/` 解析版本（优先 windows-x64、不误取 `Antigravity IDE` 的 `2.10.0`），旧徽章解析保留为兼容分支；`--selftest` 用例 4 → 6。实测三类入口全部一致：`--html` 离线 = 在线 = v2.43.1 与基线一致。另：官方页面需带浏览器 User-Agent 才返回正文（裸 `curl` 返回 0 字节），脚本已内置 UA。
+
 - `patch/src/asar.mjs` v1.1.0：抽出 `entryRange` 统一校验条目偏移/尺寸（整数、非负、不越界），`readEntry` 与 `patchAsarBuffer` 读取未替换原条目共用，避免重打包时越界偏移被 `subarray` 静默截断。
 - `patch/src/atomic.mjs` v1.1.0：临时文件名改用 `crypto.randomBytes(8)`，`openSync(..., "wx")` 独占创建，重命名后尽力 fsync 父目录（不支持目录 fsync 的平台忽略）。
 - `patch/src/install.mjs` v1.3.0：回滚拆分为 backup/asar/manifest 三个独立步骤，任一步失败不阻断后续步骤并记录失败明细；清单 JSON 损坏时降级为未安装处理（基线 `app.asar` 可重建清单，损坏清单且非基线时以退出码 12 拒绝并零写入）。
@@ -193,6 +202,8 @@
 - 新增原生对象边界回归测试 `tests/full-menu-native.test.mjs`（2 用例）：受检 `MenuItem` getter/setter 不被跨 receiver 调用、点击后恢复中文标签、托盘 `setToolTip` 非字符串透传；`tests/translator.test.mjs` v1.0.3 增加 base64 data URL 往返用例（含无 `Buffer` 环境），`tests/runtime-contract.test.mjs` v1.0.3 增加 translator 内联标记展开与语法断言，`tests/runtime-injection.test.mjs` v1.0.2 增加远端 WebSocket 不被包装用例；`npm run check` 全绿 **15 套件 / 53 用例**。
 
 ### Fixed
+
+- 修复 `scripts/check-official-version.mjs` 的资料源失效：官方下载页改版后不再渲染 `data-hub-latest-version` 徽章（原解析会退化为「查询失败」），改为从桌面版下载链接 `/antigravity-hub/<版本>-<构建号>/windows-x64/` 解析版本（优先 windows-x64、不误取 `Antigravity IDE` 的 `2.10.0`），旧徽章解析保留为兼容分支；`--selftest` 用例 4 → 6。实测三类入口全部一致：`--html` 离线 = 在线 = v2.43.1 与基线一致。另：官方页面需带浏览器 User-Agent 才返回正文（裸 `curl` 返回 0 字节），脚本已内置 UA。
 
 - `patch/runtime/translator.js` v1.2.0 + `patch/runtime/translator-html.js` v1.0.1：修复 `translateDataUrl` 对 `;base64` 输入解码后仍写入 percent-encoded 正文导致的乱码，改为纯 JS UTF-8 base64 往返编解码（无 `Buffer` 的渲染层同样生效），无效 base64 原样返回；HTML/data URL 支持拆分为独立子模块，由 `buildTranslatorScript` 构建期内联为单文件 `dist/agy-i18n-translator.js`。
 - `patch/runtime/renderer-flags.js` v1.0.2：WebSocket 包装仅作用于本机回环地址（`127.0.0.1`、`[::1]`、`::1`、`localhost`）的 `ws:`/`wss:` 连接，远端 WebSocket 直接返回原生实例、不再注入 `enable-i18n` 帧。
@@ -252,6 +263,8 @@
 - 新增并完善 GitHub 社区健康文件（`.github/`）：`CONTRIBUTING.md`（开发环境、分支/提交规范、词库与文档贡献流程、安全红线）、`CODE_OF_CONDUCT.md`（改编自 Contributor Covenant v2.1）、`SECURITY.md`（支持版本、私密漏洞报告流程与安全设计说明）、`SUPPORT.md`（自查步骤、文档入口与支持边界）、`GOVERNANCE.md`（维护者职责、决策原则与发布治理）、`CODEOWNERS`（默认评审责任人与分目录归属 `@sutchan`）、`ISSUE_TEMPLATE/feature_request.yml`（功能建议表单）；完善 `ISSUE_TEMPLATE/config.yml`（新增 SUPPORT/CONTRIBUTING/SECURITY 联系入口）与 `pull_request_template.md`（顶部协作与安全指引），同步 `README.md` 参与与反馈/仓库结构、`docs/README.md`（v1.5 文档索引新增社区健康文件行）。
 
 ### Fixed
+
+- 修复 `scripts/check-official-version.mjs` 的资料源失效：官方下载页改版后不再渲染 `data-hub-latest-version` 徽章（原解析会退化为「查询失败」），改为从桌面版下载链接 `/antigravity-hub/<版本>-<构建号>/windows-x64/` 解析版本（优先 windows-x64、不误取 `Antigravity IDE` 的 `2.10.0`），旧徽章解析保留为兼容分支；`--selftest` 用例 4 → 6。实测三类入口全部一致：`--html` 离线 = 在线 = v2.43.1 与基线一致。另：官方页面需带浏览器 User-Agent 才返回正文（裸 `curl` 返回 0 字节），脚本已内置 UA。
 
 - 修复主进程单词字面量模板误伤：`patch/runtime/translator.js` v1.1.1 限制单字面量模板（如 `Open {appName}`）的占位符值不得以小写单词开头，避免主进程辅助页 `Open in Code Search` 被误译为「打开 in Code Search」；`tests/translator.test.mjs` v1.0.2 增加回归用例，`npm run check` 13 套件 / 45 用例全绿。
 - `patch/src/inject-build.mjs` 的构建标记替换原先只替换注释标记、残留占位字面量（`{}`/`true`/`[]`/`""`），导致生成的 `RENDERER_SCRIPT` 与 core 脚本语法错误；改为连同占位字面量成对替换，并在 `tests/runtime-contract.test.mjs` 增加展开后 `vm.Script` 语法断言防止回归。
