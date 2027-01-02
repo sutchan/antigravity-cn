@@ -14,7 +14,7 @@
 
 ### 测试
 
-- 新增 `scripts/source-zip-drift.mjs`（只读，纯 `fs`）：解析 `dist/antigravity-cn-v<版本>-source.zip` 的 zip 中央目录，把条目名集合与未压缩大小和「按 `src/build_patch_source.rs` 打包规则遍历磁盘得到的现状」逐项比对，用于发现文档或脚本改动后忘记重打包导致的源码包漂移；已接入 `scripts/pre-release.mjs`（核对项 15 → 17，新增「源码包」一组），首次接入即抓到一次真实漂移（`STATE.md` 改动后 zip 仍是旧内容），重跑 `build-patch` 后 17 项全过。
+- 新增 `scripts/source-zip-drift.mjs`（只读，纯 `fs`）：解析 `dist/antigravity-cn-v<版本>-source.zip` 的 zip 中央目录，把条目名集合与未压缩大小和「按 `src/build_patch_source.rs` 打包规则遍历磁盘得到的现状」逐项比对，用于发现文档或脚本改动后忘记重打包导致的源码包漂移；已接入 `scripts/pre-release.mjs`（核对项 15 → 18，新增「源码包」与「标签」两组），首次接入即抓到一次真实漂移（`STATE.md` 改动后 zip 仍是旧内容），重跑 `build-patch` 后 17 项全过。
 
 - 新增 `tests/maintenance_scripts.rs`（4 用例）：静态契约检查两个维护脚本的关键行为（`--selftest`/`--html`/徽章解析/基线读取、`--ci`/不可撤回提示、无外部命令执行）与 CI 工作流确实调用它们，防止门禁被无声降级；`docs/testing.md` §3 分层与套件计数同步为 18 个套件。
 - 新增 `tests/maintenance_scripts.rs` 第 5 用例 `pre_release_detects_source_zip_drift`：断言发布前核对已接入漂移检测、检测脚本解析 zip 中央目录结尾（`0x06054b50`）、打包目录规则含 `docs`/`scripts`/`tests`、且不执行外部命令；CI 的维护脚本自检新增 `node --check scripts/source-zip-drift.mjs`；套件数仍为 18，`maintenance_scripts.rs` 用例数 4 → 5。
@@ -24,6 +24,8 @@
 - 修复 `scripts/check-official-version.mjs` 的资料源失效：官方下载页改版后不再渲染 `data-hub-latest-version` 徽章（原解析会退化为「查询失败」），改为从桌面版下载链接 `/antigravity-hub/<版本>-<构建号>/windows-x64/` 解析版本（优先 windows-x64、不误取 `Antigravity IDE` 的 `2.10.0`），旧徽章解析保留为兼容分支；`--selftest` 用例 4 → 6。实测三类入口全部一致：`--html` 离线 = 在线 = v2.43.1 与基线一致。另：官方页面需带浏览器 User-Agent 才返回正文（裸 `curl` 返回 0 字节），脚本已内置 UA。
 
 - 消除两处 `unreachable!()` 兜底：`src/cli_args.rs` 的选项赋值分支与 `src/cli_core.rs` 的命令分发改返回 `PatchError`（`ExitCode::Usage`），不再用 panic 表达「不可达」；`tests/cli_hardening.rs` 新增 `unknown_command_and_missing_option_value_exit_with_usage_code` 守门（未知命令、`--mode` 缺值均按 Usage 退出码 1 结束），`cli_hardening` 用例 6 → 7、全库用例 72 → 73。
+
+- 发布前核对新增「标签」一组：`scripts/pre-release.mjs` 读取 `.git/refs/tags/v<VERSION>`（含 `packed-refs` 兜底），并用内置 `zlib` 解压松散对象解引用附注 tag，判断该 tag 是否已存在、指向哪个提交；不执行 `git` 命令、保持纯只读。已存在且非 HEAD 时提示「同版本不可重发」。核对项 17 → 18，`tests/maintenance_scripts.rs` 增加相应静态断言。
 
 ### Security
 

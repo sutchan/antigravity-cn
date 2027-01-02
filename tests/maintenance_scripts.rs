@@ -51,6 +51,18 @@ fn pre_release_script_stays_read_only() {
             "发布前核对脚本不应执行外部命令（发现 {forbidden}）"
         );
     }
+    assert!(
+        script.contains("checkTagPointsAtHead"),
+        "发布前核对脚本缺少 tag 一致性核对（防止把 tag 打到错误提交）"
+    );
+    assert!(
+        script.contains("zlib.inflateSync"),
+        "附注 tag 需用内置 zlib 解引用（不执行 git 命令）"
+    );
+    assert!(
+        script.contains("同版本不可重发"),
+        "tag 已存在时必须提示同版本不可重发"
+    );
 }
 
 #[test]

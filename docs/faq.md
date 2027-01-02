@@ -126,7 +126,7 @@ node scripts/check-official-version.mjs
 node scripts/pre-release.mjs
 ```
 
-脚本只读核对 17 项（含源码包与 `HEAD` 不一致的漂移检测）：版本号三处一致、`CHANGELOG` 有对应版本小节且保留 `[Unreleased]`、README 徽章与状态标题、`dist/` 三件产物与 `build-report.json` 的版本/夹具标记、关键文档的版本示例。任一项 FAIL 即 `exit 1`。**它不会创建 tag、不会推送、不会发布**，只在全部通过时把 tag 命令打印出来并标注「不可撤回」——是否发版仍由维护者手动决定。对照 `docs/install-deploy.md` §7。
+脚本只读核对 18 项（含源码包与 `HEAD` 不一致的漂移检测）：版本号三处一致、`CHANGELOG` 有对应版本小节且保留 `[Unreleased]`、README 徽章与状态标题、`dist/` 三件产物与 `build-report.json` 的版本/夹具标记、关键文档的版本示例。任一项 FAIL 即 `exit 1`。**它不会创建 tag、不会推送、不会发布**，只在全部通过时把 tag 命令打印出来并标注「不可撤回」——是否发版仍由维护者手动决定。对照 `docs/install-deploy.md` §7。
 
 ### Q23：为什么仓库里没有 v2.0.0 / v2.0.1 / v2.0.3 / v2.0.4 的 tag？
 

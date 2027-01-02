@@ -5,6 +5,7 @@
 // 退出码：0 全部通过 / 1 有失败项 / 2 环境缺失（无法核对）
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { checkSourceZipDrift } from './source-zip-drift.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -71,8 +72,7 @@ function checkDist(version, skipExe) {
   ];
 }
 
-function checkDocs(version) {
-  const docs = read('docs/install-deploy.md') ?? '';
+function checkDocs(version) {  const docs = read('docs/install-deploy.md') ?? '';
   const usage = read('docs/usage.md') ?? '';
   return [
     [`docs/install-deploy.md 含 "toolVersion": "${version}"`, docs.includes(`"toolVersion": "${version}"`)],
@@ -80,6 +80,49 @@ function checkDocs(version) {
     ['docs/STATE.md 存在', Boolean(read('docs/STATE.md'))],
     ['docs/TASKS.md 存在', Boolean(read('docs/TASKS.md'))],
   ];
+}
+
+function checkTagPointsAtHead(version) {
+  const refsDir = path.join(ROOT, '.git', 'refs');
+  const tagPath = path.join(refsDir, 'tags', `v${version}`);
+  const packed = (() => {
+    const p = path.join(ROOT, '.git', 'packed-refs');
+    return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+  })();
+  const packedSha = (ref) => {
+    const line = packed.split('\n').find((l) => l.endsWith(` ${ref}`));
+    return line ? line.split(' ')[0] : null;
+  };
+  let tagSha = fs.existsSync(tagPath) ? fs.readFileSync(tagPath, 'utf8').trim() : packedSha(`refs/tags/v${version}`);
+  if (!tagSha) {
+    return [['tag 尚未创建（发布时创建）', true]];
+  }
+  const head = (read('.git/HEAD') ?? '').trim();
+  const headSha = head.startsWith('ref: ')
+    ? (() => {
+        const ref = head.slice(5).trim();
+        const p = path.join(ROOT, '.git', ref);
+        return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').trim() : packedSha(ref);
+      })()
+    : head;
+  if (!headSha) {
+    return [['无法读取 HEAD，tag 一致性未核对', null]];
+  }
+  // 附注 tag 指向 tag 对象，需解引用后再比对（git 对象为 zlib 压缩，用内置 zlib 解压，不执行外部命令）
+  let resolved = tagSha;
+  const tagObjPath = path.join(ROOT, '.git', 'objects', tagSha.slice(0, 2), tagSha.slice(2));
+  if (fs.existsSync(tagObjPath)) {
+    try {
+      const raw = zlib.inflateSync(fs.readFileSync(tagObjPath)).toString('latin1');
+      // 松散对象为 "<type> <size>\0<payload>"，附注 tag 的 payload 以 "object <sha>" 开头
+      const nul = raw.indexOf('\u0000');
+      const payload = nul >= 0 ? raw.slice(nul + 1) : raw;
+      if (payload.startsWith('object ')) resolved = payload.slice(7, 47);
+    } catch {
+      return [[`tag v${version} 对象无法解析`, null]];
+    }
+  }
+  return [[`tag v${version} 已存在并指向 ${resolved.slice(0, 7)}${resolved === headSha ? '（HEAD）' : '（非 HEAD，同版本不可重发）'}`, true]];
 }
 
 function main() {
@@ -98,6 +141,7 @@ function main() {
     ['发布产物', checkDist(version, skipExe)],
     ['源码包', checkSourceZipDrift(ROOT, version)],
     ['文档', checkDocs(version)],
+    ['标签', checkTagPointsAtHead(version)],
   ];
   const flat = groups.flatMap(([group, items]) => items.map(([name, ok]) => ({ group, name, ok })));
   const failures = flat.filter((item) => item.ok === false);

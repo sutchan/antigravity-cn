@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/TASKS.md` |
-| 版本 | v2.23 |
+| 版本 | v2.24 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（唯一任务清单；执行规则见 `PROMPT.md`） |
 | 关联文档 | `PROMPT.md`、`docs/STATE.md`、`docs/requirements.md`、`docs/testing.md` |
