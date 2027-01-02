@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/faq.md` |
-| 版本 | v1.9 |
+| 版本 | v1.10 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 2.0.5） |
 | 关联文档 | `docs/usage.md`、`docs/install-deploy.md`、`docs/requirements.md`、`docs/m1-feasibility.md` |
@@ -126,4 +126,4 @@ node scripts/check-official-version.mjs
 node scripts/pre-release.mjs
 ```
 
-脚本只读核对 15 项：版本号三处一致、`CHANGELOG` 有对应版本小节且保留 `[Unreleased]`、README 徽章与状态标题、`dist/` 三件产物与 `build-report.json` 的版本/夹具标记、关键文档的版本示例。任一项 FAIL 即 `exit 1`。**它不会创建 tag、不会推送、不会发布**，只在全部通过时把 tag 命令打印出来并标注「不可撤回」——是否发版仍由维护者手动决定。对照 `docs/install-deploy.md` §7。
+脚本只读核对 17 项（含源码包与 `HEAD` 不一致的漂移检测）：版本号三处一致、`CHANGELOG` 有对应版本小节且保留 `[Unreleased]`、README 徽章与状态标题、`dist/` 三件产物与 `build-report.json` 的版本/夹具标记、关键文档的版本示例。任一项 FAIL 即 `exit 1`。**它不会创建 tag、不会推送、不会发布**，只在全部通过时把 tag 命令打印出来并标注「不可撤回」——是否发版仍由维护者手动决定。对照 `docs/install-deploy.md` §7。

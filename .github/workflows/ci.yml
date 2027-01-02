@@ -39,6 +39,7 @@ jobs:
         run: |
           node --check scripts/check-official-version.mjs
           node --check scripts/pre-release.mjs
+          node --check scripts/source-zip-drift.mjs
           node scripts/check-official-version.mjs --selftest
 
       - name: 核对 CLI 版本

@@ -50,6 +50,32 @@ fn pre_release_script_stays_read_only() {
 }
 
 #[test]
+fn pre_release_detects_source_zip_drift() {
+    let script = read("scripts/pre-release.mjs");
+    assert!(
+        script.contains("checkSourceZipDrift"),
+        "发布前核对未接入源码包漂移检测"
+    );
+    let drift = read("scripts/source-zip-drift.mjs");
+    assert!(
+        drift.contains("0x06054b50"),
+        "漂移检测未解析 zip 中央目录结尾"
+    );
+    for dir in ["'docs'", "'scripts'", "'tests'"] {
+        assert!(
+            drift.contains(dir),
+            "漂移检测的打包目录规则缺少 {dir}（须与 build_patch_source.rs 一致）"
+        );
+    }
+    for forbidden in ["execSync", "child_process"] {
+        assert!(
+            !drift.contains(forbidden),
+            "漂移检测脚本不应执行外部命令（发现 {forbidden}）"
+        );
+    }
+}
+
+#[test]
 fn ci_workflow_runs_maintenance_scripts() {
     let ci = read(".github/workflows/ci.yml");
     assert!(
@@ -59,6 +85,10 @@ fn ci_workflow_runs_maintenance_scripts() {
     assert!(
         ci.contains("node --check scripts/pre-release.mjs"),
         "CI 缺少发布前核对脚本语法检查"
+    );
+    assert!(
+        ci.contains("node --check scripts/source-zip-drift.mjs"),
+        "CI 缺少源码包漂移检测脚本语法检查"
     );
     assert!(
         ci.contains("check-official-version.mjs --selftest"),

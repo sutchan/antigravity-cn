@@ -5,6 +5,7 @@
 // 退出码：0 全部通过 / 1 有失败项 / 2 环境缺失（无法核对）
 import fs from 'node:fs';
 import path from 'node:path';
+import { checkSourceZipDrift } from './source-zip-drift.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -95,6 +96,7 @@ function main() {
     ['变更记录', checkChangelog(version)],
     ['README', checkReadme(version)],
     ['发布产物', checkDist(version, skipExe)],
+    ['源码包', checkSourceZipDrift(ROOT, version)],
     ['文档', checkDocs(version)],
   ];
   const flat = groups.flatMap(([group, items]) => items.map(([name, ok]) => ({ group, name, ok })));

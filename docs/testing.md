@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v2.7 |
+| 版本 | v2.8 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（Rust 自动化测试：18 个测试套件 / 0 失败；当前版本 2.0.5；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比，§2.10 完成官方词条真实语料核对与进程检测超时复验，§2.11 给出官方新版本跟随的轻量检查脚本；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
@@ -372,19 +372,19 @@ $ node scripts/check-official-version.mjs --html .tmp/missing.html
 
 ### 10.1 发布前核对脚本（2027-01-02）
 
-`scripts/pre-release.mjs` 是只读核对器：不创建 tag、不推送、不发布，只把「能不能发」的机械项一次性查完。15 项分五组——版本一致性（`VERSION` vs `Cargo.toml`、`Cargo.lock`）、变更记录（`CHANGELOG` 有 `[<版本>]` 小节且保留 `[Unreleased]`）、README（徽章 `badge/version-<版本>-` 与当前状态标题）、发布产物（`dist/agcn-v<版本>-windows-x64.exe`、`dist/antigravity-cn-v<版本>-source.zip`、`build-report.json` 的 `toolVersion` 与 `fixtureOnly`）、文档（`docs/install-deploy.md` 的 `"toolVersion"`、`docs/usage.md` 版本、`docs/STATE.md`/`docs/TASKS.md` 存在）。支持 `--json` 输出，退出码 `0` 全通过 / `1` 有 FAIL / `2` 无法核对。
+`scripts/pre-release.mjs` 是只读核对器：不创建 tag、不推送、不发布，只把「能不能发」的机械项一次性查完。17 项分六组——版本一致性（`VERSION` vs `Cargo.toml`、`Cargo.lock`）、变更记录（`CHANGELOG` 有 `[<版本>]` 小节且保留 `[Unreleased]`）、README（徽章 `badge/version-<版本>-` 与当前状态标题）、发布产物（`dist/agcn-v<版本>-windows-x64.exe`、`dist/antigravity-cn-v<版本>-source.zip`、`build-report.json` 的 `toolVersion` 与 `fixtureOnly`）、文档（`docs/install-deploy.md` 的 `"toolVersion"`、`docs/usage.md` 版本、`docs/STATE.md`/`docs/TASKS.md` 存在）、源码包漂移（`scripts/source-zip-drift.mjs`：zip 中央目录条目集合与未压缩大小必须与 `build_patch_source.rs` 打包规则在磁盘上的现状一致）。支持 `--json` 输出，退出码 `0` 全通过 / `1` 有 FAIL / `2` 无法核对。
 
 本机实测（2027-01-02）：
 
 ```
 $ node scripts/pre-release.mjs
 [版本一致性] … [文档]
-核对通过：15 项（v2.0.5）。发布动作仍需人工确认：
+核对通过：17 项（v2.0.5）。发布动作仍需人工确认：
   git tag -a v2.0.5 -m "v2.0.5" && git push origin v2.0.5
   （tag push 会触发 release.yml 自动构建并公开发布 GitHub Release，不可撤回）（exit 0）
 
 # 负例：把 VERSION 改成 9.9.9
-核对失败：10 / 15 项未通过（exit 1）
+核对失败：12 / 17 项未通过（exit 1）
 ```
 
-该脚本同时是 CI 门禁的一步（`build-patch` 之后、上传产物之前执行），CI 里带 `--ci`：CI 只跑 `cargo run -- build-patch`、不构建 release 二进制，故「发布二进制存在」一项标为 `SKIP`，其余 14 项照常核对（`核对通过：14 项，1 项跳过`）。本地发布前应不带 `--ci` 跑一次，确保 `dist/agcn-v<版本>-windows-x64.exe` 也在位。CI 里它验证的是「版本、变更记录、文档、构建报告彼此自洽」；**打 tag 与发 Release 仍需人工决定**，脚本只打印命令并显式标注不可撤回。
+该脚本同时是 CI 门禁的一步（`build-patch` 之后、上传产物之前执行），CI 里带 `--ci`：CI 只跑 `cargo run -- build-patch`、不构建 release 二进制，故「发布二进制存在」一项标为 `SKIP`，其余 16 项照常核对（`核对通过：16 项，1 项跳过`）。本地发布前应不带 `--ci` 跑一次，确保 `dist/agcn-v<版本>-windows-x64.exe` 也在位。CI 里它验证的是「版本、变更记录、文档、构建报告彼此自洽」；**打 tag 与发 Release 仍需人工决定**，脚本只打印命令并显式标注不可撤回。
