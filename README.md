@@ -50,7 +50,7 @@ agcn audit-boundaries               # M4 边界静态审计（词库覆盖与注
 agcn review-lexicon                 # 词库人工终审对照表（支持 --kind/--module/--status/--sample/--seed/--format/--out）
 agcn build-patch                    # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
 agcn check-official --official-en <en.json> --official-zh <zh-CN.json>  # 官方词条键变化检测（T-LOC-06，只读）
-cargo test --offline                # 全量自动化测试（14 个集成测试文件 / 66 用例，含 validate/check-version/check-official/边界审计）
+cargo test --offline                # 全量自动化测试（15 个集成测试文件 / 72 用例，含 validate/check-version/check-official/边界审计）
 cargo run --offline -- build-patch  # 等价于 agcn build-patch
 ```
 
@@ -71,7 +71,7 @@ cargo run --offline -- build-patch  # 等价于 agcn build-patch
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
 - 项目版本：`2.0.5`（Rust 重构版；历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
-- 门禁：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（14 个集成测试文件 / 66 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）与 `agcn build-patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产（源码 zip、构建报告与 Windows 二进制）。
+- 门禁：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（15 个集成测试文件 / 72 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）与 `agcn build-patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产（源码 zip、构建报告与 Windows 二进制）。
 
 ## 安全与退出码
 

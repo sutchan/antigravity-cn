@@ -31,7 +31,7 @@
 - 词条状态全部改标 `reviewed`：在 40 条抽样复核（`seed=20270101`）与剩余 387 条全量复核（逐条通读 + 机器规则扫描，零缺陷）之后，`main.json` 270 条与 `renderer-extra.json` 197 条的 `status` 由 `ai-reviewed` 改为 `reviewed`，`ai-reviewed` 归零、`audit-boundaries` 的 `unreviewedEntries`=0，`agcn validate` 通过。`tests/lexicon_tools.rs` 断言同步（`reviewed` 270/197、`ai-reviewed` 为 `None`、`unreviewedEntries` 0），`lexicon-review-full.md` 与 `lexicon-review-sample-40.md` 重新生成。`locales/zh-CN/glossary.json` 约定 8 与相关文档口径同步为「复核通过即 `reviewed`；人工逐条抽查尚未执行」。
 - 新增 `reports/lexicon-review/full-review-verdicts.md`：剩余 387 条（`main` 230 + `renderer-extra` 157）全量初核结论——逐条通读 + 机器规则扫描，零缺陷；3 处标点告警均为源文本换行分段所致；另记 2 项口径待定（`Docs, Sheets, Slides, and folders` 保留英文选择、`You can change this in` 片段是否补冒号）与 4 条润色候选。本轮未改标，`reviewed` 仍以人工签认为前提。
 
-## [2.0.5] - 2027-01-01
+## [2.0.5] - 2027-01-01（2027-01-02 已发布 GitHub Release）
 
 ### Added
 
