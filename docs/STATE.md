@@ -313,3 +313,5 @@ $ curl -H "User-Agent: agcn" /repos/sutchan/antigravity-cn/releases/tags/v2.0.5
 ```
 
 说明：CI 产出的 exe 为 2,276,864 B，与本机 `dist/` 的 2,297,856 B（sha256 `7889110a…dff59`）不同，原因是在 GitHub 的 `windows-latest` 镜像与本地 MSVC 工具链/链接参数差异；源码包 392,785 B 与本机 391,035 B 的差异来自 CI 检出行尾规范化。发布资产以 Release 页为准，本机 `dist/` 仅作本地验证用。
+
+发布后复核（2027-01-02）：从 Release 下载 `agcn-v2.0.5-windows-x64.exe`（2,276,864 B，sha256 `5593608d372ebd303ab45f465593d5dffc0646b0fc08fcee2efa5356a46d6ad3`）直接执行，`--version`=2.0.5、`check-version` 通过（v2.0.5）、`validate` 通过（glossary 30 术语 / 8 约定，whitelist officialCovered 44 / keepEnglish 14 / excluded 40 / 候选 293）、`audit-boundaries` 注入符号 13/13、`unreviewedEntries` 为 0 —— 证明线上的二进制本身可用，不只是 CI 构建通过。下载核验后临时目录已删除。
