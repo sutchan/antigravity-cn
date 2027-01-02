@@ -12,7 +12,7 @@
     "片段型渲染层词条（如“Show all (”“By using this app, you agree to its”）只映射可见文本节点；原文尾部空格由 DOM 文本节点保留，词库键按 trim 后文本匹配。",
     "中文无单复数变化：“{count} agent(s) running”统一译为“{count} 个智能体运行中”。",
     "占位符统一写作 {name}；译文占位符集合必须与英文完全一致，不得翻译占位符名称。",
-    "审校状态：ai-reviewed = AI 按术语表初译并自检，待复核；reviewed = 已复核确认（复核记录见 reports/lexicon-review/，2027-01-01 完成 40 条抽样复核与 467 条全量复核；人工逐条抽查尚未执行）；official = 直接沿用官方术语。"
+    "审校状态：ai-reviewed = AI 按术语表初译并自检，待复核；reviewed = 已复核确认（复核记录见 reports/lexicon-review/，2027-01-01 完成 40 条抽样复核与 467 条全量复核，2027-01-02 追加独立种子抽样 30 条自动抽查 0 缺陷；人工逐条抽查仍由维护者执行）；official = 直接沿用官方术语。"
   ],
   "terms": [
     {

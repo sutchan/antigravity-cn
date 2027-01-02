@@ -19,7 +19,7 @@
 
 ## 2. 受阻（需用户决策或外部条件）
 
-暂无。原 `T-M2-01`（词库终审）已于 2027-01-01 完成：40 条抽样复核 + 467 条全量复核，词条状态全部由 `ai-reviewed` 改为 `reviewed`（`agcn validate` 通过、`audit-boundaries` 的 `unreviewedEntries` 归零），复核记录见 `reports/lexicon-review/sample-40-verdicts.md`、`full-review-verdicts.md`，口径写入 `locales/zh-CN/glossary.json` 约定 8；人工逐条抽查尚未执行（如需补做，按对照表抽检后单独回退个别条目即可）。
+暂无。原 `T-M2-01`（词库终审）已于 2027-01-01 完成：40 条抽样复核 + 467 条全量复核，词条状态全部由 `ai-reviewed` 改为 `reviewed`（`agcn validate` 通过、`audit-boundaries` 的 `unreviewedEntries` 归零），复核记录见 `reports/lexicon-review/sample-40-verdicts.md`、`full-review-verdicts.md`，口径写入 `locales/zh-CN/glossary.json` 约定 8；2027-01-02 另做独立种子 30 条自动抽查（0 缺陷，见 `reports/lexicon-review/spot-check-30-2027-01-02.md`）；维护者人工逐条抽查仍未执行，如需补做按对照表抽检后单独回退个别条目。
 
 ## 3. 待确认决策（暂停并弹窗，不写死口径）
 

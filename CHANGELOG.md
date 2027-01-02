@@ -25,6 +25,8 @@
 
 ### 文档与审校
 
+- 词库自动抽查（2027-01-02）：以独立种子 `20270102` 从 467 条中抽 30 条逐条核对语义、占位符与术语标点约定，**0 缺陷**，2 条可选润色（`disconnected.body.serverRestarting` 的指代、含 `head` 的条目保留原文），记录见 `reports/lexicon-review/spot-check-30-2027-01-02.md`；`locales/zh-CN/glossary.json` 约定 8 补充「追加独立种子抽样 30 条自动抽查 0 缺陷；人工逐条抽查仍由维护者执行」。本次未改任何词条译文。
+
 - 新增 `docs/manual-acceptance.md`：把 T-M4-01 中必须登录态/桌面交互的项（T-I18N-02/03/04、T-SHELL-01/02/03/04/06/07、T-MENU-03、T-DOM-05/06 聊天区）写成可照做的步骤表（前置条件、触发方式、通过判据、反例记录与收口口径），并明确「未执行即记未验证、不得推断通过」，`docs/TASKS.md`（v2.20）T-M4-01 验收列已指向该清单。
 - `docs/TASKS.md` 复核 T-MENU-03：本机 `wsl.exe` 已可执行（原「安全策略阻止」结论作废），但 `wsl -l -v` 显示无已安装发行版，菜单项仍无真实呈现条件，记为「待装发行版后复验」，TASKS 版本升至 v2.19。
 - `docs/faq.md` 新增 Q21（如何检查官方新版本、要不要重新适配：`node scripts/check-official-version.mjs`，退出码含义与离线自检）与 Q22（发版前 `node scripts/pre-release.mjs` 只读核对 15 项、不建 tag 不推送），文档版本升至 v1.9。
