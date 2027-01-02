@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/development.md` |
-| 版本 | v2.3 |
+| 版本 | v2.4 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（v2.0.3 发布轮更新语言与工具链细则；CI 循环验证轮补充 `scripts/` 与 `.githooks/` 约定） |
 | 关联文档 | `docs/architecture.md`、`docs/testing.md`、`docs/glossary.md`、`docs/README.md` |
@@ -27,7 +27,7 @@ src/         # 补丁工具与工具子命令源码（Rust 单一二进制 agcn 
 runtime/     # 注入到应用的运行时脚本（渲染层字典、主进程菜单/壳层、翻译核心；include_str! 编译期内嵌）
 locales/     # 补充词库、术语表与校验配置（zh-CN/；编译期内嵌）
 manifests/   # 应用版本适配基线（编译期内嵌，可用 --baseline 覆盖）
-tests/       # Rust 集成测试（14 个文件 / 66 用例）与公共/合成夹具
+tests/       # Rust 集成测试（15 个文件 / 72 用例）与公共/合成夹具
 landing/     # Vercel 静态落地页（index.html / styles.css / app.js）
 scripts/     # 工程脚本（CI 循环验证：ci-loop.mjs、ci-loop/*.mjs 与 ci-loop.config.json；仅 Node 原生 API，零 npm 依赖）
 .githooks/   # git 钩子（post-commit 触发 CI 循环；启用：git config core.hooksPath .githooks）
@@ -114,7 +114,7 @@ Refs: FR-01
 
 ## 5. 编码规范
 
-- **语言与工具链**：Rust（edition 2021，`rust-version = "1.80"`），单一二进制 `agcn` + 库 `antigravity_cn`；依赖仅 `serde`、`serde_json`（`preserve_order`）、`sha2`、`regex`、`flate2`（`rust_backend`），新增依赖须评估许可与体积并更新 `THIRD-PARTY` 说明；禁止 `unsafe`（如确需须在评审中说明安全性）。错误统一以 `PatchError`/`ExitCode` 返回，不 panic 处理用户可触发路径；门禁为 `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（14 个集成测试文件 / 66 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch` 端到端）与 `cargo run --offline -- build-patch`（合成夹具补丁构建校验 + 源码分发打包，产物写入 `dist/`）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Rust stable 执行门禁、构建并上传产物，`.github/workflows/release.yml` 在 `push tag v*` 时自动打包发布（源码 zip、构建报告与 `agcn-v<版本>-windows-x64.exe`）。
+- **语言与工具链**：Rust（edition 2021，`rust-version = "1.80"`），单一二进制 `agcn` + 库 `antigravity_cn`；依赖仅 `serde`、`serde_json`（`preserve_order`）、`sha2`、`regex`、`flate2`（`rust_backend`），新增依赖须评估许可与体积并更新 `THIRD-PARTY` 说明；禁止 `unsafe`（如确需须在评审中说明安全性）。错误统一以 `PatchError`/`ExitCode` 返回，不 panic 处理用户可触发路径；门禁为 `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（15 个集成测试文件 / 72 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch` 端到端）与 `cargo run --offline -- build-patch`（合成夹具补丁构建校验 + 源码分发打包，产物写入 `dist/`）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Rust stable 执行门禁、构建并上传产物，`.github/workflows/release.yml` 在 `push tag v*` 时自动打包发布（源码 zip、构建报告与 `agcn-v<版本>-windows-x64.exe`）。
 - **文件规模**：源代码单文件超过 200 行必须按职责拆分（CLI/编排/纯函数/类型/常量分离），拆分不改变公开 API；单个函数超过 20 行考虑拆分。
 - **禁止**：`dbg!`、`println!` 调试输出留存于提交代码；生产日志统一走 `src/logger.rs` 并脱敏。
 - **错误处理**：注入与补丁逻辑必须全量捕获异常并定义降级路径（见 `docs/architecture.md` §6）；不吞掉补丁器关键错误——写操作失败必须回滚并以明确退出码返回（`ExitCode` 0/1/2/10/11/12/13/14）。

@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/architecture.md` |
-| 版本 | v2.2 |
+| 版本 | v2.3 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（`minimal` 与 `full` 模式均已按本文实现；当前版本 2.0.5，Rust 重构） |
 | 关联文档 | `docs/requirements.md`、`docs/m1-feasibility.md`、`docs/application-analysis.md`、`docs/glossary.md` |
@@ -219,7 +219,7 @@ src/           # Rust 源码：main.rs/lib.rs 入口、cli.rs 命令编排（拆
 runtime/       # 注入脚本（renderer.js、renderer-flags.js、renderer-dom.js、translator.js、translator-html.js、agy-i18n-core.js、agy-i18n-main.js、main-menu.js、main-shell.js），编译期内嵌
 locales/zh-CN/ # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist），编译期内嵌
 manifests/     # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点），编译期内嵌
-tests/         # Rust 集成测试（14 个文件 / 66 用例）、公共夹具与合成 asar 夹具
+tests/         # Rust 集成测试（15 个文件 / 72 用例）、公共夹具与合成 asar 夹具
 docs/          # 项目文档
 landing/ + vercel.json # Vercel 静态落地页与部署/安全头配置
 .tmp/          # 会话级临时/取证目录（已 gitignore，不入库）

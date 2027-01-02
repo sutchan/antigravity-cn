@@ -25,6 +25,8 @@
 
 ### 文档与审校
 
+- 项目审查（2027-01-02）：新增 `reports/review/2027-01-02-project-review.md`（量化基线、P0/P1/P2/P3 分级、安全边界评价与剩余建议）。本轮修 P1 两项：`src/cli_tools.rs`（231 行）拆出 `validate`/`check-version` 到 `src/cli_tools_basic.rs`，主分发降至 163 行，满足「源码单文件 ≤200 行」且 `run_tool_command` 行为不变；文档当前口径「14 个集成测试文件 / 66 用例」更正为「15 个文件 / 72 用例」共 9 处（`README.md`、`docs/README.md`、`docs/architecture.md`、`docs/development.md`、`docs/install-deploy.md`、`docs/CI循环验证.md`），`docs/testing.md` 状态行补齐 `maintenance_scripts`（6 用例）。`docs/TASKS.md` 升 v2.21 新增 T-QA-01 承接剩余 P2/P3（`main-menu.js` 206 行、两处 `unreachable!()`、actions 浮动引用、5 个超 200 行测试文件、`expect()` 口径成文）；`docs/STATE.md` 历史轮次与证据快照、本文件历史版本小节保留原值。
+
 - 词库自动抽查（2027-01-02）：以独立种子 `20270102` 从 467 条中抽 30 条逐条核对语义、占位符与术语标点约定，**0 缺陷**，2 条可选润色（`disconnected.body.serverRestarting` 的指代、含 `head` 的条目保留原文），记录见 `reports/lexicon-review/spot-check-30-2027-01-02.md`；`locales/zh-CN/glossary.json` 约定 8 补充「追加独立种子抽样 30 条自动抽查 0 缺陷；人工逐条抽查仍由维护者执行」。本次未改任何词条译文。
 
 - 新增 `docs/manual-acceptance.md`：把 T-M4-01 中必须登录态/桌面交互的项（T-I18N-02/03/04、T-SHELL-01/02/03/04/06/07、T-MENU-03、T-DOM-05/06 聊天区）写成可照做的步骤表（前置条件、触发方式、通过判据、反例记录与收口口径），并明确「未执行即记未验证、不得推断通过」，`docs/TASKS.md`（v2.20）T-M4-01 验收列已指向该清单。

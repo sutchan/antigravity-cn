@@ -126,7 +126,7 @@ antigravity-cn/
 ├─ runtime/                      # 注入到应用内的运行时脚本（渲染层字典、主进程菜单/壳层、翻译核心，随二进制编译期内嵌）
 ├─ locales/zh-CN/                # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist）
 ├─ manifests/                    # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点）
-├─ tests/                        # Rust 集成测试（14 个文件 / 66 用例）、公共夹具与合成 asar 夹具
+├─ tests/                        # Rust 集成测试（15 个文件 / 72 用例）、公共夹具与合成 asar 夹具
 ├─ docs/                         # 项目文档（索引见 docs/README.md）
 ├─ dist/                         # 构建产物（源码分发 zip、build-report.json、发布 exe，已 gitignore）
 ├─ .github/                      # CI（workflows/ci.yml）、标签发布（workflows/release.yml）、社区健康文件与 Issue / PR 模板

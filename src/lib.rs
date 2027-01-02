@@ -18,6 +18,7 @@ pub(crate) mod cli_args;
 pub(crate) mod cli_core;
 pub(crate) mod cli_error;
 pub(crate) mod cli_tools;
+pub(crate) mod cli_tools_basic;
 pub mod errors;
 pub mod fixtures;
 pub mod hash;

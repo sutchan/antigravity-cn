@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/CI循环验证.md` |
-| 版本 | v1.1 |
+| 版本 | v1.2 |
 | 日期 | 2026-12-29 |
 | 状态 | 现行（机制已落地，本地 mock 验证全部分支；真实凭据与 IDE 自动化由主理人/用户后续配置） |
 | 关联文档 | `docs/development.md`、`docs/testing.md`、`docs/STATE.md`、`docs/README.md`、`CHANGELOG.md` |
@@ -95,7 +95,7 @@ CI_LOOP_WEBHOOK_ENABLED=0       # 可选：显式关闭 webhook（即使已设�
 | `cargo fmt` / `rustfmt` / `Diff in ` | 代码格式不符，运行 `cargo fmt --all` 后重跑 | `false` |
 | `cargo clippy` / `clippy::` / `this lint` / `deny(warnings)` / `-D warnings` | 按 clippy 输出最小修复，不得批量 `#[allow]` 屏蔽 | `false` |
 | `error[E….` / `error: could not compile` | Rust 编译失败，按错误定位修复 | `false` |
-| `test result: FAILED` / `panicked at` / `failures:` / `assertion … failed` / `left: … right:` | 按失败用例修源码或测试（基线 14 文件 / 66 用例） | `false` |
+| `test result: FAILED` / `panicked at` / `failures:` / `assertion … failed` / `left: … right:` | 按失败用例修源码或测试（基线 15 文件 / 72 用例） | `false` |
 | `build-patch` / `build_patch` / `补丁构建验证` / `合成夹具` / `patchedSha256` / `minimal:` | 补丁构建验证失败，定位 asar 打包/注入锚点/生命周期 | `false` |
 | 以上均未命中 | 依据 `log_excerpt` 与失败步骤定位排查 | `false` |
 
@@ -161,7 +161,7 @@ CI_LOOP_ENABLED=0 git commit -m "chore: xxx [ci-loop skip]"   # 单次跳过（�
   "failure": {
     "source": "github",
     "reason": "GitHub Actions「CI」失败：版本一致性、词库校验、边界静态审计与全量测试；Vercel 部署失败：state=ERROR, deployment=dpl_…",
-    "rootCauseHint": "cargo test 未通过：按失败用例的断言与 stdout 修复源码或测试（基线为 14 个集成测试文件 / 66 用例全绿）。"
+    "rootCauseHint": "cargo test 未通过：按失败用例的断言与 stdout 修复源码或测试（基线为 15 个集成测试文件 / 72 用例全绿）。"
   },
   "nextAction": "read_failure_report",
   "config": { "pollIntervalMs": 30000, "timeoutMs": 3600000, "maxFixRounds": 3, "identicalFailureStopCount": 2, "deploymentGraceMs": 600000 }
