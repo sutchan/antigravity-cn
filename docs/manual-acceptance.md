@@ -11,7 +11,7 @@
 | 官方应用 | Antigravity 2.43.1（`antigravity` 桌面端），已用**本人账号**登录 |
 | 补丁工具 | `agcn` v2.0.5（`dist/agcn-v2.0.5-windows-x64.exe` 或 `target/release/agcn.exe`） |
 | 补丁状态 | `agcn status` 显示 `patched`；若为 `original` 先跑 `agcn install --mode full` |
-| 记录位置 | 结果写进 `reports/manual-acceptance/<日期>.md`，每条附证据（截图文件名 / 观察到的原文） |
+| 记录位置 | 结果写进 `reports/manual-acceptance/<日期>.md`（已提供 `reports/manual-acceptance/2027-01-02.md` 待填表），每条附证据（截图文件名 / 观察到的原文） |
 
 记录模板（每条一行）：
 
