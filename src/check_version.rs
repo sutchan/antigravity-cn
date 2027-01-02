@@ -84,13 +84,13 @@ pub fn check_version(root: &Path) -> Result<String, Vec<String>> {
         "CI 缺少 cargo test 测试步骤".to_string(),
     );
     expect(
-        ci.contains("actions/upload-artifact@v4"),
+        ci.contains("actions/upload-artifact@"),
         "CI 缺少构建产物上传步骤".to_string(),
     );
 
     let release = read(root, ".github/workflows/release.yml").unwrap_or_default();
     expect(
-        release.contains("softprops/action-gh-release@v2"),
+        release.contains("softprops/action-gh-release@"),
         "标签发布工作流缺少 Release 资产上传步骤".to_string(),
     );
 

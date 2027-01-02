@@ -20,11 +20,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: 检出仓库
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: 安装 Rust 工具链
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
+          toolchain: stable
           components: rustfmt, clippy
 
       - name: 格式与静态检查
@@ -52,7 +53,7 @@ jobs:
         run: node scripts/pre-release.mjs --ci
 
       - name: 上传构建产物与报告
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: antigravity-cn-build-${{ github.run_id }}
           path: |

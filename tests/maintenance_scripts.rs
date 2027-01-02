@@ -150,3 +150,36 @@ fn docs_reference_maintenance_scripts() {
         "docs/install-deploy.md 发布流程未包含发布前核对脚本"
     );
 }
+
+#[test]
+fn workflows_pin_every_action_to_a_commit_sha() {
+    for rel in [".github/workflows/ci.yml", ".github/workflows/release.yml"] {
+        let text = read(rel);
+        let uses: Vec<&str> = text
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("uses: "))
+            .collect();
+        assert!(!uses.is_empty(), "{rel} 未声明任何 uses");
+        for entry in uses {
+            let reference = entry.split_whitespace().next().unwrap_or_default();
+            let (_, sha) = reference
+                .split_once('@')
+                .unwrap_or_else(|| panic!("{rel} 的 uses 缺少 @ 引用：{reference}"));
+            assert_eq!(
+                sha.len(),
+                40,
+                "{rel} 的 uses 未固定提交 SHA（浮动 tag 会被上游改写）：{reference}"
+            );
+            assert!(
+                sha.chars().all(|c| c.is_ascii_hexdigit()),
+                "{rel} 的 uses 引用不是十六进制 SHA：{reference}"
+            );
+        }
+        if text.contains("dtolnay/rust-toolchain@") {
+            assert!(
+                text.contains("toolchain: stable"),
+                "{rel} 固定 dtolnay/rust-toolchain 的 SHA 后必须显式声明 toolchain 输入"
+            );
+        }
+    }
+}

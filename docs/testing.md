@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/testing.md` |
-| 版本 | v2.10 |
+| 版本 | v2.11 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（Rust 自动化测试：18 个测试套件 / 0 失败；当前版本 2.0.5；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比，§2.10 完成官方词条真实语料核对与进程检测超时复验，§2.11 给出官方新版本跟随的轻量检查脚本；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
@@ -22,7 +22,7 @@
 
 | 项 | 状态 |
 | --- | --- |
-| 自动化测试套件（`tests/*.rs`） | 15 个集成测试文件 / 73 用例，`cargo test --offline` 全绿：`cli_hardening`（7）、`cli_lifecycle`（7）、`cli_rollback`（3）、`cli_rollback_resilience`（1）、`core_hardening`（5）、`full_build`（7）、`landing`（3）、`lexicon_tools`（5）、`locale_validation`（6）、`main_literals`（3）、`maintenance_scripts`（6）、`official_check`（4）、`runtime_contract`（7）、`runtime_static`（5）、`tool_commands`（4） |
+| 自动化测试套件（`tests/*.rs`） | 15 个集成测试文件 / 74 用例，`cargo test --offline` 全绿：`cli_hardening`（7）、`cli_lifecycle`（7）、`cli_rollback`（3）、`cli_rollback_resilience`（1）、`core_hardening`（5）、`full_build`（7）、`landing`（3）、`lexicon_tools`（5）、`locale_validation`（6）、`main_literals`（3）、`maintenance_scripts`（7）、`official_check`（4）、`runtime_contract`（7）、`runtime_static`（5）、`tool_commands`（4） |
 | CI 配置 | `.github/workflows/ci.yml`：push/PR 到 `main`/`develop` 时于 `windows-latest` / Rust stable 运行 `cargo fmt --all -- --check`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked`、`cargo run --locked -- --version`、`cargo run --locked -- build-patch` 并上传构建产物与报告；`release.yml` 在 `push tag v*` 时校验标签与 `VERSION`、运行测试与构建、编译 release 二进制并发布资产，详见 §10 |
 | 词库静态校验 | `src/locale_validate.rs`（`agcn validate`）：校验 `locales/zh-CN/` 四份词库（结构、占位符、术语、白名单、候选覆盖自洽），当前通过：renderer-extra 197、main 270、glossary 30 术语、whitelist 293 候选 |
 | 工具子命令端到端 | `tests/tool_commands.rs`：`--version`/`--help`/无参数、`validate`、`check-version`、`build-patch`（报告与源码 zip）以编译产物子进程真实运行 |
@@ -364,10 +364,11 @@ $ node scripts/check-official-version.mjs --html .tmp/missing.html
 ## 10. CI 配置
 
 - 运行环境：GitHub Actions `windows-latest`（Rust stable），工作流 `.github/workflows/ci.yml`；触发为 `push` / `pull_request` 到 `main` / `develop`（`permissions: contents: read`、按分支取消过期运行、20 分钟超时）。
-- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（18 个测试套件 / 0 失败，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch`/`check-official` 端到端）→ 维护脚本离线自检（`node --check scripts/check-official-version.mjs`、`node --check scripts/pre-release.mjs`、`--selftest`，均不联网）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → **发布前核对**（`node scripts/pre-release.mjs` 15 项只读核对，见 §10.1）→ `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
+- 门禁步骤：`actions/checkout`（固定 SHA）→ `dtolnay/rust-toolchain`（固定 SHA，显式 `toolchain: stable`，含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（18 个测试套件 / 0 失败，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch`/`check-official` 端到端）→ 维护脚本离线自检（`node --check scripts/check-official-version.mjs`、`node --check scripts/pre-release.mjs`、`--selftest`，均不联网）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → **发布前核对**（`node scripts/pre-release.mjs` 17 项只读核对，见 §10.1）→ `actions/upload-artifact`（固定 SHA）上传源码 zip 与 `dist/build-report.json`。
 - 版本一致性：`src/check_version.rs`（`agcn check-version`）以 `VERSION` 与 `Cargo.toml` 为基准，核对 README 徽章/当前状态标题、`CHANGELOG.md` 对应版本小节、关键文档版本示例与两项工作流关键步骤。
+- 供应链加固：两项工作流中所有 `uses:` 均固定到 40 位提交 SHA（不再使用 `@v4`/`@stable`/`@v2` 浮动引用），`tests/maintenance_scripts.rs` 的 `workflows_pin_every_action_to_a_commit_sha` 静态守门；因 `dtolnay/rust-toolchain` 以 `toolchain` 输入（而非 ref 名）决定工具链，固定 SHA 后必须显式写 `toolchain: stable`。
 - 补丁构建门禁：`agcn build-patch`（`src/build_patch.rs`）以 `src/fixtures.rs` 合成夹具验证 `minimal`/`full` 构建与生命周期，输出 `dist/build-report.json` 与 `dist/antigravity-cn-v<版本>-source.zip`；报告标注 `fixtureOnly: true`，产物不含 Antigravity 官方文件，写入 `dist/` 并 gitignore。
-- 标签发布：`.github/workflows/release.yml` 在 `push tag v*` 时校验标签与 `VERSION` 一致、运行 `cargo test --locked` 与 `build-patch`、`cargo build --release --locked` 编译 `agcn.exe`，通过 `softprops/action-gh-release@v2` 上传源码 zip、构建报告与 `dist/agcn-v<版本>-windows-x64.exe`。
+- 标签发布：`.github/workflows/release.yml` 在 `push tag v*` 时校验标签与 `VERSION` 一致、运行 `cargo test --locked` 与 `build-patch`、`cargo build --release --locked` 编译 `agcn.exe`，通过 `softprops/action-gh-release`（固定 SHA）上传源码 zip、构建报告与 `dist/agcn-v<版本>-windows-x64.exe`。
 - 需要真实应用的沙箱端到端与手工验收（T-I18N/T-MENU/T-DOM 真实页面/T-SHELL/故障注入等）不在 CI 执行，由 T-M4-01 跟踪并记录在本文。
 
 ### 10.1 发布前核对脚本（2027-01-02）

@@ -19,10 +19,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: 检出仓库
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: 安装 Rust 工具链
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
 
       - name: 校验标签与 VERSION 一致
         shell: pwsh
@@ -49,7 +51,7 @@ jobs:
           Copy-Item target\release\agcn.exe "dist\agcn-v$v-windows-x64.exe" -Force
 
       - name: 创建或更新 GitHub Release 并上传资产
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: |
             dist/antigravity-cn-v*-source.zip

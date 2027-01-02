@@ -163,7 +163,7 @@ $ agcn install --install-dir <沙箱> --data-dir <沙箱数据目录> --json
 
 ```bash
 cargo build --release --locked     # 构建单一二进制 target/release/agcn.exe（Windows）
-cargo test --offline               # 全量测试（15 个集成测试文件 / 73 用例，含 validate/check-version/边界审计/build-patch）
+cargo test --offline               # 全量测试（15 个集成测试文件 / 74 用例，含 validate/check-version/边界审计/build-patch）
 cargo run --offline -- validate    # 校验 locales/zh-CN/ 四份词库（结构、占位符、术语、白名单）
 cargo run --offline -- check-version   # 版本一致性检查（VERSION / Cargo.toml / README / CHANGELOG / 文档 / 工作流）
 cargo run --offline -- build-patch     # 合成夹具补丁构建验证（minimal/full）+ dist 报告与源码 zip
@@ -192,7 +192,7 @@ cargo run --offline -- --help
 ### 6.3 已落地工具链
 
 - 补丁工具：Rust 单一二进制 `agcn`（库 `antigravity_cn`，`src/lib.rs` 模块清单，`src/cli.rs` 命令编排），无 GUI；词库静态校验实现于 `src/locale_validate.rs`，版本一致性检查实现于 `src/check_version.rs`，边界静态审计 `src/audit.rs`，词库审校 `src/review_lexicon.rs`，构建验证 `src/build_patch.rs`；
-- 测试：`tests/` 下 Rust 集成测试（15 个文件 / 73 用例：词库校验、译文与运行时契约、补丁生命周期、回滚与配置键保护、`full` 模式主进程壳层/字面量、加固与回滚韧性、边界审计/词库审校、落地页与命令行工具端到端）；GitHub Actions CI 已建立（`.github/workflows/ci.yml`：`windows-latest` / Rust stable 运行 `cargo fmt`/`cargo clippy`/`cargo test --locked`/`agcn build-patch`，详见 `docs/testing.md` §10）；
+- 测试：`tests/` 下 Rust 集成测试（15 个文件 / 74 用例：词库校验、译文与运行时契约、补丁生命周期、回滚与配置键保护、`full` 模式主进程壳层/字面量、加固与回滚韧性、边界审计/词库审校、落地页与命令行工具端到端）；GitHub Actions CI 已建立（`.github/workflows/ci.yml`：`windows-latest` / Rust stable 运行 `cargo fmt`/`cargo clippy`/`cargo test --locked`/`agcn build-patch`，详见 `docs/testing.md` §10）；
 - 词库与基线：`locales/zh-CN/`、`manifests/baseline-2.43.1.json`（通过 `src/locale.rs` 的 `include_str!` 内嵌进二进制）；
 - 运行时注入：`runtime/`（`renderer.js` 入口、`renderer-flags.js`、`renderer-dom.js`、`agy-i18n-core.js`、`translator.js`、`translator-html.js`，以及 `full` 模式主进程壳层 `agy-i18n-main.js`/`main-menu.js`/`main-shell.js`；`src/main_literals.rs` 负责主进程定点字面量替换）；注入到应用的产物仍是 JavaScript，结构校验由 `src/js_sanity.rs` 完成。
 

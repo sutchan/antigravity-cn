@@ -161,7 +161,7 @@ CI_LOOP_ENABLED=0 git commit -m "chore: xxx [ci-loop skip]"   # 单次跳过（�
   "failure": {
     "source": "github",
     "reason": "GitHub Actions「CI」失败：版本一致性、词库校验、边界静态审计与全量测试；Vercel 部署失败：state=ERROR, deployment=dpl_…",
-    "rootCauseHint": "cargo test 未通过：按失败用例的断言与 stdout 修复源码或测试（基线为 15 个集成测试文件 / 73 用例全绿）。"
+    "rootCauseHint": "cargo test 未通过：按失败用例的断言与 stdout 修复源码或测试（基线为 15 个集成测试文件 / 74 用例全绿）。"
   },
   "nextAction": "read_failure_report",
   "config": { "pollIntervalMs": 30000, "timeoutMs": 3600000, "maxFixRounds": 3, "identicalFailureStopCount": 2, "deploymentGraceMs": 600000 }

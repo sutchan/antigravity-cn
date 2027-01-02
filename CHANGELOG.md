@@ -25,9 +25,13 @@
 
 - 消除两处 `unreachable!()` 兜底：`src/cli_args.rs` 的选项赋值分支与 `src/cli_core.rs` 的命令分发改返回 `PatchError`（`ExitCode::Usage`），不再用 panic 表达「不可达」；`tests/cli_hardening.rs` 新增 `unknown_command_and_missing_option_value_exit_with_usage_code` 守门（未知命令、`--mode` 缺值均按 Usage 退出码 1 结束），`cli_hardening` 用例 6 → 7、全库用例 72 → 73。
 
+### Security
+
+- 工作流供应链加固：`.github/workflows/ci.yml` 与 `release.yml` 中全部 `uses:` 由浮动引用（`actions/checkout@v4`、`dtolnay/rust-toolchain@stable`、`actions/upload-artifact@v4`、`softprops/action-gh-release@v2`）固定为 40 位提交 SHA；因 `dtolnay/rust-toolchain` 以 `toolchain` 输入（而非 ref 名）决定工具链，固定后显式补 `toolchain: stable`。新增静态守门 `tests/maintenance_scripts.rs::workflows_pin_every_action_to_a_commit_sha`（逐个 `uses:` 校验 40 位十六进制 SHA，且固定后必须带 `toolchain: stable`），`src/check_version.rs` 对应断言放宽为仓库路径前缀匹配；`maintenance_scripts` 用例 6 → 7、全库 73 → 74 用例。
+
 ### 文档与审校
 
-- 项目审查（2027-01-02）：新增 `reports/review/2027-01-02-project-review.md`（量化基线、P0/P1/P2/P3 分级、安全边界评价与剩余建议）。本轮修 P1 两项：`src/cli_tools.rs`（231 行）拆出 `validate`/`check-version` 到 `src/cli_tools_basic.rs`，主分发降至 163 行，满足「源码单文件 ≤200 行」且 `run_tool_command` 行为不变；文档当前口径「14 个集成测试文件 / 66 用例」更正为「15 个文件 / 73 用例」共 9 处（`README.md`、`docs/README.md`、`docs/architecture.md`、`docs/development.md`、`docs/install-deploy.md`、`docs/CI循环验证.md`），`docs/testing.md` 状态行补齐 `maintenance_scripts`（6 用例）。`docs/TASKS.md` 升 v2.21 新增 T-QA-01 承接剩余 P2/P3（`main-menu.js` 206 行、两处 `unreachable!()`、actions 浮动引用、5 个超 200 行测试文件、`expect()` 口径成文）；`docs/STATE.md` 历史轮次与证据快照、本文件历史版本小节保留原值。
+- 项目审查（2027-01-02）：新增 `reports/review/2027-01-02-project-review.md`（量化基线、P0/P1/P2/P3 分级、安全边界评价与剩余建议）。本轮修 P1 两项：`src/cli_tools.rs`（231 行）拆出 `validate`/`check-version` 到 `src/cli_tools_basic.rs`，主分发降至 163 行，满足「源码单文件 ≤200 行」且 `run_tool_command` 行为不变；文档当前口径「14 个集成测试文件 / 66 用例」更正为「15 个文件 / 74 用例」共 9 处（`README.md`、`docs/README.md`、`docs/architecture.md`、`docs/development.md`、`docs/install-deploy.md`、`docs/CI循环验证.md`），`docs/testing.md` 状态行补齐 `maintenance_scripts`（6 用例）。`docs/TASKS.md` 升 v2.21 新增 T-QA-01 承接剩余 P2/P3（`main-menu.js` 206 行、两处 `unreachable!()`、actions 浮动引用、5 个超 200 行测试文件、`expect()` 口径成文）；`docs/STATE.md` 历史轮次与证据快照、本文件历史版本小节保留原值。
 
 - 编码约定补 `expect()` 口径（`docs/development.md` v2.5）：只允许编译期常量表达式与测试夹具两类，每处须注明「恒成立」理由，`unwrap()` 一律禁止；match 兜底不得用 `panic!` / `unreachable!()` 表达「不可达」，须返回 `PatchError` 并补守门用例。`docs/faq.md`（v1.11）新增 Q23：说明 v2.0.0/v2.0.1/v2.0.3/v2.0.4 无 tag 的历史原因、补打为何是错的（tag 会指向 2.0.5 内容并触发 `release.yml` 重发旧版本），以及现行 `v1.0.0`～`v1.0.5`、`v2.0.2`、`v2.0.5` 共 8 个 tag 的现状。`docs/TASKS.md` 升 v2.22，T-QA-01 记录已完成项。
 - 词库自动抽查（2027-01-02）：以独立种子 `20270102` 从 467 条中抽 30 条逐条核对语义、占位符与术语标点约定，**0 缺陷**，2 条可选润色（`disconnected.body.serverRestarting` 的指代、含 `head` 的条目保留原文），记录见 `reports/lexicon-review/spot-check-30-2027-01-02.md`；`locales/zh-CN/glossary.json` 约定 8 补充「追加独立种子抽样 30 条自动抽查 0 缺陷；人工逐条抽查仍由维护者执行」。本次未改任何词条译文。

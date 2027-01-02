@@ -50,7 +50,7 @@ agcn audit-boundaries               # M4 边界静态审计（词库覆盖与注
 agcn review-lexicon                 # 词库人工终审对照表（支持 --kind/--module/--status/--sample/--seed/--format/--out）
 agcn build-patch                    # 合成夹具构建验证（minimal/full）+ 源码分发包与构建报告
 agcn check-official --official-en <en.json> --official-zh <zh-CN.json>  # 官方词条键变化检测（T-LOC-06，只读）
-cargo test --offline                # 全量自动化测试（15 个集成测试文件 / 73 用例，含 validate/check-version/check-official/边界审计）
+cargo test --offline                # 全量自动化测试（15 个集成测试文件 / 74 用例，含 validate/check-version/check-official/边界审计）
 cargo run --offline -- build-patch  # 等价于 agcn build-patch
 ```
 
@@ -71,7 +71,7 @@ cargo run --offline -- build-patch  # 等价于 agcn build-patch
 
 - 基线版本：Windows 版 Antigravity `2.43.1`（Electron `44.9.1`）；支持政策仅 Windows 10/11 x64 + `2.43.1`。
 - 项目版本：`2.0.5`（Rust 重构版；历史版本见 [GitHub Releases](https://github.com/sutchan/antigravity-cn/releases) 与 [`CHANGELOG.md`](CHANGELOG.md)）；Vercel 落地页见 [`landing/`](landing/)，部署配置见 [`vercel.json`](vercel.json)。
-- 门禁：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（15 个集成测试文件 / 73 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）与 `agcn build-patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产（源码 zip、构建报告与 Windows 二进制）。
+- 门禁：`cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（15 个集成测试文件 / 74 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）与 `agcn build-patch`（合成夹具构建验证 + 源码打包）；GitHub Actions CI 在 push/PR 运行门禁，推送 `v*` 标签自动发布 Release 资产（源码 zip、构建报告与 Windows 二进制）。
 
 ## 安全与退出码
 
@@ -126,7 +126,7 @@ antigravity-cn/
 ├─ runtime/                      # 注入到应用内的运行时脚本（渲染层字典、主进程菜单/壳层、翻译核心，随二进制编译期内嵌）
 ├─ locales/zh-CN/                # 补充词库、术语表与白名单（renderer-extra/main/glossary/whitelist）
 ├─ manifests/                    # 应用版本适配基线（baseline-2.43.1.json：哈希、大小、锚点）
-├─ tests/                        # Rust 集成测试（15 个文件 / 73 用例）、公共夹具与合成 asar 夹具
+├─ tests/                        # Rust 集成测试（15 个文件 / 74 用例）、公共夹具与合成 asar 夹具
 ├─ docs/                         # 项目文档（索引见 docs/README.md）
 ├─ dist/                         # 构建产物（源码分发 zip、build-report.json、发布 exe，已 gitignore）
 ├─ .github/                      # CI（workflows/ci.yml）、标签发布（workflows/release.yml）、社区健康文件与 Issue / PR 模板
