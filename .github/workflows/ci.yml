@@ -38,6 +38,7 @@ jobs:
       - name: 维护脚本自检（离线）
         run: |
           node --check scripts/check-official-version.mjs
+          node --check scripts/pre-release.mjs
           node scripts/check-official-version.mjs --selftest
 
       - name: 核对 CLI 版本
@@ -45,6 +46,9 @@ jobs:
 
       - name: 补丁构建验证（minimal/full 合成夹具 + 生命周期）
         run: cargo run --locked -- build-patch
+
+      - name: 发布前核对（只读，不发布）
+        run: node scripts/pre-release.mjs
 
       - name: 上传构建产物与报告
         uses: actions/upload-artifact@v4

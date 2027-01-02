@@ -10,6 +10,7 @@
 
 - 新增只读巡检脚本 `scripts/check-official-version.mjs`：读取 `manifests/baseline-*.json` 的 `appVersion` 作为适配基线，抓取官方下载页渲染的 `data-hub-latest-version` 作为官方最新版，按 `0`（一致）/`1`（有新版本）/`2`（查询失败）退出，不写任何文件；有新版时打印三步跟随流程。实测官方最新仍为 v2.43.1，与基线一致，证据见 `docs/testing.md` §2.11。该脚本不接入 CI（避免外部站点抖动影响门禁）。
 - 巡检脚本支持离线验证：新增 `--selftest`（内嵌 4 个解析用例）与 `--html <file>`（本地页面解析、不发请求），CI 仅跑 `node --check` 与 `--selftest`，真实巡检仍在本地执行。
+- 新增发布前只读核对脚本 `scripts/pre-release.mjs`：15 项分五组（版本一致性、`CHANGELOG` 版本小节与 `[Unreleased]`、README 徽章与状态标题、`dist/` 三件产物与 `build-report.toolVersion`/`fixtureOnly`、文档版本示例），支持 `--json`，退出码 `0`/`1`/`2`；只打印 tag 命令并标注不可撤回，不创建 tag、不推送、不发布。已接入 CI（`build-patch` 之后、上传产物之前）。
 
 ### 文档与审校
 

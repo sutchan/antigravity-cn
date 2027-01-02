@@ -364,8 +364,27 @@ $ node scripts/check-official-version.mjs --html .tmp/missing.html
 ## 10. CI 配置
 
 - 运行环境：GitHub Actions `windows-latest`（Rust stable），工作流 `.github/workflows/ci.yml`；触发为 `push` / `pull_request` 到 `main` / `develop`（`permissions: contents: read`、按分支取消过期运行、20 分钟超时）。
-- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（17 个测试套件 / 0 失败，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch`/`check-official` 端到端）→ 维护脚本离线自检（`node --check scripts/check-official-version.mjs` + `--selftest`，不联网）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
+- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（17 个测试套件 / 0 失败，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch`/`check-official` 端到端）→ 维护脚本离线自检（`node --check scripts/check-official-version.mjs`、`node --check scripts/pre-release.mjs`、`--selftest`，均不联网）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → **发布前核对**（`node scripts/pre-release.mjs` 15 项只读核对，见 §10.1）→ `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
 - 版本一致性：`src/check_version.rs`（`agcn check-version`）以 `VERSION` 与 `Cargo.toml` 为基准，核对 README 徽章/当前状态标题、`CHANGELOG.md` 对应版本小节、关键文档版本示例与两项工作流关键步骤。
 - 补丁构建门禁：`agcn build-patch`（`src/build_patch.rs`）以 `src/fixtures.rs` 合成夹具验证 `minimal`/`full` 构建与生命周期，输出 `dist/build-report.json` 与 `dist/antigravity-cn-v<版本>-source.zip`；报告标注 `fixtureOnly: true`，产物不含 Antigravity 官方文件，写入 `dist/` 并 gitignore。
 - 标签发布：`.github/workflows/release.yml` 在 `push tag v*` 时校验标签与 `VERSION` 一致、运行 `cargo test --locked` 与 `build-patch`、`cargo build --release --locked` 编译 `agcn.exe`，通过 `softprops/action-gh-release@v2` 上传源码 zip、构建报告与 `dist/agcn-v<版本>-windows-x64.exe`。
 - 需要真实应用的沙箱端到端与手工验收（T-I18N/T-MENU/T-DOM 真实页面/T-SHELL/故障注入等）不在 CI 执行，由 T-M4-01 跟踪并记录在本文。
+
+### 10.1 发布前核对脚本（2027-01-02）
+
+`scripts/pre-release.mjs` 是只读核对器：不创建 tag、不推送、不发布，只把「能不能发」的机械项一次性查完。15 项分五组——版本一致性（`VERSION` vs `Cargo.toml`、`Cargo.lock`）、变更记录（`CHANGELOG` 有 `[<版本>]` 小节且保留 `[Unreleased]`）、README（徽章 `badge/version-<版本>-` 与当前状态标题）、发布产物（`dist/agcn-v<版本>-windows-x64.exe`、`dist/antigravity-cn-v<版本>-source.zip`、`build-report.json` 的 `toolVersion` 与 `fixtureOnly`）、文档（`docs/install-deploy.md` 的 `"toolVersion"`、`docs/usage.md` 版本、`docs/STATE.md`/`docs/TASKS.md` 存在）。支持 `--json` 输出，退出码 `0` 全通过 / `1` 有 FAIL / `2` 无法核对。
+
+本机实测（2027-01-02）：
+
+```
+$ node scripts/pre-release.mjs
+[版本一致性] … [文档]
+核对通过：15 项（v2.0.5）。发布动作仍需人工确认：
+  git tag -a v2.0.5 -m "v2.0.5" && git push origin v2.0.5
+  （tag push 会触发 release.yml 自动构建并公开发布 GitHub Release，不可撤回）（exit 0）
+
+# 负例：把 VERSION 改成 9.9.9
+核对失败：10 / 15 项未通过（exit 1）
+```
+
+该脚本同时是 CI 门禁的一步（`build-patch` 之后、上传产物之前执行）。CI 里它验证的是「版本、变更记录、文档、构建报告彼此自洽」；**打 tag 与发 Release 仍需人工决定**，脚本只打印命令并显式标注不可撤回。

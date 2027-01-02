@@ -202,8 +202,9 @@ cargo run --offline -- --help
 2. **变更记录**：发布前在 `CHANGELOG.md` 将 `[Unreleased]` 内容归档为对应版本小节（`[2.0.0]` 为 Rust 重构版，更早的 `[1.x]` 小节保留）。
 3. **发布前门禁**：
    - `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings` 零告警；
-   - `cargo test --offline` 全绿（当前 14 个集成测试文件 / 66 用例，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）；
+   - `cargo test --offline` 全绿（当前 17 个测试套件 / 0 失败，含 `validate`、`check-version`、`audit-boundaries` 与 `build-patch` 端到端）；
    - `agcn build-patch` 全绿（`minimal`/`full` 合成夹具构建校验 + 生命周期验证，输出 `dist/build-report.json` 与源码 zip）；
+   - `node scripts/pre-release.mjs` 15 项核对全通过（版本一致性、`CHANGELOG` 版本小节与 `[Unreleased]`、README 徽章/状态标题、`dist/` 三件产物与 `build-report.toolVersion`、文档版本示例；任何一项 FAIL 即 `exit 1`）；
    - 补丁生命周期全量回归通过（安装/幂等/更新重打/不兼容拒绝/逐字节还原/进程占用中止/cleanup-only）；
    - 真实应用隔离沙箱回归通过并记录证据（`minimal` §2.1、`full` §2.3，asar 副本生命周期 §2.2）；
    - 文档同步更新（本文、`docs/usage.md`、`docs/faq.md` 等）。
