@@ -12,6 +12,10 @@
 - 巡检脚本支持离线验证：新增 `--selftest`（内嵌 4 个解析用例）与 `--html <file>`（本地页面解析、不发请求），CI 仅跑 `node --check` 与 `--selftest`，真实巡检仍在本地执行。
 - 新增发布前只读核对脚本 `scripts/pre-release.mjs`：15 项分五组（版本一致性、`CHANGELOG` 版本小节与 `[Unreleased]`、README 徽章与状态标题、`dist/` 三件产物与 `build-report.toolVersion`/`fixtureOnly`、文档版本示例），支持 `--json`，退出码 `0`/`1`/`2`；只打印 tag 命令并标注不可撤回，不创建 tag、不推送、不发布。已接入 CI（`build-patch` 之后、上传产物之前，带 `--ci` 跳过 CI 不产出的 release exe，其余 14 项照常核对）。
 
+### 测试
+
+- 新增 `tests/maintenance_scripts.rs`（4 用例）：静态契约检查两个维护脚本的关键行为（`--selftest`/`--html`/徽章解析/基线读取、`--ci`/不可撤回提示、无外部命令执行）与 CI 工作流确实调用它们，防止门禁被无声降级；`docs/testing.md` §3 分层与套件计数同步为 18 个套件。
+
 ### 文档与审校
 
 - 新增 `reports/lexicon-review/sample-40-verdicts.md`：T-M2-01 `sample=40 seed=20270101` 抽样复核结论（`main.json` 40/40、`renderer-extra.json` 40/40 通过，占位符集合与术语/标点约定无违背；另列 4 条润色候选，均未改译文），并给出按抽样范围改标 `reviewed` 的执行清单与连带影响；词库 `zh`/`status` 本轮未改动（仍 270 / 197 条 `ai-reviewed`）。

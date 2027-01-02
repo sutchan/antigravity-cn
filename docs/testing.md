@@ -5,7 +5,7 @@
 | 文档路径 | `docs/testing.md` |
 | 版本 | v2.7 |
 | 日期 | 2027-01-01 |
-| 状态 | 现行（Rust 自动化测试：14 个集成测试文件 / 66 用例；当前版本 2.0.5；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比，§2.10 完成官方词条真实语料核对与进程检测超时复验，§2.11 给出官方新版本跟随的轻量检查脚本；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
+| 状态 | 现行（Rust 自动化测试：18 个测试套件 / 0 失败；当前版本 2.0.5；§2.8 已用 Rust 版 `agcn` 在真实应用沙箱复验 T-MENU-04 与 T-SAFE-04，§2.9 完成 T-SAFE-05 全量哈希对比，§2.10 完成官方词条真实语料核对与进程检测超时复验，§2.11 给出官方新版本跟随的轻量检查脚本；其余手工边界未逐项验证，见 §2.3、§2.7、§2.8 与 §6） |
 | 关联文档 | `docs/requirements.md` §7、`docs/m1-feasibility.md`、`docs/architecture.md`、`docs/glossary.md` |
 
 ## 1. 测试目标与原则
@@ -213,7 +213,7 @@ $ node scripts/check-official-version.mjs --html .tmp/missing.html
 | 层级 | 范围 | 方法 | 载体 |
 | --- | --- | --- | --- |
 | L1 词库静态校验 | 补充词库条目、术语、白名单 | `src/locale_validate.rs`（`agcn validate`） | `tests/locale_validation.rs` |
-| L2 单元/静态契约 | 运行时脚本结构、钩子符号、词典译文、清单校验、asar 边界、原子写入、日志脱敏、JS 结构配对 | Rust 纯函数 + `src/js_sanity.rs` | `tests/core_hardening.rs`、`tests/runtime_contract.rs`、`tests/runtime_static.rs`、`tests/main_literals.rs` |
+| L2 单元/静态契约 | 运行时脚本结构、钩子符号、词典译文、清单校验、asar 边界、原子写入、日志脱敏、JS 结构配对 | Rust 纯函数 + `src/js_sanity.rs` | `tests/core_hardening.rs`、`tests/runtime_contract.rs`、`tests/runtime_static.rs`、`tests/main_literals.rs`、`tests/maintenance_scripts.rs` |
 | L3 生命周期集成 | 安装/幂等/重打/不兼容/卸载/占用中止/备份校验/回滚/模式切换 | `.tmp` 沙箱副本 + 合成 asar 夹具，注入空进程检测与写入闭包 | `tests/cli_lifecycle.rs`、`tests/cli_hardening.rs`、`tests/cli_rollback.rs`、`tests/cli_rollback_resilience.rs`、`tests/full_build.rs` |
 | L4 工具链端到端 | `--version/--help/validate/check-version/build-patch/audit-boundaries/review-lexicon`、落地页静态资源与安全头 | 编译产物子进程 + 文件系统断言 | `tests/tool_commands.rs`、`tests/lexicon_tools.rs`、`tests/landing.rs` |
 | L5 沙箱端到端（真实应用） | 官方中文启用、页面文案、菜单树、降级 | 完整复制安装目录 + 隔离 profile 启动沙箱 `Antigravity.exe` + CDP 断言 | 手工/临时脚本（历史证据 §2.1～§2.3、§2.7、§2.8；未纳入 CI） |
@@ -364,7 +364,7 @@ $ node scripts/check-official-version.mjs --html .tmp/missing.html
 ## 10. CI 配置
 
 - 运行环境：GitHub Actions `windows-latest`（Rust stable），工作流 `.github/workflows/ci.yml`；触发为 `push` / `pull_request` 到 `main` / `develop`（`permissions: contents: read`、按分支取消过期运行、20 分钟超时）。
-- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（17 个测试套件 / 0 失败，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch`/`check-official` 端到端）→ 维护脚本离线自检（`node --check scripts/check-official-version.mjs`、`node --check scripts/pre-release.mjs`、`--selftest`，均不联网）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → **发布前核对**（`node scripts/pre-release.mjs` 15 项只读核对，见 §10.1）→ `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
+- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（18 个测试套件 / 0 失败，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch`/`check-official` 端到端）→ 维护脚本离线自检（`node --check scripts/check-official-version.mjs`、`node --check scripts/pre-release.mjs`、`--selftest`，均不联网）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → **发布前核对**（`node scripts/pre-release.mjs` 15 项只读核对，见 §10.1）→ `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
 - 版本一致性：`src/check_version.rs`（`agcn check-version`）以 `VERSION` 与 `Cargo.toml` 为基准，核对 README 徽章/当前状态标题、`CHANGELOG.md` 对应版本小节、关键文档版本示例与两项工作流关键步骤。
 - 补丁构建门禁：`agcn build-patch`（`src/build_patch.rs`）以 `src/fixtures.rs` 合成夹具验证 `minimal`/`full` 构建与生命周期，输出 `dist/build-report.json` 与 `dist/antigravity-cn-v<版本>-source.zip`；报告标注 `fixtureOnly: true`，产物不含 Antigravity 官方文件，写入 `dist/` 并 gitignore。
 - 标签发布：`.github/workflows/release.yml` 在 `push tag v*` 时校验标签与 `VERSION` 一致、运行 `cargo test --locked` 与 `build-patch`、`cargo build --release --locked` 编译 `agcn.exe`，通过 `softprops/action-gh-release@v2` 上传源码 zip、构建报告与 `dist/agcn-v<版本>-windows-x64.exe`。
