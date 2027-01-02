@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/faq.md` |
-| 版本 | v1.8 |
+| 版本 | v1.9 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 2.0.5） |
 | 关联文档 | `docs/usage.md`、`docs/install-deploy.md`、`docs/requirements.md`、`docs/m1-feasibility.md` |
@@ -111,3 +111,19 @@
 
 - 反馈问题请附：Antigravity 版本、Windows 版本、补丁工具版本与模式、复现步骤、预期与实际结果、脱敏后的诊断/日志或截图；**不要附带账号、Cookie、Token、CSRF Token 或会话内容**。
 - 参与词库维护请先阅读 `docs/usage.md` §4、`docs/glossary.md` 与 `docs/development.md`，按补充词条流程提交并确保通过词库校验。
+
+### Q21：怎么知道官方出了新版本、需不需要重新适配？
+
+```bat
+node scripts/check-official-version.mjs
+```
+
+脚本读 `manifests/baseline-*.json` 里的适配基线版本，再去官方下载页取最新版徽章比对：`0` = 与基线一致（不用动）、`1` = 有新版本（会打印三步跟随流程）、`2` = 查询失败（网络问题，稍后重试）。它只发一次只读 GET，不写任何文件、不上传数据；`--json` 输出结构化结果，`--selftest` 可在完全离线的机器上自检解析逻辑。详见 `docs/testing.md` §2.11。
+
+### Q22：发版前需要人工核对什么？会不会误发布？
+
+```bat
+node scripts/pre-release.mjs
+```
+
+脚本只读核对 15 项：版本号三处一致、`CHANGELOG` 有对应版本小节且保留 `[Unreleased]`、README 徽章与状态标题、`dist/` 三件产物与 `build-report.json` 的版本/夹具标记、关键文档的版本示例。任一项 FAIL 即 `exit 1`。**它不会创建 tag、不会推送、不会发布**，只在全部通过时把 tag 命令打印出来并标注「不可撤回」——是否发版仍由维护者手动决定。对照 `docs/install-deploy.md` §7。
