@@ -191,7 +191,21 @@ $ node scripts/check-official-version.mjs --json
   "source": "https://antigravity.google/download", "error": null }（exit 0）
 ```
 
-`--url` 可换语言页（`?hl=zh-cn` 实测同一结果）。新版本出现时脚本按 `exit 1` 打印三步跟随流程（取沙箱语料 → `check-official` 核对漂移 → 新增 `baseline-<ver>.json` 并重跑门禁）。该脚本**不接入 CI**：GitHub Actions 侧访问官方站点会引入网络抖动与外部依赖，巡检仍由维护者本地执行。
+`--url` 可换语言页（`?hl=zh-cn` 实测同一结果）。新版本出现时脚本按 `exit 1` 打印三步跟随流程（取沙箱语料 → `check-official` 核对漂移 → 新增 `baseline-<ver>.json` 并重跑门禁）。
+
+**离线可测（2027-01-02 补充）**：脚本增加 `--selftest`（内嵌 4 个解析用例：徽章优先 / 徽章带空白 / 无徽章回退 / 无版本号，全通过才 `exit 0`）与 `--html <file>`（从本地页面解析，不发网络请求），因此解析逻辑可在无网环境验证；CI 只跑 `node --check` + `--selftest`，**不跑联网查询**——GitHub Actions 侧访问官方站点会引入网络抖动与外部依赖，真实巡检仍由维护者本地执行。本机实测：
+
+```
+$ node scripts/check-official-version.mjs --selftest
+自检通过：4 个解析用例（徽章优先 / 空白 / 回退 / 无版本）（exit 0）
+
+$ node scripts/check-official-version.mjs --html .tmp/fixture.html   # 夹具含 v2.99.0
+发现官方新版本 v2.99.0（基线 v2.43.1）：…（exit 1）
+
+$ node scripts/check-official-version.mjs --html .tmp/missing.html
+官方版本查询失败：ENOENT …（来源 .tmp/missing.html）（exit 2）
+```
+
 同时确认：真实 asar 内不含 `i18n` 资源（1,204 个条目中无 `i18n`/`zh-CN` 相关文件），官方语料只能在应用运行时从本地 host bridge 取得，故 §2.10 的取语料流程仍是新版本跟随的必要步骤。
 
 ## 3. 测试分层
@@ -350,7 +364,7 @@ $ node scripts/check-official-version.mjs --json
 ## 10. CI 配置
 
 - 运行环境：GitHub Actions `windows-latest`（Rust stable），工作流 `.github/workflows/ci.yml`；触发为 `push` / `pull_request` 到 `main` / `develop`（`permissions: contents: read`、按分支取消过期运行、20 分钟超时）。
-- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（14 个集成测试文件 / 66 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch`/`check-official` 端到端）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
+- 门禁步骤：`actions/checkout@v4` → `dtolnay/rust-toolchain@stable`（含 `rustfmt`/`clippy`）→ `cargo fmt --all -- --check` 与 `cargo clippy --locked --all-targets -- -D warnings` → `cargo test --locked`（17 个测试套件 / 0 失败，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch`/`check-official` 端到端）→ 维护脚本离线自检（`node --check scripts/check-official-version.mjs` + `--selftest`，不联网）→ `cargo run --locked -- --version` → `cargo run --locked -- build-patch` → `actions/upload-artifact@v4` 上传源码 zip 与 `dist/build-report.json`。
 - 版本一致性：`src/check_version.rs`（`agcn check-version`）以 `VERSION` 与 `Cargo.toml` 为基准，核对 README 徽章/当前状态标题、`CHANGELOG.md` 对应版本小节、关键文档版本示例与两项工作流关键步骤。
 - 补丁构建门禁：`agcn build-patch`（`src/build_patch.rs`）以 `src/fixtures.rs` 合成夹具验证 `minimal`/`full` 构建与生命周期，输出 `dist/build-report.json` 与 `dist/antigravity-cn-v<版本>-source.zip`；报告标注 `fixtureOnly: true`，产物不含 Antigravity 官方文件，写入 `dist/` 并 gitignore。
 - 标签发布：`.github/workflows/release.yml` 在 `push tag v*` 时校验标签与 `VERSION` 一致、运行 `cargo test --locked` 与 `build-patch`、`cargo build --release --locked` 编译 `agcn.exe`，通过 `softprops/action-gh-release@v2` 上传源码 zip、构建报告与 `dist/agcn-v<版本>-windows-x64.exe`。

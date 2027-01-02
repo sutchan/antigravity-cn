@@ -35,6 +35,11 @@ jobs:
       - name: 版本一致性、词库校验、边界静态审计与全量测试
         run: cargo test --locked
 
+      - name: 维护脚本自检（离线）
+        run: |
+          node --check scripts/check-official-version.mjs
+          node scripts/check-official-version.mjs --selftest
+
       - name: 核对 CLI 版本
         run: cargo run --locked -- --version
 
