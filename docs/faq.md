@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/faq.md` |
-| 版本 | v1.10 |
+| 版本 | v1.11 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（答案基于 Antigravity `2.43.1` 实测、`minimal` 与 `full` 真实应用隔离沙箱回归及 asar 副本生命周期验证；当前版本 2.0.5） |
 | 关联文档 | `docs/usage.md`、`docs/install-deploy.md`、`docs/requirements.md`、`docs/m1-feasibility.md` |
@@ -127,3 +127,7 @@ node scripts/pre-release.mjs
 ```
 
 脚本只读核对 17 项（含源码包与 `HEAD` 不一致的漂移检测）：版本号三处一致、`CHANGELOG` 有对应版本小节且保留 `[Unreleased]`、README 徽章与状态标题、`dist/` 三件产物与 `build-report.json` 的版本/夹具标记、关键文档的版本示例。任一项 FAIL 即 `exit 1`。**它不会创建 tag、不会推送、不会发布**，只在全部通过时把 tag 命令打印出来并标注「不可撤回」——是否发版仍由维护者手动决定。对照 `docs/install-deploy.md` §7。
+
+### Q23：为什么仓库里没有 v2.0.0 / v2.0.1 / v2.0.3 / v2.0.4 的 tag？
+
+这四版都真实发布过（见 `CHANGELOG.md` 对应小节），但**当时只推送到 `main`、没有打 tag**，因此 GitHub 上没有它们的 tag 与 Release。现在**不建议补打**：补打的 tag 会指向当前 `main` 上的某个提交，而该提交的落地页、README 徽章与 `dist/` 产物早已是 `2.0.5`，语义上是错的；同时 `release.yml` 会因此尝试为旧版本号重新构建并发布 Release。现行只存 `v1.0.0`～`v1.0.5`、`v2.0.2`、`v2.0.5` 共 8 个 tag，后续版本保持「每版一 tag」连续递增，历史缺口以本节与 `CHANGELOG.md` 为准。

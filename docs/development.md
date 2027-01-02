@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 文档路径 | `docs/development.md` |
-| 版本 | v2.4 |
+| 版本 | v2.5 |
 | 日期 | 2027-01-01 |
 | 状态 | 现行（v2.0.3 发布轮更新语言与工具链细则；CI 循环验证轮补充 `scripts/` 与 `.githooks/` 约定） |
 | 关联文档 | `docs/architecture.md`、`docs/testing.md`、`docs/glossary.md`、`docs/README.md` |
@@ -117,6 +117,7 @@ Refs: FR-01
 - **语言与工具链**：Rust（edition 2021，`rust-version = "1.80"`），单一二进制 `agcn` + 库 `antigravity_cn`；依赖仅 `serde`、`serde_json`（`preserve_order`）、`sha2`、`regex`、`flate2`（`rust_backend`），新增依赖须评估许可与体积并更新 `THIRD-PARTY` 说明；禁止 `unsafe`（如确需须在评审中说明安全性）。错误统一以 `PatchError`/`ExitCode` 返回，不 panic 处理用户可触发路径；门禁为 `cargo fmt --all -- --check`、`cargo clippy --offline --all-targets -- -D warnings`、`cargo test --offline`（15 个集成测试文件 / 73 用例，含 `agcn validate`/`check-version`/`audit-boundaries`/`build-patch` 端到端）与 `cargo run --offline -- build-patch`（合成夹具补丁构建校验 + 源码分发打包，产物写入 `dist/`）；GitHub Actions CI（`.github/workflows/ci.yml`）在推送/PR 到 `main`/`develop` 时以 `windows-latest` / Rust stable 执行门禁、构建并上传产物，`.github/workflows/release.yml` 在 `push tag v*` 时自动打包发布（源码 zip、构建报告与 `agcn-v<版本>-windows-x64.exe`）。
 - **文件规模**：源代码单文件超过 200 行必须按职责拆分（CLI/编排/纯函数/类型/常量分离），拆分不改变公开 API；单个函数超过 20 行考虑拆分。
 - **禁止**：`dbg!`、`println!` 调试输出留存于提交代码；生产日志统一走 `src/logger.rs` 并脱敏。
+- **`expect()` 口径**：源码中只允许两类 `expect()`——编译期常量表达式（如常量正则、内嵌字符串）与测试夹具/公共测试辅助代码；每处须在同行或上一行注释说明「恒成立」的理由（现存的 17 处集中在常量正则、内嵌词库字符串与 `src/fixtures.rs` 合成夹具三类，均属允许范围）。`unwrap()` 一律禁止。match 兜底不得用 `panic!`/`unreachable!()` 表达「不可达」，须返回 `PatchError`（`ExitCode::Usage` 或更合适的退出码），并补守门用例（如 `tests/cli_hardening.rs` 的未知命令/缺参用例）。
 - **错误处理**：注入与补丁逻辑必须全量捕获异常并定义降级路径（见 `docs/architecture.md` §6）；不吞掉补丁器关键错误——写操作失败必须回滚并以明确退出码返回（`ExitCode` 0/1/2/10/11/12/13/14）。
 - **安全**：用户输入必须校验；文件路径规范化后再拼接，防止路径穿越；不将用户可控字符串拼接进命令执行。
 - **国际化**：界面与提示文案统一从词库/翻译文件读取，不在逻辑中散落硬编码中文或英文；补丁工具面向中文用户输出，词库键位与英文原文保持一一对应，便于校验与增量维护。
